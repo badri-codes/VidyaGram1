@@ -1,226 +1,276 @@
-// VidyaGram - Quizzes & Interactive Assessments Engine
+// VidyaGram - Interactive Quizzes with Large Tap Targets, Instant Hints & Voice Read-Aloud
 // Created by Team AROHA
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../../context/AppContext';
-import { 
-  CheckCircle, 
-  HelpCircle, 
-  Clock, 
-  Award, 
-  RotateCcw, 
-  ArrowRight, 
-  Check, 
-  X, 
-  Eye, 
-  Lock, 
-  AlertCircle,
-  FileCheck
+import { speakText, stopSpeech } from '../../../services/speech';
+import { gradeQuiz, evaluateQuestionFeedback, formatQuizTimer } from '../../../utils/quizLogic';
+import { Button } from '../../ui/Button';
+import {
+  Clock,
+  ArrowRight,
+  Check,
+  X,
+  Lock,
+  FileCheck,
+  Volume2,
+  Lightbulb,
 } from 'lucide-react';
 
 export const QuizAssessmentView = () => {
-  const { quizzes, quizAttempts, submitQuizAttempt, activeRole, setQuizzes, t } = useApp();
-  const [activeQuiz, setActiveQuiz] = useState(null); // Currently selected quiz for taking
-  const [answers, setAnswers] = useState({}); // { q1: 'kg·m/s', q4: 'different' }
+  const { quizzes, quizAttempts, submitQuizAttempt, activeRole, setQuizzes, language, t } = useApp();
+  const [activeQuiz, setActiveQuiz] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [checkedQuestions, setCheckedQuestions] = useState({});
+  const [revealedHints, setRevealedHints] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
-  const [timeRemaining, setTimeRemaining] = useState(0); // in seconds
+  const [timeRemaining, setTimeRemaining] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
 
-  // Start Quiz
+  const answersRef = useRef(answers);
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
   const handleStartQuiz = (quiz) => {
+    stopSpeech();
     setActiveQuiz(quiz);
     setAnswers({});
+    setCheckedQuestions({});
+    setRevealedHints({});
     setQuizSubmitted(false);
     setTimeRemaining(quiz.durationMinutes * 60);
     setTimerRunning(true);
   };
 
-  // Timer countdown
-  useEffect(() => {
-    let interval = null;
-    if (timerRunning && timeRemaining > 0) {
-      interval = setInterval(() => {
-        setTimeRemaining(prev => {
-          if (prev <= 1) {
-            clearInterval(interval);
-            setTimerRunning(false);
-            handleSubmitQuiz();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [timerRunning, timeRemaining]);
-
-  // Handle Answer selection
-  const handleSelectOption = (questionId, option) => {
-    if (quizSubmitted) return;
-    setAnswers(prev => ({ ...prev, [questionId]: option }));
-  };
-
-  // Auto-grade submission
   const handleSubmitQuiz = () => {
     if (!activeQuiz) return;
     setTimerRunning(false);
     setQuizSubmitted(true);
-
-    let totalScore = 0;
-    activeQuiz.questions.forEach(q => {
-      const userAns = (answers[q.id] || '').trim().toLowerCase();
-      const correctAns = q.correctAnswer.trim().toLowerCase();
-      if (userAns === correctAns) {
-        totalScore += q.marks;
-      }
-    });
-
+    const totalScore = gradeQuiz(activeQuiz, answersRef.current);
     submitQuizAttempt(activeQuiz.id, totalScore, activeQuiz.totalMarks);
   };
 
-  // Toggle teacher solutions visibility
+  useEffect(() => {
+    if (!timerRunning || !activeQuiz) return undefined;
+    const interval = setInterval(() => {
+      setTimeRemaining((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          setQuizSubmitted(true);
+          const score = gradeQuiz(activeQuiz, answersRef.current);
+          submitQuizAttempt(activeQuiz.id, score, activeQuiz.totalMarks);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [timerRunning, activeQuiz, submitQuizAttempt]);
+
+  const handleSelectOption = (questionId, option) => {
+    if (quizSubmitted) return;
+    setAnswers((prev) => ({ ...prev, [questionId]: option }));
+    setCheckedQuestions((prev) => ({ ...prev, [questionId]: true }));
+  };
+
   const toggleSolutionsReveal = (quizId) => {
-    setQuizzes(prev => prev.map(q => {
-      if (q.id === quizId) {
-        return { ...q, showSolutionsImmediately: !q.showSolutionsImmediately };
-      }
-      return q;
-    }));
+    setQuizzes((prev) =>
+      prev.map((q) =>
+        q.id === quizId ? { ...q, showSolutionsImmediately: !q.showSolutionsImmediately } : q
+      )
+    );
   };
 
-  const formatTimer = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  };
-
-  // Calculate current score if submitted
-  const getSubmissionStats = () => {
-    if (!activeQuiz) return { score: 0, pct: 0 };
-    let score = 0;
-    activeQuiz.questions.forEach(q => {
-      if ((answers[q.id] || '').trim().toLowerCase() === q.correctAnswer.trim().toLowerCase()) {
-        score += q.marks;
-      }
-    });
-    const pct = Math.round((score / activeQuiz.totalMarks) * 100);
-    return { score, pct };
-  };
+  const currentScore = activeQuiz ? gradeQuiz(activeQuiz, answers) : 0;
+  const currentPct = activeQuiz ? Math.round((currentScore / activeQuiz.totalMarks) * 100) : 0;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-2">
-          <span className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
-            <FileCheck className="w-6 h-6" />
-          </span>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">Quizzes & Online Assessments</h1>
-            <p className="text-sm text-slate-500">Auto-graded objective tests with immediate feedback and performance tracking</p>
-          </div>
+    <div className="space-y-5">
+      <div className="clay-card p-5 sm:p-6 flex items-center gap-3.5">
+        <span className="p-3 rounded-2xl bg-emerald-100 text-[#0F766E] shrink-0">
+          <FileCheck className="w-6 h-6" />
+        </span>
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A]">Quizzes & Instant Hints</h1>
+          <p className="text-xs sm:text-sm text-[#475569]">
+            Large touch buttons, instant step-by-step hints, and voice read-aloud
+          </p>
         </div>
       </div>
 
-      {/* ACTIVE QUIZ RUNNER INTERFACE */}
       {activeQuiz ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
-          {/* Quiz Top bar with Timer */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="clay-card p-5 sm:p-6 space-y-6">
+          {/* Quiz Header & Progress Pills */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
             <div>
-              <span className="text-xs font-semibold text-emerald-600 uppercase">{activeQuiz.subject} · {activeQuiz.className}</span>
-              <h2 className="text-xl font-bold text-slate-800">{activeQuiz.title}</h2>
+              <span className="text-xs font-bold uppercase text-[#0F766E]">
+                {activeQuiz.subject} · {activeQuiz.className}
+              </span>
+              <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#0F172A]">{activeQuiz.title}</h2>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2.5 flex-wrap">
               {!quizSubmitted && (
-                <div className="flex items-center gap-1.5 text-xs font-mono font-bold bg-amber-50 text-amber-800 px-3 py-1.5 rounded-xl border border-amber-200">
-                  <Clock className="w-4 h-4 text-amber-600" />
-                  <span>Time Left: {formatTimer(timeRemaining)}</span>
+                <div className="clay-pill flex items-center gap-1.5 text-xs font-mono-data font-bold bg-amber-100 text-[#7C2D12] px-3.5 py-2">
+                  <Clock className="w-4 h-4 text-[#C2410C]" />
+                  <span>{formatQuizTimer(timeRemaining)}</span>
                 </div>
               )}
 
-              <button
-                onClick={() => { setActiveQuiz(null); setQuizSubmitted(false); }}
-                className="text-xs text-slate-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-lg"
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  stopSpeech();
+                  setTimerRunning(false);
+                  setActiveQuiz(null);
+                  setQuizSubmitted(false);
+                }}
               >
                 Exit Quiz
-              </button>
+              </Button>
             </div>
           </div>
 
-          {/* Submission Score Banner */}
+          {/* Progress Pills */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-bold text-[#475569] mr-1">Progress:</span>
+            {activeQuiz.questions.map((q, idx) => {
+              const hasAnswer = Boolean((answers[q.id] || '').trim());
+              const evaluation = evaluateQuestionFeedback(q, answers[q.id]);
+              const isChecked = checkedQuestions[q.id] || quizSubmitted;
+
+              let pillStyle = 'bg-slate-100 text-[#475569] border-slate-200';
+              if (isChecked && hasAnswer) {
+                pillStyle = evaluation.isCorrect
+                  ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                  : 'bg-rose-600 text-white border-rose-600';
+              } else if (hasAnswer) {
+                pillStyle = 'bg-[#1D4ED8] text-white border-[#1D4ED8]';
+              }
+
+              return (
+                <span
+                  key={q.id}
+                  className={`font-mono-data w-8 h-8 rounded-full border text-xs font-bold flex items-center justify-center ${pillStyle}`}
+                >
+                  {idx + 1}
+                </span>
+              );
+            })}
+          </div>
+
           {quizSubmitted && (
-            <div className="bg-emerald-50 border border-emerald-200 p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="clay-sage p-5 flex flex-col sm:flex-row items-center justify-between gap-4 vg-sheet-enter">
               <div className="flex items-center gap-3">
-                <span className="text-4xl">🎉</span>
+                <span className="text-4xl">{currentPct >= 80 ? '🏆' : '🎉'}</span>
                 <div>
-                  <h3 className="font-bold text-lg text-emerald-950">Assessment Completed!</h3>
-                  <p className="text-xs text-emerald-700">
-                    Your Score: <strong>{getSubmissionStats().score} / {activeQuiz.totalMarks}</strong> ({getSubmissionStats().pct}%)
+                  <h3 className="font-display font-extrabold text-lg">
+                    {currentPct >= 80 ? 'Excellent Mastery!' : 'Assessment Completed!'}
+                  </h3>
+                  <p className="text-xs sm:text-sm font-semibold">
+                    Score: <strong className="font-mono-data">{currentScore} / {activeQuiz.totalMarks}</strong> (<span className="font-mono-data">{currentPct}%</span>)
                   </p>
                 </div>
               </div>
 
               {!activeQuiz.showSolutionsImmediately && (
-                <div className="text-xs text-amber-800 bg-amber-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-                  <Lock className="w-4 h-4" /> Solutions will be released after class submission deadline
+                <div className="text-xs bg-amber-100 text-[#7C2D12] px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-bold">
+                  <Lock className="w-4 h-4" /> Full solutions unlock after deadline
                 </div>
               )}
             </div>
           )}
 
-          {/* Questions List */}
-          <div className="space-y-6">
+          {/* Questions */}
+          <div className="space-y-5">
             {activeQuiz.questions.map((q, idx) => {
-              const userAns = answers[q.id];
-              const isCorrect = (userAns || '').trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+              const userAns = answers[q.id] || '';
+              const evaluation = evaluateQuestionFeedback(q, userAns);
+              const showInstantFeedback =
+                (q.type === 'mcq' && checkedQuestions[q.id] && userAns) || quizSubmitted;
+              const hintVisible = revealedHints[q.id];
 
               return (
-                <div 
+                <div
                   key={q.id}
-                  className={`p-5 rounded-2xl border transition-all ${
-                    quizSubmitted
-                      ? isCorrect 
-                        ? 'border-emerald-300 bg-emerald-50/30' 
-                        : 'border-red-300 bg-red-50/30'
-                      : 'border-slate-200 bg-slate-50/50'
+                  className={`p-5 rounded-3xl border-2 space-y-3 ${
+                    showInstantFeedback
+                      ? evaluation.isCorrect
+                        ? 'border-emerald-300 bg-emerald-50/45'
+                        : 'border-rose-300 bg-rose-50/45'
+                      : 'border-slate-200 bg-[#F4F6F9]'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <span className="font-bold text-sm text-slate-800">
-                      Question {idx + 1}. {q.question}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
-                      {q.marks} Marks
-                    </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="font-display font-bold text-base sm:text-lg text-[#0F172A]">
+                      Q{idx + 1}. {q.question}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          speakText(
+                            `Question ${idx + 1}. ${q.question}. ${
+                              q.options ? 'Options: ' + q.options.join(', ') : ''
+                            }`,
+                            language
+                          )
+                        }
+                        className="p-2 rounded-full bg-white text-[#1D4ED8] border border-blue-200 hover:bg-blue-50"
+                        title="Read question aloud"
+                        aria-label={`Read question ${idx + 1} aloud`}
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                      <span className="font-mono-data text-xs font-bold text-[#0F172A] bg-white px-2.5 py-1 rounded-full border border-slate-200">
+                        {q.marks} Marks
+                      </span>
+                    </div>
                   </div>
 
-                  {/* MCQ Options */}
+                  {/* MCQ Large Tap Targets */}
                   {q.type === 'mcq' && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {q.options.map((opt, optIdx) => {
                         const isSelected = userAns === opt;
-                        const isThisCorrect = opt.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+                        const isThisCorrect =
+                          opt.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+
+                        let optClass =
+                          'border-slate-200 bg-white hover:border-[#1D4ED8] text-[#0F172A]';
+                        if (isSelected) {
+                          if (showInstantFeedback) {
+                            optClass = isThisCorrect
+                              ? 'border-[#0F766E] bg-emerald-100 text-[#064E3B] font-bold'
+                              : 'border-rose-600 bg-rose-100 text-rose-950 font-bold';
+                          } else {
+                            optClass = 'border-[#1D4ED8] bg-blue-50 text-[#1E3A8A] font-bold';
+                          }
+                        } else if (
+                          quizSubmitted &&
+                          isThisCorrect &&
+                          activeQuiz.showSolutionsImmediately
+                        ) {
+                          optClass = 'border-[#0F766E] bg-emerald-50 text-[#064E3B] font-bold';
+                        }
 
                         return (
                           <button
                             key={optIdx}
+                            type="button"
                             disabled={quizSubmitted}
                             onClick={() => handleSelectOption(q.id, opt)}
-                            className={`p-3 rounded-xl text-xs text-left border flex items-center justify-between transition-all ${
-                              isSelected
-                                ? quizSubmitted
-                                  ? isThisCorrect ? 'border-emerald-500 bg-emerald-100 text-emerald-900 font-bold' : 'border-red-500 bg-red-100 text-red-900 font-bold'
-                                  : 'border-amber-600 bg-amber-50 text-amber-950 font-semibold ring-2 ring-amber-600/20'
-                                : quizSubmitted && isThisCorrect && activeQuiz.showSolutionsImmediately
-                                  ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium'
-                                  : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                            }`}
+                            className={`min-h-[48px] px-4 py-3 rounded-2xl text-xs sm:text-sm text-left border-2 flex items-center justify-between gap-2 transition-all active:scale-[0.97] ${optClass}`}
                           >
                             <span>{opt}</span>
-                            {quizSubmitted && isSelected && (
-                              isThisCorrect ? <Check className="w-4 h-4 text-emerald-600 shrink-0" /> : <X className="w-4 h-4 text-red-600 shrink-0" />
+                            {showInstantFeedback && isSelected && (
+                              isThisCorrect ? (
+                                <Check className="w-4 h-4 text-[#064E3B] shrink-0" />
+                              ) : (
+                                <X className="w-4 h-4 text-rose-700 shrink-0" />
+                              )
                             )}
                           </button>
                         );
@@ -228,29 +278,66 @@ export const QuizAssessmentView = () => {
                     </div>
                   )}
 
-                  {/* Fill in the blank Input */}
+                  {/* Fill-in-the-blank Input */}
                   {q.type === 'fill_blank' && (
-                    <div className="mt-3">
+                    <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
                         disabled={quizSubmitted}
-                        value={userAns || ''}
-                        onChange={(e) => handleSelectOption(q.id, e.target.value)}
-                        placeholder="Type your answer here..."
-                        className="w-full sm:w-72 p-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-500"
+                        value={userAns}
+                        onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                        placeholder="Type your answer..."
+                        className="w-full sm:w-72 p-3 text-sm rounded-2xl border-2 border-slate-300 bg-white focus:outline-none focus:border-[#1D4ED8]"
                       />
+                      {!quizSubmitted && (
+                        <Button
+                          size="sm"
+                          onClick={() => setCheckedQuestions((prev) => ({ ...prev, [q.id]: true }))}
+                        >
+                          Check Answer
+                        </Button>
+                      )}
                     </div>
                   )}
 
-                  {/* Teacher Explanation (if enabled) */}
-                  {quizSubmitted && activeQuiz.showSolutionsImmediately && (
-                    <div className="mt-4 pt-3 border-t border-slate-200 text-xs">
-                      <div className="font-bold text-slate-800 mb-1">
-                        Correct Answer: <span className="text-emerald-700 font-mono">{q.correctAnswer}</span>
+                  {/* Hint Button */}
+                  {!quizSubmitted && q.hint && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setRevealedHints((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                        className="text-xs font-semibold text-[#7C2D12] bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-full flex items-center gap-1"
+                      >
+                        <Lightbulb className="w-3.5 h-3.5" />
+                        <span>{hintVisible ? 'Hide Hint' : t('quiz_hint', 'Need a Hint?')}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {hintVisible && q.hint && (
+                    <div className="clay-amber font-reading p-3 text-xs sm:text-sm font-medium">
+                      💡 <strong>Hint:</strong> {q.hint}
+                    </div>
+                  )}
+
+                  {/* Immediate Explanation */}
+                  {showInstantFeedback && !evaluation.isCorrect && (
+                    <div className="p-3.5 rounded-2xl bg-white border border-rose-200 text-xs sm:text-sm text-[#0F172A] space-y-1">
+                      <div className="font-bold text-rose-800">
+                        Not quite — here is why:
                       </div>
-                      <p className="text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
-                        💡 <strong>Explanation:</strong> {q.explanation}
-                      </p>
+                      <p className="font-reading">{q.explanation}</p>
+                      {quizSubmitted && activeQuiz.showSolutionsImmediately && (
+                        <div className="font-bold text-[#064E3B] pt-1">
+                          Correct Answer: {q.correctAnswer}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {showInstantFeedback && evaluation.isCorrect && (
+                    <div className="p-3 rounded-2xl bg-white border border-emerald-200 text-xs sm:text-sm text-[#064E3B] font-medium">
+                      ✅ <strong>Correct!</strong> <span className="font-reading">{q.explanation}</span>
                     </div>
                   )}
                 </div>
@@ -258,90 +345,89 @@ export const QuizAssessmentView = () => {
             })}
           </div>
 
-          {/* Submit Actions */}
           {!quizSubmitted ? (
-            <div className="flex justify-between items-center pt-4 border-t">
-              <span className="text-xs text-slate-500">
-                Answered: {Object.keys(answers).length} of {activeQuiz.questions.length} questions
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-slate-200/70">
+              <span className="font-mono-data text-xs font-bold text-[#475569]">
+                Answered {Object.keys(answers).filter((k) => answers[k]).length} of {activeQuiz.questions.length}
               </span>
-              <button
+              <Button
+                size="lg"
                 onClick={handleSubmitQuiz}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-sm"
+                className="w-full sm:w-auto !bg-none !bg-[#0F766E] hover:!bg-[#0D5F59] text-white"
               >
-                Submit Answers for Grading
-              </button>
+                {t('quiz_submit', 'Submit Quiz')}
+              </Button>
             </div>
           ) : (
-            <div className="flex justify-end pt-4 border-t">
-              <button
-                onClick={() => { setActiveQuiz(null); setQuizSubmitted(false); }}
-                className="bg-slate-800 hover:bg-slate-900 text-white text-xs px-5 py-2.5 rounded-xl"
+            <div className="flex justify-end pt-4 border-t border-slate-200/70">
+              <Button
+                size="md"
+                onClick={() => {
+                  setActiveQuiz(null);
+                  setQuizSubmitted(false);
+                }}
               >
-                Back to Assessments
-              </button>
+                Back to Quizzes
+              </Button>
             </div>
           )}
         </div>
       ) : (
-        /* QUIZZES LIST */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {quizzes.map((quiz) => {
-            const attempt = quizAttempts.find(a => a.quizId === quiz.id);
+            const attempt = quizAttempts.find((a) => a.quizId === quiz.id);
 
             return (
-              <div
-                key={quiz.id}
-                className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-slate-300 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg">
+              <div key={quiz.id} className="clay-card p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold px-3 py-1 bg-emerald-100 text-[#064E3B] rounded-full">
                       {quiz.subject}
                     </span>
-                    <span className="text-xs text-slate-400">Due: {quiz.dueDate}</span>
+                    <span className="font-mono-data text-xs font-semibold text-[#475569]">Due: {quiz.dueDate}</span>
                   </div>
 
-                  <h3 className="font-bold text-base text-slate-800 mb-2">{quiz.title}</h3>
-                  <div className="flex items-center gap-4 text-xs text-slate-500 mb-4">
-                    <span>⏱ {quiz.durationMinutes} Minutes</span>
+                  <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A]">{quiz.title}</h3>
+                  <div className="font-mono-data flex flex-wrap items-center gap-3 text-xs font-semibold text-[#475569]">
+                    <span>⏱ {quiz.durationMinutes} min</span>
                     <span>📝 {quiz.questions.length} Questions</span>
                     <span>🎯 {quiz.totalMarks} Marks</span>
                   </div>
 
                   {attempt && (
-                    <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-900 mb-4 flex items-center justify-between">
-                      <span>Previous Attempt: {attempt.score}/{attempt.totalMarks} ({attempt.percentage}%)</span>
-                      <span className="font-bold">Completed ✓</span>
+                    <div className="clay-sage px-3.5 py-2.5 text-xs font-bold flex items-center justify-between">
+                      <span className="font-mono-data">Last Score: {attempt.score}/{attempt.totalMarks} ({attempt.percentage}%)</span>
+                      <span>Completed ✓</span>
                     </div>
                   )}
 
-                  {/* Teacher control for solution release */}
                   {activeRole === 'teacher' && (
-                    <div className="pt-2 pb-2 flex items-center justify-between text-xs bg-slate-50 p-2 rounded-lg border mb-3">
-                      <span className="text-slate-600">Immediate Solutions:</span>
+                    <div className="flex items-center justify-between text-xs bg-[#F4F6F9] p-2.5 rounded-2xl border border-slate-200">
+                      <span className="font-semibold text-[#0F172A]">Immediate Solutions:</span>
                       <button
+                        type="button"
                         onClick={() => toggleSolutionsReveal(quiz.id)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
-                          quiz.showSolutionsImmediately 
-                            ? 'bg-emerald-600 text-white' 
-                            : 'bg-slate-200 text-slate-700'
+                        className={`px-3 py-1 rounded-full font-bold ${
+                          quiz.showSolutionsImmediately
+                            ? 'bg-[#0F766E] text-white'
+                            : 'bg-slate-200 text-[#0F172A]'
                         }`}
                       >
-                        {quiz.showSolutionsImmediately ? 'Visible to Students' : 'Locked (After Deadline)'}
+                        {quiz.showSolutionsImmediately ? 'Visible' : 'Locked'}
                       </button>
                     </div>
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Teacher: {quiz.teacherName}</span>
-                  <button
+                <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                  <span className="text-xs text-[#475569] font-semibold">{quiz.teacherName}</span>
+                  <Button
+                    size="sm"
+                    rightIcon={ArrowRight}
                     onClick={() => handleStartQuiz(quiz)}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"
                   >
-                    <span>{attempt ? 'Retake Quiz' : 'Start Assessment'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                    {attempt ? 'Practice Again' : t('btn_start_quiz', 'Start Quiz')}
+                  </Button>
                 </div>
               </div>
             );

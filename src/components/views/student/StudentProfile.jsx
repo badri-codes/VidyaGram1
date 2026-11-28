@@ -1,150 +1,135 @@
-// VidyaGram - Student Profile & Academic Transcript
+// VidyaGram - Profile & Settings View (Dynamic Multi-Account Aware)
 // Created by Team AROHA
 
 import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
-import { 
-  User, 
-  School, 
-  BookOpen, 
-  Calendar, 
-  Award, 
-  ShieldCheck, 
-  Mail, 
-  Phone, 
-  CheckCircle, 
-  Save, 
-  Lock,
-  Globe
-} from 'lucide-react';
+import { Button } from '../../ui/Button';
+import { ShieldCheck, CheckCircle2, Save, Lock } from 'lucide-react';
 
 export const StudentProfile = () => {
-  const { currentUser, language, setLanguage, attendanceStats, badges, studentMarks, t } = useApp();
-  const [preferredLang, setPreferredLang] = useState(currentUser.preferredLang || 'en');
-  const [emailInput, setEmailInput] = useState(currentUser.email);
+  const {
+    currentUser,
+    language,
+    setLanguage,
+    updateCurrentUserEmail,
+    lowDataMode,
+    setLowDataMode,
+    simulateOffline,
+    setSimulateOffline,
+  } = useApp();
+
+  const [draftLang, setDraftLang] = useState(null);
+  const [draftEmails, setDraftEmails] = useState({});
   const [savedToast, setSavedToast] = useState(false);
+
+  const preferredLang = draftLang ?? language;
+  const emailInput = draftEmails[currentUser.id] ?? (currentUser.email || '');
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
     setLanguage(preferredLang);
+    if (emailInput) updateCurrentUserEmail(emailInput);
+    setDraftLang(null);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 3000);
   };
 
   return (
-    <div className="space-y-6">
-      {/* Profile Header */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-5">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white font-extrabold text-2xl flex items-center justify-center shadow-md">
-            {currentUser.avatar || 'RG'}
+    <div className="space-y-5">
+      <div className="clay-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-3xl bg-blue-100 text-3xl flex items-center justify-center shrink-0">
+            {currentUser.avatar}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-slate-800">{currentUser.name}</h1>
-              <span className="bg-amber-100 text-amber-800 text-xs px-2.5 py-0.5 rounded-full font-bold">
-                Student Account
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">{currentUser.school}</p>
-            <div className="flex items-center gap-3 text-xs text-slate-600 mt-2">
-              <span>{currentUser.className} - {currentUser.section}</span>
-              <span>•</span>
-              <span className="font-mono">Roll: {currentUser.rollNo}</span>
-              <span>•</span>
-              <span className="font-mono text-amber-700 font-bold">Code: {currentUser.classCode}</span>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A]">{currentUser.name}</h1>
+            <p className="text-xs sm:text-sm text-[#475569]">{currentUser.school}</p>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1D4ED8] mt-1">
+              <span>{currentUser.className} {currentUser.section ? `· Sec ${currentUser.section}` : ''}</span>
+              {currentUser.rollNo && <span className="font-mono-data">· Roll {currentUser.rollNo}</span>}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 bg-emerald-50 text-emerald-800 px-4 py-2 rounded-xl border border-emerald-200 text-xs">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Verified State SATS Student Profile</span>
-        </div>
+        <span className="clay-sage px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
+          <ShieldCheck className="w-4 h-4" /> Offline Profile Saved
+        </span>
       </div>
 
       {savedToast && (
-        <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 p-3 rounded-xl text-xs flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-emerald-600" />
-          <span>Profile preferences updated successfully!</span>
+        <div className="clay-sage p-3.5 text-xs font-bold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4" /> Preferences saved!
         </div>
       )}
 
-      {/* Profile Details & Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Form: Editable Preferences */}
-        <div className="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-slate-800 border-b pb-3">Account & Regional Preferences</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-6 clay-card p-5 space-y-4">
+          <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A]">Language & Connectivity Settings</h3>
 
-          <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+          <form onSubmit={handleSaveProfile} className="space-y-4 text-xs sm:text-sm">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Preferred Platform Language</label>
+              <label className="font-semibold text-[#0F172A] block mb-1">App Language</label>
               <select
                 value={preferredLang}
-                onChange={(e) => setPreferredLang(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-300"
+                onChange={(e) => setDraftLang(e.target.value)}
+                className="w-full p-3 rounded-2xl border border-slate-300 bg-white text-[#0F172A]"
               >
                 <option value="en">English</option>
-                <option value="kn">ಕನ್ನಡ (Kannada)</option>
                 <option value="hi">हिन्दी (Hindi)</option>
-                <option value="ta">தமிழ் (Tamil)</option>
-                <option value="te">తెలుగు (Telugu)</option>
-                <option value="mr">मराठी (Marathi)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
               </select>
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Student Communication Email</label>
+              <label className="font-semibold text-[#0F172A] block mb-1">Contact Email</label>
               <input
                 type="email"
                 value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-300"
+                onChange={(e) =>
+                  setDraftEmails((prev) => ({ ...prev, [currentUser.id]: e.target.value }))
+                }
+                className="w-full p-3 rounded-2xl border border-slate-300 bg-white text-[#0F172A]"
               />
             </div>
 
-            <div>
-              <label className="font-semibold text-slate-700 block mb-1">Medium of Instruction</label>
-              <input
-                type="text"
-                disabled
-                value={currentUser.medium}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-600"
-              />
-            </div>
-
-            <div className="pt-2">
+            <div className="flex flex-wrap gap-2">
               <button
-                type="submit"
-                className="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm"
+                type="button"
+                onClick={() => setLowDataMode(!lowDataMode)}
+                className={`clay-pill px-4 py-2 text-xs font-semibold border ${
+                  lowDataMode ? 'bg-amber-100 text-[#7C2D12] border-amber-200' : 'bg-[#F4F6F9] text-[#475569] border-slate-200'
+                }`}
               >
-                <Save className="w-4 h-4" /> Save Profile Preferences
+                Low-Data Mode: {lowDataMode ? 'ON' : 'OFF'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSimulateOffline(!simulateOffline)}
+                className={`clay-pill px-4 py-2 text-xs font-semibold border ${
+                  simulateOffline ? 'bg-rose-100 text-rose-900 border-rose-200' : 'bg-[#F4F6F9] text-[#475569] border-slate-200'
+                }`}
+              >
+                Simulate Offline: {simulateOffline ? 'ON' : 'OFF'}
               </button>
             </div>
+
+            <Button type="submit" size="md" leftIcon={Save}>
+              Save Settings
+            </Button>
           </form>
         </div>
 
-        {/* Right Column: Academic Transcript & Badges */}
-        <div className="lg:col-span-6 space-y-6">
-          {/* Linked Parent Guardian info */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h4 className="font-bold text-sm text-slate-800 border-b pb-2">Linked Parent / Guardian</h4>
-            <div className="text-xs space-y-1.5 text-slate-600">
-              <div><strong>Guardian Name:</strong> Sri Manjunath Gowda (Father)</div>
-              <div><strong>Phone (SMS Alerts):</strong> +91 98450 XXXXX (Active)</div>
-              <div><strong>Verification Status:</strong> Government School Verification PIN Approved ✓</div>
-            </div>
+        <div className="lg:col-span-6 clay-card p-5 space-y-3 text-xs sm:text-sm text-[#475569]">
+          <div className="flex items-center gap-2 font-display font-bold text-base text-[#0F172A]">
+            <Lock className="w-4 h-4 text-[#1D4ED8]" />
+            <span>Shared Smartphone Privacy & Safety</span>
           </div>
-
-          {/* Privacy & Consent Notice */}
-          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-2 text-xs text-slate-600">
-            <div className="flex items-center gap-2 font-bold text-slate-800">
-              <Lock className="w-4 h-4 text-amber-600" />
-              <span>Student Data Privacy & Guardian Consent</span>
-            </div>
-            <p className="leading-relaxed">
-              In accordance with national child data safety regulations, personal student details, individual exam marks, and family contacts are encrypted and never disclosed to peer students or external commercial third parties.
-            </p>
+          <p className="font-reading leading-relaxed">
+            Each family member's account stores its own lessons, quiz progress, completed virtual labs, attendance logs, and offline files locally in this browser. Private marks are never shared publicly.
+          </p>
+          <div className="p-3.5 rounded-2xl bg-[#F4F6F9] text-xs space-y-1 text-[#0F172A]">
+            <div><strong>Linked Guardian:</strong> Ramesh Sharma (+91 98450 43210)</div>
+            <div><strong>School:</strong> {currentUser.school}</div>
           </div>
         </div>
       </div>

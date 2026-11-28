@@ -1,11 +1,13 @@
 // VidyaGram - Local Persistence & Offline Storage Service
 // Created by Team AROHA
 
-const STORAGE_PREFIX = 'vidyagram_v1_';
+const STORAGE_PREFIX = 'vidyagram_v2_';
 
 export const StorageKeys = {
-  CURRENT_USER: `${STORAGE_PREFIX}current_user`,
-  CURRENT_ROLE: `${STORAGE_PREFIX}current_role`,
+  ACCOUNTS: `${STORAGE_PREFIX}accounts`,
+  ACTIVE_ACCOUNT_ID: `${STORAGE_PREFIX}active_account_id`,
+  AUTH_SESSION: `${STORAGE_PREFIX}auth_session`,
+  ACCOUNT_DATA: `${STORAGE_PREFIX}account_data`,
   CURRENT_LANG: `${STORAGE_PREFIX}current_lang`,
   LOW_DATA_MODE: `${STORAGE_PREFIX}low_data_mode`,
   SIMULATE_OFFLINE: `${STORAGE_PREFIX}simulate_offline`,
@@ -15,16 +17,10 @@ export const StorageKeys = {
   RECORDINGS: `${STORAGE_PREFIX}recordings`,
   MATERIALS: `${STORAGE_PREFIX}materials`,
   QUIZZES: `${STORAGE_PREFIX}quizzes`,
-  QUIZ_ATTEMPTS: `${STORAGE_PREFIX}quiz_attempts`,
-  ATTENDANCE_RECORDS: `${STORAGE_PREFIX}attendance_records`,
-  STUDENT_MARKS: `${STORAGE_PREFIX}student_marks`,
   DOUBTS: `${STORAGE_PREFIX}doubts`,
   SCHOLARSHIPS: `${STORAGE_PREFIX}scholarships`,
-  DOWNLOADS: `${STORAGE_PREFIX}downloads`,
-  NOTIFICATIONS: `${STORAGE_PREFIX}notifications`,
   FEEDBACK: `${STORAGE_PREFIX}feedback`,
   LIBRARY_BOOKS: `${STORAGE_PREFIX}library_books`,
-  STUDENT_BADGES: `${STORAGE_PREFIX}student_badges`,
   LEADERBOARD_ENABLED: `${STORAGE_PREFIX}leaderboard_enabled`,
 };
 

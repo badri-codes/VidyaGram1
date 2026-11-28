@@ -1,196 +1,172 @@
-// VidyaGram - Parent & Guardian Portal
+// VidyaGram - Parent View Dashboard (iOS Tactile Clay)
 // Created by Team AROHA
 
 import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
-import { 
-  HeartHandshake, 
-  CalendarCheck, 
-  GraduationCap, 
-  Video, 
-  BellRing, 
-  ShieldCheck, 
-  AlertTriangle, 
-  CheckCircle, 
-  Phone, 
-  ArrowRight,
-  Clock
+import { Button } from '../../ui/Button';
+import {
+  CalendarCheck,
+  GraduationCap,
+  CheckCircle2,
+  Phone,
+  ShieldCheck,
+  TrendingUp,
 } from 'lucide-react';
 
 export const ParentDashboard = () => {
-  const { 
-    currentUser, 
-    users, 
-    attendanceStats, 
-    attendanceThreshold, 
-    attendanceRecords, 
-    studentMarks, 
-    liveSessions, 
-    notifications, 
+  const {
+    currentUser,
+    accounts,
+    accountDataMap,
+    attendanceThreshold,
     setCurrentView,
-    t 
   } = useApp();
 
+  const children = accounts.filter((a) => a.role === 'student');
+  const [selectedChildId, setSelectedChildId] = useState(children[0]?.id || 'acc-aarav');
   const [meetingRequested, setMeetingRequested] = useState(false);
-  const student = users.student;
 
-  const handleRequestMeeting = () => {
-    setMeetingRequested(true);
-    setTimeout(() => setMeetingRequested(false), 4000);
-  };
+  const selectedChild = children.find((c) => c.id === selectedChildId) || children[0];
+  const childData = accountDataMap[selectedChild?.id] || {};
+  const records = childData.attendanceRecords || [];
+  const present = records.filter((r) => r.status === 'present').length;
+  const attRate = records.length ? Number(((present / records.length) * 100).toFixed(1)) : 100;
+  const marks = childData.studentMarks || [];
 
   return (
     <div className="space-y-6">
-      {/* Parent Welcome Banner */}
-      <div className="bg-gradient-to-r from-emerald-700 via-teal-800 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Parent Hero Banner */}
+      <div className="clay-hero-blue p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-xs">
-              Verified Guardian Account
-            </span>
-            <span className="bg-emerald-600/50 px-2.5 py-0.5 rounded-full text-xs font-mono">
-              SATS Linked
-            </span>
-          </div>
-
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-            Namaskara, {currentUser.name}! 👨‍👦
+          <span className="inline-block bg-white/20 px-3 py-1 rounded-full text-xs font-semibold text-white">
+            Parent View · {currentUser.school}
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+            Namaste, {currentUser.name} 👨‍👧‍👦
           </h1>
-          <p className="text-xs md:text-sm text-emerald-100 max-w-xl">
-            Linked to student: <strong>{student.name}</strong> ({student.className}-{student.section}, Roll: {student.rollNo}) at {student.school}.
+          <p className="text-xs sm:text-sm text-blue-50 max-w-xl">
+            Monitor attendance, offline study progress, and subject marks for your children on one shared family smartphone.
           </p>
         </div>
 
-        <button
-          onClick={handleRequestMeeting}
-          className="bg-white text-emerald-950 font-bold px-5 py-3 rounded-2xl text-xs flex items-center gap-2 shadow-lg transition-transform hover:scale-105 shrink-0"
+        <Button
+          variant="secondary"
+          size="md"
+          leftIcon={Phone}
+          onClick={() => {
+            setMeetingRequested(true);
+            setTimeout(() => setMeetingRequested(false), 4000);
+          }}
+          className="shrink-0 !text-[#1E3A8A]"
         >
-          <Phone className="w-4 h-4 text-emerald-700" />
-          <span>Request Meeting with Smt. Savitha Sharma</span>
-        </button>
+          Request Teacher Call
+        </Button>
       </div>
 
       {meetingRequested && (
-        <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 p-4 rounded-2xl text-xs flex items-center gap-2.5">
-          <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
-          <span>
-            Meeting request scheduled for Smt. Savitha Sharma (Senior Science Teacher). You will receive an SMS confirmation with the school visitor pass timing.
-          </span>
+        <div className="clay-sage p-4 text-xs font-bold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>Call request sent to Meera Iyer (Class Mentor). You will receive an SMS confirmation.</span>
         </div>
       )}
 
-      {/* Low Attendance Warning if below threshold */}
-      {attendanceStats.isLow && (
-        <div className="bg-red-50 border border-red-300 p-5 rounded-2xl flex items-start gap-3.5 text-xs text-red-900">
-          <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-          <div>
-            <h4 className="font-bold text-sm text-red-950">Statutory Attendance Notice: Action Required</h4>
-            <p className="mt-1 leading-relaxed">
-              Rahul's attendance has dropped to <strong>{attendanceStats.rate}%</strong>, which is below the mandatory <strong>{attendanceThreshold}%</strong> requirement set by the Karnataka Education Department. An SMS notice has been sent to your registered phone number.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-            <span>Child Attendance</span>
-            <CalendarCheck className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className={`text-3xl font-extrabold ${attendanceStats.isLow ? 'text-red-600' : 'text-emerald-600'}`}>
-            {attendanceStats.rate}%
-          </div>
-          <span className="text-[11px] text-slate-400">
-            {attendanceStats.present} of {attendanceStats.total} school days attended
-          </span>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-            <span>Midterm Academic Standing</span>
-            <GraduationCap className="w-4 h-4 text-purple-600" />
-          </div>
-          <div className="text-3xl font-extrabold text-purple-700">84.5%</div>
-          <span className="text-[11px] text-slate-400">Grade A+ (Class 9 Distinction)</span>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-            <span>Upcoming Online Classes</span>
-            <Video className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="text-3xl font-extrabold text-slate-800">2</div>
-          <span className="text-[11px] text-slate-400">Zoom sessions scheduled this week</span>
-        </div>
+      {/* Child Selector Pills */}
+      <div className="flex flex-wrap gap-2.5">
+        {children.map((child) => {
+          const isSelected = child.id === selectedChild?.id;
+          return (
+            <button
+              key={child.id}
+              type="button"
+              onClick={() => setSelectedChildId(child.id)}
+              className={`clay-pill px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 border ${
+                isSelected
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-white text-[#0F172A] border-slate-200 hover:bg-blue-50'
+              }`}
+            >
+              <span className="text-lg">{child.avatar}</span>
+              <span>{child.name} ({child.className}-{child.section})</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* 2-Column Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Child Subject-wise Grades */}
-        <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b pb-3">
-            <div>
-              <h3 className="font-bold text-base text-slate-800">Academic Progress · Rahul Gowda</h3>
-              <p className="text-xs text-slate-500">Term 1 Official Marks Sheet</p>
+      {/* Selected Child Stats */}
+      {selectedChild && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="clay-sage p-4">
+              <div className="flex items-center justify-between text-xs font-semibold opacity-85">
+                <span>Child Attendance</span>
+                <CalendarCheck className="w-4 h-4" />
+              </div>
+              <div className="font-mono-data text-3xl font-extrabold mt-1">{attRate}%</div>
+              <span className="font-mono-data text-xs font-medium opacity-80">
+                {present}/{records.length} days present (Min {attendanceThreshold}%)
+              </span>
             </div>
+
+            <div className="clay-lavender p-4">
+              <div className="flex items-center justify-between text-xs font-semibold opacity-85">
+                <span>Syllabus Progress</span>
+                <TrendingUp className="w-4 h-4" />
+              </div>
+              <div className="font-mono-data text-3xl font-extrabold mt-1">{selectedChild.overallProgress ?? 70}%</div>
+              <span className="text-xs font-medium opacity-80">{selectedChild.focusArea}</span>
+            </div>
+
             <button
+              type="button"
               onClick={() => setCurrentView('marks')}
-              className="text-xs text-emerald-700 hover:underline font-semibold"
+              className="clay-amber clay-card-interactive p-4 text-left"
             >
-              View Full Report Card
+              <div className="flex items-center justify-between text-xs font-semibold opacity-85">
+                <span>Evaluated Subjects</span>
+                <GraduationCap className="w-4 h-4" />
+              </div>
+              <div className="font-mono-data text-3xl font-extrabold mt-1">{marks.length}</div>
+              <span className="text-xs font-medium opacity-80">Tap to open full report</span>
             </button>
           </div>
 
-          <div className="space-y-3">
-            {studentMarks.map((sub, i) => (
-              <div key={i} className="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 bg-slate-50/50 text-xs">
-                <div>
-                  <div className="font-bold text-slate-800">{sub.subject}</div>
-                  <span className="text-[11px] text-slate-400">Teacher: {sub.teacher}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-semibold text-slate-700">Midterm: {sub.midterm}/{sub.maxMarks}</span>
-                  <span className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] ${
-                    sub.grade === 'A+' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800'
-                  }`}>
-                    {sub.grade}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Teacher Notices & Attendance Alerts */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 border-b pb-2">
-              <BellRing className="w-4 h-4 text-amber-600" />
-              <h3 className="font-bold text-sm text-slate-800">Teacher Notices for Parents</h3>
+          <div className="clay-card p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+              <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A]">
+                Subject Marks · {selectedChild.name}
+              </h3>
+              <span className="text-xs text-[#475569] font-semibold">{selectedChild.className} - {selectedChild.section}</span>
             </div>
 
             <div className="space-y-2.5">
-              {notifications.map((n) => (
-                <div key={n.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
-                  <div className="font-bold text-slate-800">{n.title}</div>
-                  <p className="text-slate-600 leading-relaxed text-[11px]">{n.body}</p>
-                  <span className="text-[10px] text-slate-400 block pt-0.5">{n.timestamp}</span>
+              {marks.map((m, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F4F6F9] border border-slate-200/70 text-xs sm:text-sm"
+                >
+                  <div>
+                    <div className="font-bold text-[#0F172A]">{m.subject}</div>
+                    <div className="text-[11px] text-[#475569]">Teacher: {m.teacher}</div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono-data font-bold text-[#0F172A]">{m.midterm}/{m.maxMarks}</span>
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-[#064E3B] font-bold text-xs">
+                      {m.grade}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Privacy Guarantee */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-500 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="clay-sage p-4 text-xs flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 shrink-0" />
             <span>
-              <strong>Guardian Access Control:</strong> You have authorized view permissions restricted strictly to Rahul Gowda. No other student's grades or confidential records are accessible.
+              <strong>Family Privacy Guard:</strong> You are viewing authorized progress strictly for your linked children ({children.map((c) => c.name).join(' & ')}).
             </span>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 };

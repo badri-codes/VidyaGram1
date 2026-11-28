@@ -1,67 +1,60 @@
-// VidyaGram - Live Classes & Zoom Integration
+// VidyaGram - Live Classes & Interactive Class Room (iOS Tactile Clay)
 // Created by Team AROHA
 
 import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
-import { 
-  Video, 
-  Calendar, 
-  Clock, 
-  User, 
-  FileText, 
-  Download, 
-  ExternalLink, 
-  Plus, 
-  CheckCircle, 
-  Radio, 
-  Mic, 
-  MicOff, 
-  Camera, 
-  CameraOff, 
-  Share2, 
-  MessageSquare, 
+import { Button } from '../../ui/Button';
+import {
+  Video,
+  Calendar,
+  Clock,
+  User,
+  Download,
+  ExternalLink,
+  Plus,
+  Radio,
+  Mic,
+  MicOff,
+  Camera,
+  CameraOff,
   PhoneOff,
-  AlertCircle
+  Info,
 } from 'lucide-react';
 
 export const LiveClassesView = () => {
-  const { liveSessions, activeRole, addLiveSession, addDownload, t } = useApp();
-  const [activeTab, setActiveTab] = useState('upcoming'); // 'upcoming' | 'completed' | 'live'
-  const [activeMeetingModal, setActiveMeetingModal] = useState(null); // Simulated Zoom Web Client
+  const { liveSessions, activeRole, currentUser, addLiveSession, addDownload, setCurrentView } = useApp();
+  const [activeTab, setActiveTab] = useState('upcoming');
+  const [activeMeetingModal, setActiveMeetingModal] = useState(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
 
-  // In-meeting state for simulated Zoom window
   const [isMuted, setIsMuted] = useState(true);
   const [isVideoOn, setIsVideoOn] = useState(false);
   const [meetingChat, setMeetingChat] = useState([
-    { sender: 'Smt. Savitha Sharma (Teacher)', text: 'Good morning students! Please keep your Science notebook and pen ready.', time: '11:00 AM' },
-    { sender: 'Rahul Gowda (You)', text: 'Good morning teacher! Yes, page 128 is open.', time: '11:01 AM' },
-    { sender: 'Meena K.', text: 'Audio is crystal clear teacher.', time: '11:02 AM' }
+    { sender: 'Meera Iyer (Teacher)', text: 'Good morning class! Please open your Maths notebook.', time: '11:00 AM' },
   ]);
   const [chatInput, setChatInput] = useState('');
 
-  // Schedule Class Form State (Teacher)
   const [newTitle, setNewTitle] = useState('');
   const [newSubject, setNewSubject] = useState('Science');
-  const [newDate, setNewDate] = useState('2026-11-17');
+  const [newDate, setNewDate] = useState('2026-11-29');
   const [newTime, setNewTime] = useState('10:00 AM - 10:45 AM');
   const [newZoomLink, setNewZoomLink] = useState('https://zoom.us/j/98421904321?pwd=DEMO');
 
   const handleCreateClass = (e) => {
     e.preventDefault();
-    if (!newTitle) return;
+    if (!newTitle.trim()) return;
     addLiveSession({
       title: newTitle,
       subject: newSubject,
-      classId: 'cls-9b',
-      className: 'Class 9-B',
-      teacherName: 'Smt. Savitha Sharma',
+      classId: 'cls-8a',
+      className: 'Class 8-A',
+      teacherName: currentUser.name,
       date: newDate,
       time: newTime,
-      zoomMeetingId: '984 ' + Math.floor(1000 + Math.random() * 9000) + ' ' + Math.floor(1000 + Math.random() * 9000),
+      zoomMeetingId: '984 2190 4321',
       zoomPasscode: 'AROHA26',
       zoomJoinUrl: newZoomLink,
-      attachments: [{ name: `${newSubject}_Class_Notes.pdf`, size: '1.2 MB' }]
+      attachments: [{ name: `${newSubject}_Notes.pdf`, size: '1.2 MB' }],
     });
     setShowScheduleModal(false);
     setNewTitle('');
@@ -70,15 +63,18 @@ export const LiveClassesView = () => {
   const handleSendChat = (e) => {
     e.preventDefault();
     if (!chatInput.trim()) return;
-    setMeetingChat(prev => [...prev, {
-      sender: 'Rahul Gowda (You)',
-      text: chatInput,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    }]);
+    setMeetingChat((prev) => [
+      ...prev,
+      {
+        sender: `${currentUser.name} (You)`,
+        text: chatInput,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      },
+    ]);
     setChatInput('');
   };
 
-  const filteredSessions = liveSessions.filter(session => {
+  const filteredSessions = liveSessions.filter((session) => {
     if (activeTab === 'live') return session.status === 'live';
     if (activeTab === 'upcoming') return session.status === 'upcoming' || session.status === 'live';
     if (activeTab === 'completed') return session.status === 'completed';
@@ -86,46 +82,38 @@ export const LiveClassesView = () => {
   });
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 bg-blue-100 text-blue-700 rounded-xl">
-              <Video className="w-6 h-6" />
-            </span>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-800">Live Classes & Zoom Integration</h1>
-              <p className="text-sm text-slate-500">Government School Online Classroom connected with Zoom</p>
-            </div>
+    <div className="space-y-5">
+      <div className="clay-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <span className="p-3 rounded-2xl bg-blue-100 text-[#1D4ED8] shrink-0">
+            <Video className="w-6 h-6" />
+          </span>
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A]">Live Classes Schedule</h1>
+            <p className="text-xs sm:text-sm text-[#475569]">Join scheduled teacher classes or download class notes</p>
           </div>
         </div>
 
-        {/* Action button for teachers */}
         {activeRole === 'teacher' && (
-          <button
-            onClick={() => setShowScheduleModal(true)}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow-sm"
-          >
-            <Plus className="w-4 h-4" /> Schedule New Live Class
-          </button>
+          <Button size="sm" leftIcon={Plus} onClick={() => setShowScheduleModal(true)}>
+            Schedule Class
+          </Button>
         )}
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-4">
+      {/* Segmented Filter Tabs */}
+      <div className="clay-card ios-glass p-2 flex gap-1.5 overflow-x-auto">
         {[
-          { id: 'upcoming', label: 'Upcoming Classes & Schedule' },
-          { id: 'live', label: '🔴 Live Now' },
-          { id: 'completed', label: 'Completed Classes & Recordings' }
+          { id: 'upcoming', label: 'Upcoming & Live' },
+          { id: 'live', label: 'Live Now' },
+          { id: 'completed', label: 'Completed & Replays' },
         ].map((tab) => (
           <button
             key={tab.id}
+            type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`pb-3 text-sm font-semibold transition-colors border-b-2 ${
-              activeTab === tab.id
-                ? 'border-amber-600 text-amber-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+            className={`px-4 py-2 rounded-2xl text-xs font-semibold shrink-0 transition-all ${
+              activeTab === tab.id ? 'bg-[#1D4ED8] text-white' : 'text-[#475569] hover:bg-blue-50'
             }`}
           >
             {tab.label}
@@ -134,116 +122,92 @@ export const LiveClassesView = () => {
       </div>
 
       {/* Sessions Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredSessions.map((session) => {
           const isLiveNow = session.status === 'live';
 
           return (
-            <div 
-              key={session.id}
-              className={`bg-white rounded-2xl border p-5 flex flex-col justify-between transition-all ${
-                isLiveNow 
-                  ? 'border-red-400 ring-2 ring-red-400/20 shadow-md' 
-                  : 'border-slate-200 shadow-sm hover:border-slate-300'
-              }`}
-            >
-              <div>
-                {/* Status Badges */}
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg">
+            <div key={session.id} className="clay-card p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold px-3 py-1 bg-blue-100 text-[#1E3A8A] rounded-full">
                     {session.subject}
                   </span>
                   {isLiveNow ? (
-                    <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 bg-red-100 text-red-600 rounded-full animate-pulse">
-                      <Radio className="w-3.5 h-3.5" /> LIVE NOW
+                    <span className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 bg-rose-100 text-rose-800 rounded-full">
+                      <Radio className="w-3.5 h-3.5" /> LIVE
                     </span>
                   ) : session.status === 'completed' ? (
-                    <span className="text-xs font-medium px-2.5 py-0.5 bg-slate-100 text-slate-500 rounded-full">
+                    <span className="text-xs font-bold px-2.5 py-1 bg-slate-100 text-[#475569] rounded-full">
                       Completed
                     </span>
                   ) : (
-                    <span className="text-xs font-medium px-2.5 py-0.5 bg-blue-100 text-blue-700 rounded-full">
+                    <span className="text-xs font-bold px-2.5 py-1 bg-emerald-100 text-[#064E3B] rounded-full">
                       Scheduled
                     </span>
                   )}
                 </div>
 
-                <h3 className="font-bold text-base text-slate-800 mb-2">{session.title}</h3>
-                
-                {/* Meta details */}
-                <div className="space-y-1.5 text-xs text-slate-600 mb-4">
+                <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A]">{session.title}</h3>
+
+                <div className="space-y-1 text-xs text-[#475569]">
                   <div className="flex items-center gap-2">
                     <User className="w-3.5 h-3.5 text-slate-400" />
                     <span>{session.teacherName} ({session.className})</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{session.date}</span>
+                    <span className="font-mono-data">{session.date}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{session.time}</span>
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-mono">
-                    Meeting ID: {session.zoomMeetingId}
+                    <span className="font-mono-data">{session.time}</span>
                   </div>
                 </div>
 
-                {/* Attachments preview */}
-                {session.attachments && session.attachments.length > 0 && (
-                  <div className="mb-4 pt-3 border-t border-slate-100">
-                    <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">Class Study Attachments:</span>
-                    <div className="space-y-1">
-                      {session.attachments.map((att, i) => (
-                        <div key={i} className="flex items-center justify-between text-xs bg-slate-50 p-1.5 rounded-lg border border-slate-200">
-                          <span className="truncate max-w-[180px] text-slate-700">{att.name}</span>
-                          <button
-                            onClick={() => addDownload(att)}
-                            className="text-amber-600 hover:text-amber-700 text-[11px] font-medium flex items-center gap-1"
-                          >
-                            <Download className="w-3 h-3" /> Save ({att.size})
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                {session.attachments?.length > 0 && (
+                  <div className="pt-2 border-t border-slate-200/70 space-y-1.5">
+                    {session.attachments.map((att, i) => (
+                      <div key={i} className="flex items-center justify-between text-xs bg-[#F4F6F9] p-2 rounded-xl">
+                        <span className="truncate font-semibold text-[#0F172A]">{att.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => addDownload(att)}
+                          className="font-mono-data text-[#1D4ED8] font-bold flex items-center gap-1 shrink-0 ml-2"
+                        >
+                          <Download className="w-3.5 h-3.5" /> {att.size}
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-4 border-t border-slate-100 flex items-center gap-2">
-                {isLiveNow ? (
+              <div className="pt-3 border-t border-slate-200/70 flex items-center gap-2">
+                {session.status === 'completed' && session.recordingAvailable ? (
+                  <Button fullWidth size="sm" variant="secondary" onClick={() => setCurrentView('recordings')}>
+                    Watch Recording ({session.recordingDuration})
+                  </Button>
+                ) : (
                   <>
-                    <button
+                    <Button
+                      size="sm"
+                      variant={isLiveNow ? 'danger' : 'primary'}
+                      className="flex-1"
                       onClick={() => setActiveMeetingModal(session)}
-                      className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
                     >
-                      <Video className="w-4 h-4" /> Join in Web App
-                    </button>
+                      {isLiveNow ? 'Join Live Room' : 'Open Class Room'}
+                    </Button>
                     <a
                       href={session.zoomJoinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-xl text-xs flex items-center justify-center"
-                      title="Open Zoom App"
+                      className="clay-pill bg-slate-100 hover:bg-slate-200 text-[#0F172A] p-2.5"
+                      title="Open external link"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   </>
-                ) : session.status === 'completed' && session.recordingAvailable ? (
-                  <button
-                    onClick={() => alert(`Opening recording playback for: ${session.title}`)}
-                    className="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <span>▶ Watch Recording ({session.recordingDuration})</span>
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setActiveMeetingModal(session)}
-                    className="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Video className="w-4 h-4" /> Enter Waiting Room
-                  </button>
                 )}
               </div>
             </div>
@@ -251,218 +215,125 @@ export const LiveClassesView = () => {
         })}
       </div>
 
-      {/* SIMULATED ZOOM EMBEDDED WEB CLIENT MODAL */}
+      {/* LIVE CLASS MODAL (Subtle info banner inside room modal only) */}
       {activeMeetingModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 md:p-6 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[85vh]">
-            {/* Zoom Title Bar */}
+        <div className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-3 sm:p-5 backdrop-blur-xs">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[85vh]">
             <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between text-white text-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
-                <span className="font-bold">VidyaGram Live Zoom Room · {activeMeetingModal.title}</span>
-                <span className="text-slate-400">({activeMeetingModal.className})</span>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+                <span className="font-bold truncate">{activeMeetingModal.title}</span>
               </div>
-              <button
-                onClick={() => setActiveMeetingModal(null)}
-                className="text-slate-400 hover:text-white"
-              >
+              <button type="button" onClick={() => setActiveMeetingModal(null)} className="text-slate-300 hover:text-white font-bold px-2">
                 ✕ Close
               </button>
             </div>
 
-            {/* Video Canvas & Chat Layout */}
+            <div className="bg-blue-950/80 border-b border-blue-900 px-4 py-2 text-[11px] text-blue-100 flex items-center gap-2">
+              <Info className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+              <span>Interactive demo classroom preview — external Zoom link is also available for live school sessions.</span>
+            </div>
+
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-              {/* Teacher Video Presentation Screen */}
               <div className="flex-1 bg-slate-950 p-4 flex flex-col items-center justify-center relative">
-                {/* Simulated Teacher Screen Share / Camera */}
-                <div className="w-full h-full bg-slate-900 rounded-xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-                  <div className="absolute top-3 left-3 bg-slate-800/80 px-2.5 py-1 rounded text-[11px] text-white flex items-center gap-1.5">
-                    <User className="w-3 h-3 text-amber-400" />
-                    <span>Smt. Savitha Sharma (Speaking)</span>
-                  </div>
-
-                  {/* Teacher Presentation Slides simulation */}
-                  <div className="max-w-md space-y-3">
-                    <div className="text-4xl">🔭</div>
-                    <h3 className="text-lg font-bold text-white">{activeMeetingModal.title}</h3>
-                    <p className="text-xs text-slate-400">
-                      "Remember class: An object at rest stays at rest unless acted upon by an unbalanced external force."
-                    </p>
-                    <div className="bg-slate-800 p-2.5 rounded-lg border border-slate-700 text-xs font-mono text-emerald-400">
-                      Newton's First Law: Σ F = 0 ⟹ dv/dt = 0
-                    </div>
-                  </div>
-
-                  {/* Self-camera thumbnail */}
-                  <div className="absolute bottom-3 right-3 w-28 h-20 bg-slate-800 border border-slate-700 rounded-lg flex flex-col items-center justify-center text-[10px] text-slate-300">
-                    {isVideoOn ? (
-                      <span className="text-emerald-400">Camera On</span>
-                    ) : (
-                      <>
-                        <User className="w-5 h-5 text-slate-500" />
-                        <span>Rahul (You)</span>
-                      </>
-                    )}
-                  </div>
+                <div className="w-full h-full bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                  <div className="text-4xl mb-2">🔭</div>
+                  <h3 className="font-display text-lg font-bold text-white">{activeMeetingModal.title}</h3>
+                  <p className="text-xs text-slate-300 mt-2 max-w-md">
+                    Teacher {activeMeetingModal.teacherName} · {activeMeetingModal.className}
+                  </p>
                 </div>
               </div>
 
-              {/* In-meeting Chat Sidebar */}
-              <div className="w-full md:w-72 bg-slate-900 border-l border-slate-800 flex flex-col h-48 md:h-auto">
-                <div className="p-3 border-b border-slate-800 text-xs font-semibold text-slate-300">
-                  Class Live Chat (38 Students)
+              <div className="w-full md:w-72 bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col h-48 md:h-auto">
+                <div className="p-3 border-b border-slate-800 text-xs font-bold text-slate-200">
+                  Class Chat
                 </div>
                 <div className="flex-1 p-3 overflow-y-auto space-y-2 text-xs">
                   {meetingChat.map((m, idx) => (
-                    <div key={idx} className="bg-slate-800/80 p-2 rounded-lg border border-slate-700">
-                      <div className="flex justify-between text-[10px] text-amber-400 mb-0.5">
-                        <span className="font-semibold">{m.sender}</span>
-                        <span className="text-slate-500">{m.time}</span>
+                    <div key={idx} className="bg-slate-800 p-2.5 rounded-xl">
+                      <div className="flex justify-between text-[10px] text-blue-300 font-bold mb-0.5">
+                        <span>{m.sender}</span>
+                        <span className="font-mono-data text-slate-400">{m.time}</span>
                       </div>
-                      <p className="text-slate-200">{m.text}</p>
+                      <p className="text-slate-100">{m.text}</p>
                     </div>
                   ))}
                 </div>
-
                 <form onSubmit={handleSendChat} className="p-2 border-t border-slate-800 flex gap-1.5">
                   <input
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Ask teacher..."
-                    className="flex-1 bg-slate-800 text-white text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-amber-500"
+                    className="flex-1 bg-slate-800 text-white text-xs px-3 py-2 rounded-xl border border-slate-700 focus:outline-none"
                   />
-                  <button type="submit" className="bg-amber-600 text-white text-xs px-2.5 py-1.5 rounded-lg">
+                  <button type="submit" className="bg-[#1D4ED8] text-white text-xs font-bold px-3 py-2 rounded-xl">
                     Send
                   </button>
                 </form>
               </div>
             </div>
 
-            {/* Bottom Controls Bar */}
-            <div className="bg-slate-950 px-6 py-3 border-t border-slate-800 flex items-center justify-between">
+            <div className="bg-slate-950 px-4 py-3 border-t border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setIsMuted(!isMuted)}
-                  className={`p-2 rounded-xl text-xs flex items-center gap-1.5 font-medium ${
-                    isMuted ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-slate-800 text-white'
+                  className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
+                    isMuted ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-white'
                   }`}
                 >
                   {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                  <span>{isMuted ? 'Muted' : 'Unmute'}</span>
+                  <span>{isMuted ? 'Muted' : 'Mic On'}</span>
                 </button>
-
                 <button
+                  type="button"
                   onClick={() => setIsVideoOn(!isVideoOn)}
-                  className={`p-2 rounded-xl text-xs flex items-center gap-1.5 font-medium ${
-                    !isVideoOn ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-slate-800 text-white'
+                  className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
+                    !isVideoOn ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-white'
                   }`}
                 >
                   {!isVideoOn ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
-                  <span>{isVideoOn ? 'Stop Video' : 'Start Video'}</span>
+                  <span>{isVideoOn ? 'Video On' : 'Video Off'}</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button 
-                  onClick={() => alert("Raising virtual hand to ask Smt. Savitha Sharma a question.")}
-                  className="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-2 rounded-xl flex items-center gap-1.5"
-                >
-                  ✋ Raise Hand
-                </button>
-                <button
-                  onClick={() => setActiveMeetingModal(null)}
-                  className="bg-red-600 hover:bg-red-700 text-white text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 font-bold shadow-sm"
-                >
-                  <PhoneOff className="w-4 h-4" /> Leave Class
-                </button>
-              </div>
+              <Button variant="danger" size="sm" leftIcon={PhoneOff} onClick={() => setActiveMeetingModal(null)}>
+                Leave
+              </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* SCHEDULE CLASS MODAL (TEACHER) */}
       {showScheduleModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-            <h2 className="text-xl font-bold text-slate-800 mb-4">Schedule Live Zoom Class</h2>
-            <form onSubmit={handleCreateClass} className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">Session Topic / Title</label>
-                <input
-                  type="text"
-                  required
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="e.g. Gravity & Free Fall Numericals"
-                  className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-600"
-                />
-              </div>
-
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="clay-card max-w-lg w-full p-6 space-y-4">
+            <h2 className="font-display text-xl font-extrabold text-[#0F172A]">Schedule Live Class</h2>
+            <form onSubmit={handleCreateClass} className="space-y-3 text-xs">
+              <input
+                type="text"
+                required
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder="Topic e.g. Comparing Fractions"
+                className="w-full p-3 rounded-2xl border border-slate-300 bg-white"
+              />
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Subject</label>
-                  <select
-                    value={newSubject}
-                    onChange={(e) => setNewSubject(e.target.value)}
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-600"
-                  >
-                    <option value="Science">Science</option>
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Social Science">Social Science</option>
-                    <option value="English">English</option>
-                    <option value="Kannada">Kannada</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={newDate}
-                    onChange={(e) => setNewDate(e.target.value)}
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-600"
-                  />
-                </div>
+                <select value={newSubject} onChange={(e) => setNewSubject(e.target.value)} className="p-3 rounded-2xl border border-slate-300 bg-white">
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="EVS">EVS</option>
+                  <option value="English">English</option>
+                </select>
+                <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className="p-3 rounded-2xl border border-slate-300 bg-white" />
               </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">Time Slot</label>
-                <input
-                  type="text"
-                  value={newTime}
-                  onChange={(e) => setNewTime(e.target.value)}
-                  placeholder="e.g. 11:00 AM - 11:45 AM"
-                  className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-600"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">Zoom Meeting Join URL</label>
-                <input
-                  type="url"
-                  value={newZoomLink}
-                  onChange={(e) => setNewZoomLink(e.target.value)}
-                  className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-600"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowScheduleModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-100"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl text-xs bg-amber-600 hover:bg-amber-700 text-white font-semibold"
-                >
-                  Publish Schedule
-                </button>
+              <input type="text" value={newTime} onChange={(e) => setNewTime(e.target.value)} className="w-full p-3 rounded-2xl border border-slate-300 bg-white" />
+              <input type="url" value={newZoomLink} onChange={(e) => setNewZoomLink(e.target.value)} className="w-full p-3 rounded-2xl border border-slate-300 bg-white" />
+              <div className="flex justify-end gap-2 pt-2">
+                <Button variant="secondary" size="sm" onClick={() => setShowScheduleModal(false)}>Cancel</Button>
+                <Button type="submit" size="sm">Publish</Button>
               </div>
             </form>
           </div>

@@ -1,32 +1,20 @@
-// VidyaGram - Doubt Support & Q&A Forum (Prashna Manch)
+// VidyaGram - Teacher Doubt Support & Q&A Forum (iOS Tactile Clay)
 // Created by Team AROHA
 
 import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { generateStudentAIResponse } from '../../../services/aiService';
-import { 
-  HelpCircle, 
-  Plus, 
-  MessageSquare, 
-  CheckCircle, 
-  Clock, 
-  Sparkles, 
-  User, 
-  Send, 
-  Image as ImageIcon,
-  CheckCircle2,
-  AlertCircle
-} from 'lucide-react';
+import { Button } from '../../ui/Button';
+import { HelpCircle, Plus, MessageSquare, Sparkles, User } from 'lucide-react';
 
 export const DoubtSupportView = () => {
-  const { doubts, addDoubt, replyToDoubt, activeRole, currentUser, language, t } = useApp();
-  const [filterStatus, setFilterStatus] = useState('all'); // 'all' | 'open' | 'resolved'
+  const { doubts, addDoubt, replyToDoubt, activeRole, currentUser, language } = useApp();
+  const [filterStatus, setFilterStatus] = useState('all');
   const [showAskModal, setShowAskModal] = useState(false);
   const [activeReplyDoubtId, setActiveReplyDoubtId] = useState(null);
   const [replyInput, setReplyInput] = useState('');
 
-  // Ask Doubt Form State
-  const [subject, setSubject] = useState('Science');
+  const [subject, setSubject] = useState('Mathematics');
   const [topic, setTopic] = useState('');
   const [question, setQuestion] = useState('');
   const [askAIToggle, setAskAIToggle] = useState(true);
@@ -37,16 +25,15 @@ export const DoubtSupportView = () => {
 
     let aiAnswer = null;
     if (askAIToggle) {
-      const resp = generateStudentAIResponse(question, { grade: 9, language });
-      aiAnswer = resp.text;
+      aiAnswer = generateStudentAIResponse(question, { grade: 8, language }).text;
     }
 
     addDoubt({
       subject,
-      topic: topic || 'General Topic',
+      topic: topic || 'General Question',
       question,
       aiAssisted: askAIToggle,
-      aiDraft: aiAnswer
+      aiDraft: aiAnswer,
     });
 
     setShowAskModal(false);
@@ -61,48 +48,42 @@ export const DoubtSupportView = () => {
     setReplyInput('');
   };
 
-  const filtered = doubts.filter(d => {
+  const filtered = doubts.filter((d) => {
     if (filterStatus === 'open') return d.status === 'open';
     if (filterStatus === 'resolved') return d.status === 'resolved';
     return true;
   });
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-2">
-          <span className="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+    <div className="space-y-5">
+      <div className="clay-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="p-3 rounded-2xl bg-blue-100 text-[#1D4ED8] shrink-0">
             <HelpCircle className="w-6 h-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Doubt Support & Clarifications</h1>
-            <p className="text-sm text-slate-500">Ask your teachers academic questions with instant VidyaMitra AI scaffolding</p>
+            <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#0F172A]">Teacher Doubt Desk</h2>
+            <p className="text-xs text-[#475569]">Post questions for your school teacher with instant AI hints</p>
           </div>
         </div>
 
-        <button
-          onClick={() => setShowAskModal(true)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow-sm"
-        >
-          <Plus className="w-4 h-4" /> Ask a Doubt
-        </button>
+        <Button size="sm" leftIcon={Plus} onClick={() => setShowAskModal(true)}>
+          Ask Teacher
+        </Button>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-4">
+      <div className="flex gap-2">
         {[
-          { id: 'all', label: 'All Doubts' },
-          { id: 'open', label: '⏳ Open / Awaiting Reply' },
-          { id: 'resolved', label: '✅ Resolved' }
+          { id: 'all', label: 'All' },
+          { id: 'open', label: 'Open' },
+          { id: 'resolved', label: 'Resolved' },
         ].map((tab) => (
           <button
             key={tab.id}
+            type="button"
             onClick={() => setFilterStatus(tab.id)}
-            className={`pb-3 text-sm font-semibold transition-colors border-b-2 ${
-              filterStatus === tab.id
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+            className={`clay-pill px-4 py-1.5 text-xs font-semibold ${
+              filterStatus === tab.id ? 'bg-[#1D4ED8] text-white' : 'bg-white text-[#475569] border border-slate-200'
             }`}
           >
             {tab.label}
@@ -110,94 +91,76 @@ export const DoubtSupportView = () => {
         ))}
       </div>
 
-      {/* Doubts List */}
       <div className="space-y-4">
         {filtered.map((d) => (
-          <div
-            key={d.id}
-            className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 hover:border-slate-300 transition-all"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div key={d.id} className="clay-card p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg">
+                <span className="text-xs font-bold text-[#1E3A8A] bg-blue-100 px-2.5 py-0.5 rounded-full">
                   {d.subject}
                 </span>
-                <span className="text-xs font-semibold text-slate-700">{d.topic}</span>
+                <span className="text-xs font-bold text-[#0F172A]">{d.topic}</span>
               </div>
-
-              <div className="flex items-center gap-2 text-xs">
-                <span className="text-slate-400">{d.createdAt}</span>
-                <span className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] ${
-                  d.status === 'resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {d.status === 'resolved' ? 'Resolved ✓' : 'Awaiting Teacher'}
-                </span>
-              </div>
+              <span
+                className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] ${
+                  d.status === 'resolved' ? 'bg-emerald-100 text-[#064E3B]' : 'bg-amber-100 text-[#7C2D12]'
+                }`}
+              >
+                {d.status === 'resolved' ? 'Resolved ✓' : 'Awaiting Teacher'}
+              </span>
             </div>
 
-            {/* Question Body */}
             <div>
-              <div className="text-xs text-slate-500 mb-1 flex items-center gap-1.5 font-medium">
-                <User className="w-3.5 h-3.5 text-slate-400" />
-                <span>{d.studentName} asked:</span>
+              <div className="text-xs text-[#475569] mb-1 flex items-center gap-1 font-medium">
+                <User className="w-3.5 h-3.5" /> {d.studentName} · <span className="font-mono-data">{d.createdAt}</span>
               </div>
-              <p className="text-sm font-medium text-slate-800">{d.question}</p>
+              <p className="font-display text-base font-bold text-[#0F172A]">{d.question}</p>
             </div>
 
-            {/* AI Assistant Explanation Box (if active) */}
             {d.aiAssisted && d.aiDraft && (
-              <div className="bg-amber-50/70 border border-amber-200 p-4 rounded-xl text-xs space-y-2">
-                <div className="flex items-center gap-1.5 text-amber-800 font-bold">
-                  <Sparkles className="w-4 h-4 text-amber-600" />
-                  <span>VidyaMitra AI Immediate Guidance:</span>
+              <div className="clay-amber p-3.5 text-xs space-y-1">
+                <div className="font-bold flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5" /> VidyaMitra AI Hint:
                 </div>
-                <p className="text-slate-700 whitespace-pre-line leading-relaxed">{d.aiDraft}</p>
+                <p className="font-reading whitespace-pre-line leading-relaxed">{d.aiDraft}</p>
               </div>
             )}
 
-            {/* Teacher Reply */}
             {d.teacherReply ? (
-              <div className="bg-indigo-50/60 border border-indigo-200 p-4 rounded-xl text-xs space-y-1.5">
-                <div className="flex items-center justify-between text-indigo-900 font-bold">
-                  <span>Teacher Response ({d.teacherReply.teacherName}):</span>
-                  <span className="text-[10px] text-indigo-600 font-normal">{d.teacherReply.repliedAt}</span>
-                </div>
-                <p className="text-slate-800 leading-relaxed font-medium">{d.teacherReply.text}</p>
+              <div className="clay-sky p-3.5 text-xs space-y-1">
+                <div className="font-bold">Teacher Reply ({d.teacherReply.teacherName}):</div>
+                <p className="font-reading leading-relaxed">{d.teacherReply.text}</p>
               </div>
             ) : (
               activeRole === 'teacher' && (
                 <div>
                   {activeReplyDoubtId === d.id ? (
-                    <div className="space-y-2 pt-2 border-t">
+                    <div className="space-y-2 pt-2">
                       <textarea
-                        rows="3"
+                        rows={3}
                         value={replyInput}
                         onChange={(e) => setReplyInput(e.target.value)}
-                        placeholder="Type detailed teacher explanation for Rahul..."
-                        className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-600"
+                        placeholder={`Reply to ${d.studentName}...`}
+                        className="w-full text-xs p-3 rounded-2xl border border-slate-300 bg-white"
                       />
                       <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => setActiveReplyDoubtId(null)}
-                          className="px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100"
-                        >
+                        <Button variant="secondary" size="sm" onClick={() => setActiveReplyDoubtId(null)}>
                           Cancel
-                        </button>
-                        <button
-                          onClick={() => handleSendTeacherReply(d.id)}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-1.5 rounded-lg"
-                        >
+                        </Button>
+                        <Button size="sm" onClick={() => handleSendTeacherReply(d.id)}>
                           Post Reply
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ) : (
-                    <button
+                    <Button
+                      variant="pill"
+                      size="sm"
+                      leftIcon={MessageSquare}
                       onClick={() => setActiveReplyDoubtId(d.id)}
-                      className="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-3 py-1.5 rounded-lg border border-indigo-200 flex items-center gap-1.5"
                     >
-                      <MessageSquare className="w-3.5 h-3.5" /> Reply to Student
-                    </button>
+                      Reply as {currentUser.name}
+                    </Button>
                   )}
                 </div>
               )
@@ -206,81 +169,43 @@ export const DoubtSupportView = () => {
         ))}
       </div>
 
-      {/* ASK DOUBT MODAL */}
       {showAskModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-            <h2 className="text-xl font-bold text-slate-800 mb-4">Ask an Academic Doubt</h2>
-            <form onSubmit={handleAskDoubt} className="space-y-4 text-xs">
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Subject</label>
-                <select
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-300"
-                >
-                  <option value="Science">Science</option>
-                  <option value="Mathematics">Mathematics</option>
-                  <option value="Social Science">Social Science</option>
-                  <option value="English">English</option>
-                  <option value="Kannada">Kannada</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Topic / Chapter</label>
-                <input
-                  type="text"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g. Newton's Third Law or Quadratic Roots"
-                  className="w-full p-2.5 rounded-xl border border-slate-300"
-                />
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Your Question / Confusion</label>
-                <textarea
-                  rows="4"
-                  required
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="Explain clearly what part of the lesson or formula is confusing..."
-                  className="w-full p-2.5 rounded-xl border border-slate-300"
-                />
-              </div>
-
-              {/* Instant VidyaMitra AI helper toggle */}
-              <div className="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-600" />
-                  <div>
-                    <span className="font-bold text-amber-950 block">Instant AI Scaffolding</span>
-                    <span className="text-[11px] text-amber-800">Generate immediate step-by-step guidance while teacher reviews</span>
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={askAIToggle}
-                  onChange={(e) => setAskAIToggle(e.target.checked)}
-                  className="w-4 h-4 accent-amber-600"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowAskModal(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100"
-                >
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="clay-card max-w-lg w-full p-6 space-y-4">
+            <h2 className="font-display text-xl font-extrabold text-[#0F172A]">Ask Your Teacher</h2>
+            <form onSubmit={handleAskDoubt} className="space-y-3 text-xs">
+              <select value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full p-3 rounded-2xl border border-slate-300 bg-white">
+                <option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option>
+                <option value="EVS">EVS</option>
+                <option value="English">English</option>
+              </select>
+              <input
+                type="text"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="Topic e.g. Fractions"
+                className="w-full p-3 rounded-2xl border border-slate-300 bg-white"
+              />
+              <textarea
+                rows={4}
+                required
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="Write your question clearly..."
+                className="w-full p-3 rounded-2xl border border-slate-300 bg-white"
+              />
+              <label className="flex items-center justify-between bg-amber-50 p-3 rounded-2xl border border-amber-200 cursor-pointer">
+                <span className="font-bold text-[#7C2D12]">Include instant VidyaMitra AI hint</span>
+                <input type="checkbox" checked={askAIToggle} onChange={(e) => setAskAIToggle(e.target.checked)} className="w-4 h-4 accent-[#1D4ED8]" />
+              </label>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button variant="secondary" size="sm" onClick={() => setShowAskModal(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
-                >
+                </Button>
+                <Button type="submit" size="sm">
                   Submit Doubt
-                </button>
+                </Button>
               </div>
             </form>
           </div>

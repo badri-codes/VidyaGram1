@@ -1,233 +1,177 @@
-// VidyaGram - Recorded Classes Library & Offline Replay
+// VidyaGram - Recorded Lessons & Low-Data Audio Replay (iOS Tactile Clay)
 // Created by Team AROHA
 
 import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
-import { 
-  Play, 
-  Search, 
-  Filter, 
-  Download, 
-  Clock, 
-  User, 
-  Calendar, 
-  FileText, 
-  Headphones, 
-  CheckCircle2, 
-  Video,
-  Volume2
-} from 'lucide-react';
+import { speakText, stopSpeech } from '../../../services/speech';
+import { Button } from '../../ui/Button';
+import { Play, Search, Download, User, Headphones, Video, Volume2 } from 'lucide-react';
 
 export const RecordingsLibrary = () => {
-  const { recordings, addDownload, lowDataMode, t } = useApp();
+  const { recordings, addDownload, lowDataMode, language } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('all');
-  const [activePlayback, setActivePlayback] = useState(null); // Selected recording
-  const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
+  const [activePlayback, setActivePlayback] = useState(null);
   const [audioOnlyMode, setAudioOnlyMode] = useState(lowDataMode);
 
-  const filtered = recordings.filter(rec => {
-    const matchesSearch = rec.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          rec.chapter.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          rec.teacher.toLowerCase().includes(searchTerm.toLowerCase());
+  const filtered = recordings.filter((rec) => {
+    const matchesSearch =
+      rec.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      rec.chapter.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesSubject = subjectFilter === 'all' || rec.subject === subjectFilter;
     return matchesSearch && matchesSubject;
   });
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-2">
-          <span className="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+    <div className="space-y-5">
+      <div className="clay-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <span className="p-3 rounded-2xl bg-blue-100 text-[#1D4ED8] shrink-0">
             <Video className="w-6 h-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Recorded Classes Library</h1>
-            <p className="text-sm text-slate-500">Search, replay, and download verified online classes for revision</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A]">Recorded Classes</h1>
+            <p className="text-xs sm:text-sm text-[#475569]">Replay offline or switch to audio-only to save data</p>
           </div>
         </div>
-
-        {/* Low-data audio-only badge */}
         {lowDataMode && (
-          <span className="text-xs bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1.5">
-            <Headphones className="w-4 h-4" /> Audio-Only Mode Recommended
+          <span className="clay-amber px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
+            <Headphones className="w-4 h-4" /> Audio Mode Active
           </span>
         )}
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="clay-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-8 relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-[#475569] absolute left-3.5 top-3.5" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by topic, chapter, or teacher name..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500"
+            placeholder="Search lesson or chapter..."
+            className="w-full pl-10 pr-3 py-2.5 text-xs sm:text-sm rounded-2xl border border-slate-200 bg-[#F4F6F9]"
           />
         </div>
-
-        <div className="md:col-span-4 flex gap-2">
+        <div className="md:col-span-4">
           <select
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            className="w-full text-xs py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-indigo-500"
+            className="w-full text-xs sm:text-sm py-2.5 px-3 rounded-2xl border border-slate-200 bg-white"
           >
             <option value="all">All Subjects</option>
-            <option value="Science">Science</option>
             <option value="Mathematics">Mathematics</option>
-            <option value="Social Science">Social Science</option>
+            <option value="Science">Science</option>
+            <option value="EVS">EVS</option>
           </select>
         </div>
       </div>
 
-      {/* Video Player Modal when active */}
       {activePlayback && (
-        <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 text-white space-y-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="clay-card p-5 space-y-4 bg-slate-900 text-white">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-700 pb-3">
             <div>
-              <span className="text-xs text-amber-400 font-bold uppercase">{activePlayback.subject} · {activePlayback.chapter}</span>
-              <h2 className="text-lg font-bold">{activePlayback.title}</h2>
+              <span className="text-xs text-blue-300 font-bold uppercase">{activePlayback.subject}</span>
+              <h2 className="font-display text-base sm:text-lg font-bold text-white">{activePlayback.title}</h2>
             </div>
             <button
-              onClick={() => setActivePlayback(null)}
-              className="text-slate-400 hover:text-white text-sm bg-slate-800 px-3 py-1 rounded-lg"
+              type="button"
+              onClick={() => {
+                stopSpeech();
+                setActivePlayback(null);
+              }}
+              className="bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold text-white"
             >
-              ✕ Close Player
+              ✕ Close
             </button>
           </div>
 
-          {/* Player Screen */}
-          <div className="relative bg-black rounded-xl overflow-hidden aspect-video max-h-[380px] flex items-center justify-center">
-            {audioOnlyMode ? (
-              <div className="flex flex-col items-center justify-center space-y-3 p-6 text-center">
-                <div className="w-16 h-16 rounded-full bg-indigo-600/30 border border-indigo-400 flex items-center justify-center animate-pulse">
-                  <Headphones className="w-8 h-8 text-indigo-400" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-slate-200">Low-Data Audio Stream Active</h3>
-                  <p className="text-xs text-slate-400">Saving 80% mobile data for rural connectivity ({activePlayback.audioOnlySize})</p>
-                </div>
-                <audio controls className="w-64 max-w-full">
-                  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg" />
-                </audio>
-              </div>
-            ) : (
-              <video
-                controls
-                className="w-full h-full object-contain"
-                poster="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=60"
+          {audioOnlyMode || lowDataMode ? (
+            <div className="p-6 rounded-2xl bg-slate-800 text-center space-y-3">
+              <Headphones className="w-10 h-10 text-blue-300 mx-auto" />
+              <div className="font-bold text-sm">Low-Data Audio Summary ({activePlayback.audioOnlySize})</div>
+              <p className="font-reading text-xs sm:text-sm text-slate-200 max-w-lg mx-auto">{activePlayback.summary}</p>
+              <Button
+                size="sm"
+                leftIcon={Volume2}
+                onClick={() => speakText(`${activePlayback.title}. ${activePlayback.summary}`, language)}
               >
-                <source src={activePlayback.videoUrl} type="video/mp4" />
-                Your browser does not support video playback.
-              </video>
+                Listen Summary Aloud
+              </Button>
+            </div>
+          ) : (
+            <video controls className="w-full rounded-2xl max-h-[340px] bg-black">
+              <source src={activePlayback.videoUrl} type="video/mp4" />
+            </video>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setAudioOnlyMode(!audioOnlyMode)}
+              className="px-3.5 py-2 rounded-xl bg-slate-800 text-white font-semibold flex items-center gap-1.5"
+            >
+              <Headphones className="w-3.5 h-3.5" />
+              {audioOnlyMode ? 'Audio-Only Active' : `Switch to Audio (${activePlayback.audioOnlySize})`}
+            </button>
+            {activePlayback.allowDownload && (
+              <Button
+                size="sm"
+                leftIcon={Download}
+                onClick={() => addDownload({ title: activePlayback.title, type: 'Recording', size: activePlayback.fileSize })}
+              >
+                Save Offline ({activePlayback.fileSize})
+              </Button>
             )}
-          </div>
-
-          {/* Player Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="text-slate-400">Playback Speed:</span>
-              {[0.75, 1.0, 1.25, 1.5].map((spd) => (
-                <button
-                  key={spd}
-                  onClick={() => setPlaybackSpeed(spd)}
-                  className={`px-2 py-1 rounded ${
-                    playbackSpeed === spd ? 'bg-amber-600 text-white font-bold' : 'bg-slate-800 text-slate-300'
-                  }`}
-                >
-                  {spd}x
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setAudioOnlyMode(!audioOnlyMode)}
-                className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium ${
-                  audioOnlyMode ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'
-                }`}
-              >
-                <Headphones className="w-3.5 h-3.5" />
-                {audioOnlyMode ? 'Audio Stream (Active)' : 'Switch to Audio-Only (Low Data)'}
-              </button>
-
-              {activePlayback.allowDownload && (
-                <button
-                  onClick={() => addDownload({ title: activePlayback.title, type: 'Recording', size: activePlayback.fileSize })}
-                  className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium"
-                >
-                  <Download className="w-3.5 h-3.5" /> Save Offline ({activePlayback.fileSize})
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Lesson Transcript / Summary Note */}
-          <div className="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700 text-xs">
-            <span className="font-semibold text-amber-400 block mb-1">Teacher Summary & Key Takeaways:</span>
-            <p className="text-slate-300 leading-relaxed">{activePlayback.summary}</p>
           </div>
         </div>
       )}
 
-      {/* Recordings Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((rec) => (
-          <div 
-            key={rec.id}
-            className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:border-slate-300 flex flex-col justify-between"
-          >
+          <div key={rec.id} className="clay-card overflow-hidden flex flex-col justify-between">
             <div>
-              {/* Thumbnail / Header */}
-              <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-6 text-white flex items-center justify-between relative">
-                <div className="text-4xl">{rec.thumbnail}</div>
+              <div className="bg-gradient-to-br from-[#1D4ED8] to-[#1E3A8A] p-5 text-white flex items-center justify-between">
+                <span className="text-4xl">{rec.thumbnail}</span>
                 <button
+                  type="button"
                   onClick={() => setActivePlayback(rec)}
-                  className="w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-900 flex items-center justify-center shadow-lg transition-transform hover:scale-105"
-                  title="Play Recording"
+                  className="clay-pill w-12 h-12 bg-white text-[#1D4ED8] flex items-center justify-center"
+                  aria-label={`Play ${rec.title}`}
                 >
                   <Play className="w-5 h-5 fill-current ml-0.5" />
                 </button>
-                <span className="absolute bottom-2 right-3 text-[10px] bg-black/60 px-2 py-0.5 rounded text-slate-300 font-mono">
-                  {rec.duration}
-                </span>
               </div>
-
-              {/* Content info */}
               <div className="p-5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
-                    {rec.subject}
-                  </span>
-                  <span className="text-[11px] text-slate-400">{rec.date}</span>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-[#1E3A8A] bg-blue-100 px-2.5 py-0.5 rounded-full">{rec.subject}</span>
+                  <span className="font-mono-data text-[#475569] font-semibold">{rec.duration}</span>
                 </div>
-
-                <h3 className="font-bold text-sm text-slate-800 line-clamp-1">{rec.title}</h3>
-                <p className="text-xs text-slate-500 line-clamp-2">{rec.chapter}</p>
-
-                <div className="pt-2 text-xs text-slate-500 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{rec.teacher}</span>
+                <h3 className="font-display font-bold text-base text-[#0F172A]">{rec.title}</h3>
+                <p className="text-xs text-[#475569]">{rec.chapter}</p>
+                <div className="text-xs text-[#475569] flex items-center gap-1 pt-1">
+                  <User className="w-3.5 h-3.5" /> {rec.teacher}
                 </div>
               </div>
             </div>
-
-            {/* Bottom Download & Size Info */}
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-mono text-[11px]">Size: {rec.fileSize}</span>
-              {rec.allowDownload ? (
+            <div className="px-5 py-3.5 bg-[#F4F6F9] border-t border-slate-200/70 flex items-center justify-between text-xs">
+              <span className="font-mono-data font-bold text-[#475569]">{rec.fileSize}</span>
+              <div className="flex items-center gap-2">
                 <button
-                  onClick={() => addDownload({ title: rec.title, type: 'Recording', size: rec.fileSize })}
-                  className="text-amber-600 hover:text-amber-700 font-medium flex items-center gap-1"
+                  type="button"
+                  onClick={() => speakText(`${rec.title}. ${rec.summary}`, language)}
+                  className="p-1.5 rounded-full bg-white text-[#1D4ED8] border border-slate-200"
+                  title="Listen summary"
                 >
-                  <Download className="w-3.5 h-3.5" /> Download
+                  <Volume2 className="w-3.5 h-3.5" />
                 </button>
-              ) : (
-                <span className="text-slate-400 text-[11px] italic">Streaming Only</span>
-              )}
+                <button
+                  type="button"
+                  onClick={() => addDownload({ title: rec.title, type: 'Recording', size: rec.fileSize })}
+                  className="text-[#1D4ED8] font-bold flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" /> Save
+                </button>
+              </div>
             </div>
           </div>
         ))}
