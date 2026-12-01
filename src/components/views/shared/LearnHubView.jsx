@@ -35,8 +35,8 @@ export const LearnHubView = ({ initialTab }) => {
 
   return (
     <div className="space-y-5">
-      {/* Segmented Clay Tabs */}
-      <div className="clay-card ios-glass p-2 flex items-center gap-1.5 overflow-x-auto">
+      {/* Segmented Clay Tabs (wraps cleanly on mobile, zero horizontal scroll) */}
+      <div className="clay-card ios-glass p-2 flex flex-wrap items-center gap-1.5">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -51,10 +51,10 @@ export const LearnHubView = ({ initialTab }) => {
                   setLearnTab(tab.id);
                 }
               }}
-              className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all active:scale-[0.97] ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-semibold transition-all active:scale-[0.97] ${
                 isActive
                   ? 'bg-gradient-to-b from-[#1D4ED8] to-[#1E3A8A] text-white shadow-sm'
-                  : 'text-[#475569] hover:text-[#0F172A] hover:bg-blue-50/70'
+                  : 'text-[#475569] hover:text-[#0F172A] hover:bg-blue-50/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/70'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />

@@ -7,6 +7,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { BottomNav } from './components/layout/BottomNav';
 import { OfflineBanner } from './components/layout/OfflineBanner';
+import { InnerPageHeader } from './components/layout/InnerPageHeader';
 import { Footer } from './components/layout/Footer';
 import { AppSplashLoader, DashboardSkeleton } from './components/ui/LoadingStates';
 
@@ -21,6 +22,7 @@ import { TeacherDashboard } from './components/views/teacher/TeacherDashboard';
 import { ParentDashboard } from './components/views/parent/ParentDashboard';
 import { AdminDashboard } from './components/views/admin/AdminDashboard';
 import { LearnHubView } from './components/views/shared/LearnHubView';
+import { SubjectDetailView } from './components/views/shared/SubjectDetailView';
 import { VirtualLabsView } from './components/views/shared/VirtualLabsView';
 import { DoubtsAIHubView } from './components/views/shared/DoubtsAIHubView';
 import { MoreHubView } from './components/views/shared/MoreHubView';
@@ -33,16 +35,15 @@ import { ScholarshipsView } from './components/views/shared/ScholarshipsView';
 import { DownloadsView } from './components/views/shared/DownloadsView';
 import { LeaderboardView } from './components/views/shared/LeaderboardView';
 import { FeedbackView } from './components/views/shared/FeedbackView';
-import { Sparkles } from 'lucide-react';
 
 function AppContent() {
   const {
     isAuthenticated,
     isSwitchingAccount,
     currentView,
-    setCurrentView,
     activeRole,
     lowDataMode,
+    theme,
     language,
   } = useApp();
 
@@ -77,6 +78,9 @@ function AppContent() {
 
       case 'learn':
         return <LearnHubView />;
+
+      case 'subject_detail':
+        return <SubjectDetailView />;
 
       case 'recordings':
         return <LearnHubView initialTab="recordings" />;
@@ -135,36 +139,22 @@ function AppContent() {
     }
   };
 
-  const isOnDoubtsAI =
-    currentView === 'doubts_ai' ||
-    currentView === 'student_ai' ||
-    currentView === 'teacher_ai' ||
-    currentView === 'doubts';
-
   return (
-    <div className={`min-h-screen bg-[#F4F6F9] text-[#0F172A] flex flex-col ${lowDataMode ? 'low-data-mode' : ''}`}>
+    <div
+      className={`min-h-screen bg-[var(--vg-canvas)] text-[var(--vg-ink-primary)] flex flex-col overflow-x-hidden ${
+        theme === 'dark' ? 'dark' : ''
+      } ${lowDataMode ? 'low-data-mode' : ''}`}
+    >
       <Navbar onOpenAuthModal={() => setIsAuthModalOpen(true)} />
       <OfflineBanner />
 
       <div className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex gap-6">
         <Sidebar onOpenAuthModal={() => setIsAuthModalOpen(true)} />
         <main className="flex-1 w-full min-w-0">
+          <InnerPageHeader />
           {renderCurrentView()}
         </main>
       </div>
-
-      {/* Mobile 1-Tap Ask AI / Doubt Floating Pill */}
-      {!isOnDoubtsAI && (
-        <button
-          type="button"
-          onClick={() => setCurrentView('doubts_ai')}
-          className="sm:hidden fixed right-3.5 bottom-22 z-30 clay-pill bg-[#5B21B6] text-white px-3.5 py-2.5 text-xs font-semibold flex items-center gap-1.5 shadow-lg"
-          aria-label="Ask AI or Doubt"
-        >
-          <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          <span>Ask AI</span>
-        </button>
-      )}
 
       <Footer />
       <BottomNav />

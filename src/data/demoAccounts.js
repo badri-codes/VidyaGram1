@@ -111,10 +111,11 @@ export const INITIAL_ACCOUNT_DATA = {
       ],
     },
     subjects: [
-      { id: 'math-8', name: 'Mathematics', chapter: 'Fractions & Linear Equations', progress: 86, color: 'blue', icon: '📐', lessonsDone: 12, totalLessons: 14 },
-      { id: 'sci-8', name: 'Science', chapter: 'Force, Pressure & Light', progress: 82, color: 'sage', icon: '🔬', lessonsDone: 9, totalLessons: 11 },
-      { id: 'soc-8', name: 'Social Science', chapter: 'Our Constitution & Agriculture', progress: 79, color: 'amber', icon: '🌍', lessonsDone: 8, totalLessons: 10 },
-      { id: 'eng-8', name: 'English', chapter: 'Comprehension & Grammar', progress: 85, color: 'lavender', icon: '📖', lessonsDone: 11, totalLessons: 13 },
+      { id: 'math-8', name: 'Mathematics', chapter: 'Fractions & Linear Equations', progress: 86, color: 'blue', icon: '📐', lessonsDone: 12, totalLessons: 14, teacher: 'Meera Iyer', nextTopic: 'Linear Equations in One Variable', bannerColor: 'linear-gradient(135deg, #2563eb, #06b6d4)' },
+      { id: 'sci-8', name: 'Science', chapter: 'Force, Pressure & Light', progress: 82, color: 'sage', icon: '🔬', lessonsDone: 9, totalLessons: 11, teacher: 'Meera Iyer', nextTopic: 'Force, Pressure and Friction', bannerColor: 'linear-gradient(135deg, #059669, #0ea5e9)' },
+      { id: 'soc-8', name: 'Social Science', chapter: 'Our Constitution & Agriculture', progress: 79, color: 'amber', icon: '🌍', lessonsDone: 8, totalLessons: 10, teacher: 'Sri Chennappa M.', nextTopic: 'The Indian Constitution', bannerColor: 'linear-gradient(135deg, #d97706, #dc2626)' },
+      { id: 'eng-8', name: 'English', chapter: 'Comprehension & Grammar', progress: 85, color: 'lavender', icon: '📖', lessonsDone: 11, totalLessons: 13, teacher: 'Smt. Anitha Kumar', nextTopic: 'The Tsunami', bannerColor: 'linear-gradient(135deg, #7c3aed, #db2777)' },
+      { id: 'hin-kn-8', name: 'Hindi / Kannada', chapter: 'कविता और व्याकरण', progress: 88, color: 'coral', icon: '✏️', lessonsDone: 13, totalLessons: 15, teacher: 'Smt. Pushpa Devi', nextTopic: 'लाख की चूड़ियाँ', bannerColor: 'linear-gradient(135deg, #ea580c, #eab308)' },
     ],
     attendanceRecords: [
       { date: '2026-11-26', status: 'present', remarks: 'Maths & Science Lab' },
@@ -218,10 +219,10 @@ export const INITIAL_ACCOUNT_DATA = {
       ],
     },
     subjects: [
-      { id: 'evs-5', name: 'EVS (Science)', chapter: 'Seeds, Water & Forests', progress: 74, color: 'sage', icon: '🌱', lessonsDone: 7, totalLessons: 10 },
-      { id: 'math-5', name: 'Mathematics', chapter: 'Shapes, Angles & Parts', progress: 64, color: 'blue', icon: '🔢', lessonsDone: 6, totalLessons: 9 },
-      { id: 'eng-5', name: 'English', chapter: 'Phonics & Short Stories', progress: 70, color: 'lavender', icon: '📚', lessonsDone: 7, totalLessons: 10 },
-      { id: 'hin-5', name: 'Hindi', chapter: 'कविता और शब्द भंडार', progress: 65, color: 'amber', icon: '✏️', lessonsDone: 6, totalLessons: 9 },
+      { id: 'evs-5', name: 'EVS (Science)', chapter: 'Seeds, Water & Forests', progress: 74, color: 'sage', icon: '🌱', lessonsDone: 7, totalLessons: 10, teacher: 'Meera Iyer', nextTopic: 'Water and Our Lives', bannerColor: 'linear-gradient(135deg, #16a34a, #84cc16)' },
+      { id: 'math-5', name: 'Mathematics', chapter: 'Shapes, Angles & Parts', progress: 64, color: 'blue', icon: '🔢', lessonsDone: 6, totalLessons: 9, teacher: 'Sri Ramesh Bhat', nextTopic: 'Shapes and Angles', bannerColor: 'linear-gradient(135deg, #2563eb, #7c3aed)' },
+      { id: 'eng-5', name: 'English', chapter: 'Phonics & Short Stories', progress: 70, color: 'lavender', icon: '📚', lessonsDone: 7, totalLessons: 10, teacher: 'Smt. Anitha Kumar', nextTopic: 'Wonderful Waste!', bannerColor: 'linear-gradient(135deg, #7c3aed, #db2777)' },
+      { id: 'hin-5', name: 'Hindi', chapter: 'कविता और शब्द भंडार', progress: 65, color: 'amber', icon: '✏️', lessonsDone: 6, totalLessons: 9, teacher: 'Smt. Pushpa Devi', nextTopic: 'फसलों के त्योहार', bannerColor: 'linear-gradient(135deg, #ea580c, #eab308)' },
     ],
     attendanceRecords: [
       { date: '2026-11-26', status: 'present', remarks: 'Reading circle' },

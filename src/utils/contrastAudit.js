@@ -68,3 +68,27 @@ export const PALETTE_AUDIT_REPORT = PALETTE_PAIRS.map(([foreground, background])
     wcagAACompliant: ratio >= 4.5,
   };
 });
+
+export const DARK_PALETTE_PAIRS = [
+  ['#F8FAFC', '#0B1120'],
+  ['#F8FAFC', '#141D2E'],
+  ['#CBD5E1', '#0B1120'],
+  ['#CBD5E1', '#141D2E'],
+  ['#60A5FA', '#141D2E'],
+  ['#34D399', '#141D2E'],
+  ['#FBBF24', '#141D2E'],
+  ['#FFFFFF', '#1D4ED8'],
+  ['#FFFFFF', '#0F766E'],
+  ['#FFFFFF', '#5B21B6'],
+];
+
+export const DARK_PALETTE_AUDIT_REPORT = DARK_PALETTE_PAIRS.map(([foreground, background]) => {
+  const ratio = contrastRatio(foreground, background);
+  return {
+    foreground,
+    background,
+    ratio: Number(ratio.toFixed(2)),
+    minimumRatio: 4.5,
+    wcagAACompliant: ratio >= 4.5,
+  };
+});

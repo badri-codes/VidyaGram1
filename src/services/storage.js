@@ -9,6 +9,7 @@ export const StorageKeys = {
   AUTH_SESSION: `${STORAGE_PREFIX}auth_session`,
   ACCOUNT_DATA: `${STORAGE_PREFIX}account_data`,
   CURRENT_LANG: `${STORAGE_PREFIX}current_lang`,
+  THEME: `${STORAGE_PREFIX}theme`,
   LOW_DATA_MODE: `${STORAGE_PREFIX}low_data_mode`,
   SIMULATE_OFFLINE: `${STORAGE_PREFIX}simulate_offline`,
   ATTENDANCE_THRESHOLD: `${STORAGE_PREFIX}attendance_threshold`,

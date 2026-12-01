@@ -16,6 +16,15 @@ export const TEACHER_QUICK_PROMPTS = [
   { label: "📄 1-Page Revision Notes", type: "revision", prompt: "Draft concise bulleted revision notes for Periodic Classification of Elements." }
 ];
 
+export const SUBJECT_QUICK_CHIPS = {
+  General: ["Explain this simply", "Give me practice questions", "Connect it to everyday life"],
+  Mathematics: ["Explain fractions", "Solve step by step", "Give me a maths practice question"],
+  Science: ["Explain a science concept", "Use a village example", "Quiz me on science"],
+  "Social Science": ["Explain this topic simply", "Connect it to local life", "Give me revision questions"],
+  English: ["Explain this in simple English", "Help me with grammar", "Give me a writing prompt"],
+  "Hindi / Kannada": ["Explain in my language", "Teach me new words", "Help me practise reading"]
+};
+
 // Offline & Rule-based Knowledge Engine
 export function generateStudentAIResponse(query, context = { grade: 8, language: 'en' }) {
   const q = query.toLowerCase().trim();
@@ -187,4 +196,30 @@ export function generateTeacherAIResponse(query, type = "lesson_plan") {
     ],
     disclaimer: "Contextualize analogies in your local regional language for best retention."
   };
+}
+
+export async function requestAITutorReply({ message, history = [], grade = 8, subject = 'General', language = 'en', simulateOffline = false }) {
+  const localReply = () => ({
+    ...generateStudentAIResponse(message || '', { grade, language }),
+    source: 'offline',
+    notice: 'You are using the offline NCERT tutor.'
+  });
+
+  if (simulateOffline || (typeof navigator !== 'undefined' && !navigator.onLine)) return localReply();
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, history: Array.isArray(history) ? history.slice(-8) : [], grade, subject, language })
+    });
+    if (!response.ok) throw new Error(`AI request failed (${response.status})`);
+    const data = await response.json();
+    if (data?.reply && !data.fallback) {
+      return { text: data.reply, source: 'live', notice: data.notice || null, provider: data.provider };
+    }
+    return { ...localReply(), source: 'fallback', notice: data?.notice || 'Live AI is unavailable; showing a local tutor response.' };
+  } catch {
+    return { ...localReply(), source: 'fallback', notice: 'Live AI is unavailable; showing a local tutor response.' };
+  }
 }

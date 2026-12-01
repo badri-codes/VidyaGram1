@@ -4,24 +4,24 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { getActiveHub } from '../../utils/navigation';
-import { Home, BookOpen, FlaskConical, DownloadCloud, LayoutGrid } from 'lucide-react';
+import { Home, FlaskConical, Sparkles, DownloadCloud, LayoutGrid } from 'lucide-react';
 
 export const BottomNav = () => {
   const { currentView, setCurrentView, downloads, t } = useApp();
   const activeHub = getActiveHub(currentView);
 
   const items = [
-    { id: 'dashboard', label: t('nav_home'), icon: Home },
-    { id: 'learn', label: t('nav_learn'), icon: BookOpen },
+    { id: 'dashboard', label: t('nav_home', 'Home'), icon: Home },
     { id: 'virtual_labs', label: t('nav_labs_short', 'Labs'), icon: FlaskConical },
-    { id: 'downloads', label: t('nav_downloads'), icon: DownloadCloud, count: downloads.length },
-    { id: 'more', label: t('nav_more'), icon: LayoutGrid },
+    { id: 'doubts_ai', label: t('nav_ai_tutor', 'AI Tutor'), icon: Sparkles },
+    { id: 'downloads', label: t('nav_downloads', 'Downloads'), icon: DownloadCloud, count: downloads.length },
+    { id: 'more', label: t('nav_more', 'More'), icon: LayoutGrid },
   ];
 
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 px-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 bg-gradient-to-t from-[#F4F6F9] via-[#F4F6F9]/90 to-transparent"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 px-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 bg-gradient-to-t from-[var(--vg-canvas)] via-[var(--vg-canvas)]/90 to-transparent"
     >
       <div className="ios-glass-strong rounded-[26px] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)] px-1.5 py-1.5 flex items-center justify-around">
         {items.map((item) => {

@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { Button } from '../../ui/Button';
-import { ShieldCheck, CheckCircle2, Save, Lock } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Save, Lock, Sun, Moon } from 'lucide-react';
 
 export const StudentProfile = () => {
   const {
@@ -16,6 +16,9 @@ export const StudentProfile = () => {
     setLowDataMode,
     simulateOffline,
     setSimulateOffline,
+    theme,
+    toggleTheme,
+    t,
   } = useApp();
 
   const [draftLang, setDraftLang] = useState(null);
@@ -93,6 +96,18 @@ export const StudentProfile = () => {
             </div>
 
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className={`clay-pill px-4 py-2 text-xs font-semibold border flex items-center gap-1.5 ${
+                  theme === 'dark'
+                    ? 'bg-[#1D4ED8] text-white border-blue-400/40'
+                    : 'bg-[#F4F6F9] text-[#0F172A] border-slate-200'
+                }`}
+              >
+                {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-600" />}
+                <span>{theme === 'dark' ? t('theme_dark', 'Dark Mode') : t('theme_light', 'Light Mode')}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setLowDataMode(!lowDataMode)}

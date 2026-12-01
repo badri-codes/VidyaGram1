@@ -4,7 +4,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { LANGUAGES } from '../../services/i18n';
-import { Globe, Wifi, WifiOff, Zap, Bell, ArrowLeftRight, CheckCheck, Sparkles, GraduationCap } from 'lucide-react';
+import { Globe, Wifi, WifiOff, Zap, Bell, ArrowLeftRight, CheckCheck, Sparkles, GraduationCap, Sun, Moon } from 'lucide-react';
 
 export const Navbar = ({ onOpenAuthModal }) => {
   const {
@@ -17,6 +17,8 @@ export const Navbar = ({ onOpenAuthModal }) => {
     notifications,
     setNotifications,
     setCurrentView,
+    theme,
+    toggleTheme,
     t,
   } = useApp();
 
@@ -47,23 +49,23 @@ export const Navbar = ({ onOpenAuthModal }) => {
         <button
           type="button"
           onClick={() => setCurrentView('dashboard')}
-          className="flex items-center gap-2 text-left shrink-0 active:scale-[0.97] transition-transform"
+          className="flex items-center gap-2 text-left min-w-0 shrink active:scale-[0.97] transition-transform"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#1D4ED8] to-[#1E3A8A] text-white flex items-center justify-center shadow-md">
-            <GraduationCap className="w-5 h-5" />
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#1D4ED8] to-[#1E3A8A] text-white flex items-center justify-center shadow-md shrink-0">
+            <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div className="leading-tight">
-            <span className="font-display font-extrabold text-sm sm:text-lg tracking-tight text-[#0F172A] block">
+          <div className="leading-tight min-w-0">
+            <span className="font-display font-extrabold text-sm sm:text-lg tracking-tight text-[#0F172A] block truncate max-w-[96px] sm:max-w-none">
               {t('app_title')}
             </span>
-            <span className="hidden sm:block text-[11px] font-medium text-[#475569]">
+            <span className="hidden sm:block text-[11px] font-medium text-[#475569] truncate">
               {currentUser.school}
             </span>
           </div>
         </button>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {/* Quick 1-Tap Ask AI / Doubt Pill */}
           <button
             type="button"
@@ -73,6 +75,24 @@ export const Navbar = ({ onOpenAuthModal }) => {
           >
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>Ask AI</span>
+          </button>
+
+          {/* Animated Light / Dark Theme Switch */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="clay-pill p-2 bg-white text-[#0F172A] border border-slate-200 hover:bg-slate-50 relative shrink-0 overflow-hidden"
+            title={theme === 'dark' ? t('theme_light', 'Switch to Light Mode') : t('theme_dark', 'Switch to Dark Mode')}
+            aria-label={t('toggle_theme', 'Toggle Light or Dark Theme')}
+            aria-pressed={theme === 'dark'}
+          >
+            <span className={`block transition-transform duration-300 ${theme === 'dark' ? 'rotate-0 scale-100' : 'rotate-12 scale-100'}`}>
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#1E3A8A]" />
+              )}
+            </span>
           </button>
 
           {/* Single Online / Low-Data Pill */}
@@ -219,9 +239,9 @@ export const Navbar = ({ onOpenAuthModal }) => {
                 {currentUser.className}
               </span>
             </span>
-            <span className="inline-flex items-center gap-1 bg-[#1D4ED8] text-white text-[10px] sm:text-[11px] font-semibold px-2 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1 bg-[#1D4ED8] text-white text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-1 rounded-full">
               <ArrowLeftRight className="w-3 h-3" />
-              <span>{t('switch_btn')}</span>
+              <span className="hidden sm:inline">{t('switch_btn')}</span>
             </span>
           </button>
         </div>

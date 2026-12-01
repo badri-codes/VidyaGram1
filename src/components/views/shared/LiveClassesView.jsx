@@ -102,7 +102,7 @@ export const LiveClassesView = () => {
       </div>
 
       {/* Segmented Filter Tabs */}
-      <div className="clay-card ios-glass p-2 flex gap-1.5 overflow-x-auto">
+      <div className="clay-card ios-glass p-2 flex flex-wrap gap-1.5">
         {[
           { id: 'upcoming', label: 'Upcoming & Live' },
           { id: 'live', label: 'Live Now' },
@@ -112,8 +112,10 @@ export const LiveClassesView = () => {
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-2xl text-xs font-semibold shrink-0 transition-all ${
-              activeTab === tab.id ? 'bg-[#1D4ED8] text-white' : 'text-[#475569] hover:bg-blue-50'
+            className={`px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all ${
+              activeTab === tab.id
+                ? 'bg-[#1D4ED8] text-white'
+                : 'text-[#475569] hover:bg-blue-50 dark:text-slate-300 dark:hover:bg-slate-800/70'
             }`}
           >
             {tab.label}

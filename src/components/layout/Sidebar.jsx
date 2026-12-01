@@ -6,7 +6,7 @@ import { useApp } from '../../context/AppContext';
 import { getActiveHub } from '../../utils/navigation';
 import {
   Home,
-  BookOpen,
+  Sparkles,
   FlaskConical,
   DownloadCloud,
   LayoutGrid,
@@ -19,21 +19,21 @@ export const Sidebar = ({ onOpenAuthModal }) => {
   const activeHub = getActiveHub(currentView);
 
   const navItems = [
-    { id: 'dashboard', label: t('nav_home'), icon: Home },
-    { id: 'learn', label: t('nav_learn'), icon: BookOpen },
+    { id: 'dashboard', label: t('nav_home', 'Home'), icon: Home },
     {
       id: 'virtual_labs',
-      label: t('nav_virtual_labs'),
+      label: t('nav_virtual_labs', 'Virtual Labs'),
       icon: FlaskConical,
-      badge: completedLabs.length > 0 ? `${completedLabs.length}/4` : undefined,
+      badge: completedLabs.length > 0 ? `${completedLabs.length}/8` : undefined,
     },
+    { id: 'doubts_ai', label: t('nav_ai_tutor', 'AI Tutor'), icon: Sparkles },
     {
       id: 'downloads',
-      label: t('nav_downloads'),
+      label: t('nav_downloads', 'Downloads'),
       icon: DownloadCloud,
       badge: downloads.length > 0 ? downloads.length : undefined,
     },
-    { id: 'more', label: t('nav_more'), icon: LayoutGrid },
+    { id: 'more', label: t('nav_more', 'More'), icon: LayoutGrid },
   ];
 
   return (

@@ -10,6 +10,10 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
   const [observations, setObservations] = useState([]);
   const [reflectionAnswers, setReflectionAnswers] = useState({});
   const [isLabCompleted, setIsLabCompleted] = useState(() => completedLabs.includes(lab?.id));
+  const [isFullScale, setIsFullScale] = useState(false);
+  const openFullScale = useCallback(() => setIsFullScale(true), []);
+  const closeFullScale = useCallback(() => setIsFullScale(false), []);
+  const toggleFullScale = useCallback(() => setIsFullScale((value) => !value), []);
 
   const goToStep = useCallback((step) => {
     const next = Math.max(0, Math.min(5, Number(step) || 0));
@@ -56,6 +60,7 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
     setObservations([]);
     setReflectionAnswers({});
     setIsLabCompleted(completedLabs.includes(lab?.id));
+    setIsFullScale(false);
   }, [completedLabs, lab]);
 
   const submitReflectionAnswer = useCallback((questionId, answer) => {
@@ -78,6 +83,10 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
     observations,
     reflectionAnswers,
     isLabCompleted,
+    isFullScale,
+    openFullScale,
+    closeFullScale,
+    toggleFullScale,
     goToStep,
     toggleApparatus,
     lockPrediction,

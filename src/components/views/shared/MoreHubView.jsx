@@ -17,6 +17,7 @@ import {
   MessageCircleQuestion,
   LogOut,
   ArrowLeftRight,
+  BookOpen,
 } from 'lucide-react';
 
 export const MoreHubView = ({ onOpenAuthModal }) => {
@@ -24,6 +25,13 @@ export const MoreHubView = ({ onOpenAuthModal }) => {
   const openDoubtsCount = doubts.filter((d) => d.status === 'open').length;
 
   const tiles = [
+    {
+      id: 'learn',
+      title: 'Learn Hub & Library',
+      desc: 'Recordings, study notes, quizzes & storybooks',
+      icon: BookOpen,
+      tone: 'clay-sky',
+    },
     {
       id: 'doubts_ai',
       title: t('nav_doubts_ai'),

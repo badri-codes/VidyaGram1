@@ -1,7 +1,7 @@
 // VidyaGram - LabXchange-Style NCERT Virtual Science Labs Workbench
 // Created by Team AROHA
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { NCERT_LABS } from '../../../data/ncertLabs';
 import { useLabSimulationShell } from '../../../hooks/useLabSimulationShell';
@@ -12,6 +12,10 @@ import PhScaleSimulation from '../../labs/simulations/PhScaleSimulation';
 import OhmsLawSimulation from '../../labs/simulations/OhmsLawSimulation';
 import { RayOpticsSimulation } from '../../labs/simulations/RayOpticsSimulation';
 import { MicroscopeSimulation } from '../../labs/simulations/MicroscopeSimulation';
+import MetalDisplacementSimulation from '../../labs/simulations/MetalDisplacementSimulation';
+import SimplePendulumSimulation from '../../labs/simulations/SimplePendulumSimulation';
+import ElectromagnetSimulation from '../../labs/simulations/ElectromagnetSimulation';
+import PhotosynthesisSimulation from '../../labs/simulations/PhotosynthesisSimulation';
 import {
   FlaskConical,
   Atom,
@@ -31,6 +35,12 @@ import {
   Lock,
   Award,
   ClipboardList,
+  Maximize2,
+  Minimize2,
+  X,
+  Magnet,
+  Sprout,
+  Timer,
 } from 'lucide-react';
 
 const SUBJECT_FILTERS = ['All', 'Physics', 'Chemistry', 'Biology'];
@@ -53,9 +63,12 @@ function labTone(subject) {
 }
 
 function renderLabIcon(labId, className) {
-  if (labId === 'lab-ph') return <FlaskConical className={className} />;
+  if (labId === 'lab-ph' || labId === 'lab-displacement') return <FlaskConical className={className} />;
   if (labId === 'lab-ohm') return <Zap className={className} />;
   if (labId === 'lab-optics') return <Compass className={className} />;
+  if (labId === 'lab-pendulum') return <Timer className={className} />;
+  if (labId === 'lab-electromagnet') return <Magnet className={className} />;
+  if (labId === 'lab-photosynthesis') return <Sprout className={className} />;
   return <Microscope className={className} />;
 }
 
@@ -69,6 +82,43 @@ function LabWorkbench({ lab, onBack }) {
   const shell = useLabSimulationShell(lab, { completedLabs, markLabCompleted });
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [skippedWarning, setSkippedWarning] = useState('');
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const fullScaleRef = useRef(null);
+
+  useEffect(() => {
+    if (!shell.isFullScale) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
+        shell.closeFullScale();
+      }
+    };
+    const onFsChange = () => setIsNativeFullscreen(Boolean(document.fullscreenElement));
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFsChange);
+    };
+  }, [shell]);
+
+  const toggleNativeFullscreen = () => {
+    if (!fullScaleRef.current) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      fullScaleRef.current.requestFullscreen?.().catch(() => {});
+    }
+  };
+
+  const exitFullScaleMode = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    shell.closeFullScale();
+  };
 
   const handleSpeakContext = () => {
     if (isSpeaking) {
@@ -93,15 +143,20 @@ function LabWorkbench({ lab, onBack }) {
     shell.goToStep(idx);
   };
 
-  const renderSimulationEngine = () => {
+  const renderSimulationEngine = (isFullScale = false) => {
     const props = {
       onLogObservation: shell.logObservation,
       onStepComplete: (stepId) => shell.completeProtocolStep(stepId || lab.protocolSteps?.[3]?.id),
       lowDataMode,
+      isFullScale,
     };
     if (lab.id === 'lab-ph') return <PhScaleSimulation {...props} />;
     if (lab.id === 'lab-ohm') return <OhmsLawSimulation {...props} />;
     if (lab.id === 'lab-optics') return <RayOpticsSimulation {...props} />;
+    if (lab.id === 'lab-displacement') return <MetalDisplacementSimulation {...props} />;
+    if (lab.id === 'lab-pendulum') return <SimplePendulumSimulation {...props} />;
+    if (lab.id === 'lab-electromagnet') return <ElectromagnetSimulation {...props} />;
+    if (lab.id === 'lab-photosynthesis') return <PhotosynthesisSimulation {...props} />;
     return <MicroscopeSimulation {...props} />;
   };
 
@@ -143,8 +198,8 @@ function LabWorkbench({ lab, onBack }) {
         </Button>
       </div>
 
-      {/* LabXchange-Style 6-Step Progress Stepper */}
-      <div className="clay-card ios-glass p-2.5 flex items-center gap-1.5 overflow-x-auto">
+      {/* LabXchange-Style 6-Step Progress Stepper (2-col grid on mobile, wraps cleanly on desktop) */}
+      <div className="clay-card ios-glass p-2.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
         {STEP_KEYS.map((step, idx) => {
           const isCurrent = shell.currentStep === idx;
           const isDone = idx < shell.currentStep || (idx === 5 && shell.isLabCompleted);
@@ -153,22 +208,22 @@ function LabWorkbench({ lab, onBack }) {
               key={step.key}
               type="button"
               onClick={() => handleStepClick(idx)}
-              className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all ${
+              className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-semibold transition-all text-left min-w-0 ${
                 isCurrent
                   ? 'bg-gradient-to-b from-[#1D4ED8] to-[#1E3A8A] text-white shadow-sm'
                   : isDone
                     ? 'bg-emerald-50 text-[#064E3B] border border-emerald-200'
-                    : 'text-[#475569] hover:bg-slate-100'
+                    : 'text-[#475569] hover:bg-slate-100 dark:hover:bg-slate-800/70'
               }`}
             >
               <span
-                className={`font-mono-data w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
+                className={`font-mono-data w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
                   isCurrent ? 'bg-white/25 text-white' : isDone ? 'bg-[#0F766E] text-white' : 'bg-slate-200 text-[#0F172A]'
                 }`}
               >
                 {isDone && !isCurrent ? '✓' : idx + 1}
               </span>
-              <span>{t(step.key, step.fallback)}</span>
+              <span className="truncate">{t(step.key, step.fallback)}</span>
             </button>
           );
         })}
@@ -181,10 +236,9 @@ function LabWorkbench({ lab, onBack }) {
         </div>
       )}
 
-      {/* Split Guided Workspace */}
+      {/* Split Guided Workspace (Expands to full 12 cols on Step 4 Lab Bench for big stage) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Main Left/Top Workspace (8 cols) */}
-        <div className="lg:col-span-8 space-y-5">
+        <div className={shell.currentStep === 3 ? 'lg:col-span-12 space-y-4' : 'lg:col-span-8 space-y-5'}>
           {shell.currentStep === 0 && (
             <div className="clay-card p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
@@ -351,13 +405,33 @@ function LabWorkbench({ lab, onBack }) {
 
           {shell.currentStep === 3 && (
             <div className="space-y-4">
-              {renderSimulationEngine()}
+              {/* Prominent Experiment Toolbar with Full-Scale Launch */}
+              <div className="clay-card px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                    Step 4 · {t('lab_step_bench', 'Interactive Lab Bench')}
+                  </div>
+                  <div className="text-xs text-[#475569] font-medium">
+                    Logged readings: <strong className="font-mono-data text-[#0F172A]">{shell.observations.length}</strong>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  leftIcon={Maximize2}
+                  onClick={shell.openFullScale}
+                  className="shrink-0"
+                >
+                  {t('full_scale', 'Full Scale')}
+                </Button>
+              </div>
+
+              {renderSimulationEngine(false)}
 
               <div className="clay-card p-4 flex flex-wrap items-center justify-between gap-3">
                 <Button variant="secondary" size="sm" leftIcon={ArrowLeft} onClick={() => shell.goToStep(2)}>
                   Hypothesis
                 </Button>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button variant="ghost" size="sm" leftIcon={RotateCcw} onClick={shell.resetTrial}>
                     Run Another Trial
                   </Button>
@@ -366,6 +440,82 @@ function LabWorkbench({ lab, onBack }) {
                   </Button>
                 </div>
               </div>
+
+              {/* Dedicated Full-Viewport Full-Scale Lab Mode */}
+              {shell.isFullScale && (
+                <div
+                  ref={fullScaleRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`${lab.title} Full-Scale Lab Mode`}
+                  className="fixed inset-0 z-50 bg-[var(--vg-canvas)] text-[var(--vg-ink-primary)] flex flex-col overflow-hidden"
+                >
+                  <div className="ios-glass-strong border-b border-slate-200/80 dark:border-white/10 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
+                        Full-Scale Workbench · {lab.subject}
+                      </span>
+                      <h2 className="font-display font-extrabold text-sm sm:text-lg text-[#0F172A] truncate">
+                        {lab.title}
+                      </h2>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="hidden sm:inline-flex font-mono-data text-xs font-bold px-3 py-1.5 rounded-full bg-blue-100 text-[#1E3A8A]">
+                        {shell.observations.length} Logged
+                      </span>
+                      <button
+                        type="button"
+                        onClick={toggleNativeFullscreen}
+                        className="clay-pill px-3 py-1.5 text-xs font-semibold bg-white text-[#0F172A] border border-slate-200 flex items-center gap-1.5"
+                        title="Toggle Browser Fullscreen"
+                      >
+                        {isNativeFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                        <span className="hidden sm:inline">{isNativeFullscreen ? 'Windowed' : 'Fullscreen'}</span>
+                      </button>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        leftIcon={X}
+                        onClick={exitFullScaleMode}
+                      >
+                        {t('exit_full_scale', 'Exit Full Scale')}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-3 sm:p-5">
+                    <div className="max-w-[1440px] mx-auto h-full">
+                      {renderSimulationEngine(true)}
+                    </div>
+                  </div>
+
+                  <div className="ios-glass-strong border-t border-slate-200/80 dark:border-white/10 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <span className="font-mono-data text-xs font-semibold text-[#475569]">
+                      Logged Observations: <strong className="text-[#0F172A]">{shell.observations.length}</strong>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={exitFullScaleMode}
+                      >
+                        Back to Workbench
+                      </Button>
+                      <Button
+                        size="sm"
+                        rightIcon={ArrowRight}
+                        onClick={() => {
+                          exitFullScaleMode();
+                          shell.goToStep(4);
+                        }}
+                      >
+                        View Data Table ({shell.observations.length})
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -393,30 +543,57 @@ function LabWorkbench({ lab, onBack }) {
                   </Button>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                  <table className="w-full text-xs sm:text-sm text-left">
-                    <thead className="bg-[#F4F6F9] text-[#0F172A] font-bold uppercase text-[11px]">
-                      <tr>
-                        <th className="py-3 px-3.5">Trial</th>
-                        {lab.observationColumns.map((col) => (
-                          <th key={col} className="py-3 px-3.5">{col}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200/70 font-mono-data">
-                      {observationEntries.map((entries, rowIdx) => (
-                        <tr key={rowIdx} className="hover:bg-blue-50/40">
-                          <td className="py-3 px-3.5 font-bold text-[#475569]">#{rowIdx + 1}</td>
-                          {entries.map(([key, val]) => (
-                            <td key={key} className="py-3 px-3.5 font-semibold text-[#0F172A]">
-                              {formatCellValue(val)}
-                            </td>
+                <>
+                  {/* Mobile stacked cards (zero horizontal scroll at 375px) */}
+                  <div className="sm:hidden space-y-2.5">
+                    {observationEntries.map((entries, rowIdx) => (
+                      <div
+                        key={rowIdx}
+                        className="p-3.5 rounded-2xl bg-[#F4F6F9] border border-slate-200/80 space-y-2 text-xs"
+                      >
+                        <div className="font-mono-data font-bold text-[#1D4ED8]">Trial #{rowIdx + 1}</div>
+                        <div className="grid grid-cols-2 gap-2">
+                          {entries.map(([key, val], colIdx) => (
+                            <div key={key} className="min-w-0">
+                              <div className="text-[10px] uppercase font-bold text-[#475569] truncate">
+                                {lab.observationColumns[colIdx] || key}
+                              </div>
+                              <div className="font-mono-data font-semibold text-[#0F172A] break-words">
+                                {formatCellValue(val)}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop/tablet table */}
+                  <div className="hidden sm:block rounded-2xl border border-slate-200 overflow-hidden">
+                    <table className="w-full text-xs sm:text-sm text-left">
+                      <thead className="bg-[#F4F6F9] text-[#0F172A] font-bold uppercase text-[11px]">
+                        <tr>
+                          <th className="py-3 px-3.5">Trial</th>
+                          {lab.observationColumns.map((col) => (
+                            <th key={col} className="py-3 px-3.5">{col}</th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/70 font-mono-data">
+                        {observationEntries.map((entries, rowIdx) => (
+                          <tr key={rowIdx} className="hover:bg-blue-50/40">
+                            <td className="py-3 px-3.5 font-bold text-[#475569]">#{rowIdx + 1}</td>
+                            {entries.map(([key, val]) => (
+                              <td key={key} className="py-3 px-3.5 font-semibold text-[#0F172A]">
+                                {formatCellValue(val)}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
 
               <div className="flex items-center justify-between pt-2">
@@ -515,8 +692,8 @@ function LabWorkbench({ lab, onBack }) {
           )}
         </div>
 
-        {/* Guided Lab Notebook & Protocol Panel (4 cols) */}
-        <aside className="lg:col-span-4 clay-card p-5 space-y-4">
+        {/* Guided Lab Notebook & Protocol Panel (4 cols, wraps below on Step 4 big bench) */}
+        <aside className={`${shell.currentStep === 3 ? 'lg:col-span-12' : 'lg:col-span-4'} clay-card p-5 space-y-4`}>
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
             <div className="flex items-center gap-2">
               <ClipboardList className="w-4 h-4 text-[#1D4ED8]" />
@@ -575,13 +752,14 @@ function LabWorkbench({ lab, onBack }) {
 }
 
 export const VirtualLabsView = () => {
-  const { completedLabs, lowDataMode, t } = useApp();
+  const { completedLabs, lowDataMode, selectedLabId, setSelectedLabId, t } = useApp();
   const [subjectFilter, setSubjectFilter] = useState('All');
   const [classFilter, setClassFilter] = useState('All');
-  const [activeLabId, setActiveLabId] = useState(null);
+  const [activeLabId, setActiveLabId] = useState(() => selectedLabId || null);
   const [isLoadingLab, setIsLoadingLab] = useState(false);
 
   const openLab = (labId) => {
+    setSelectedLabId?.(labId);
     if (lowDataMode) {
       setActiveLabId(labId);
       return;
@@ -591,11 +769,19 @@ export const VirtualLabsView = () => {
     window.setTimeout(() => setIsLoadingLab(false), 300);
   };
 
-  const activeLab = NCERT_LABS.find((l) => l.id === activeLabId);
+  const activeLab = NCERT_LABS.find((l) => l.id === (activeLabId || selectedLabId));
 
   if (activeLab) {
     if (isLoadingLab) return <LabBenchSkeleton lowDataMode={lowDataMode} />;
-    return <LabWorkbench lab={activeLab} onBack={() => setActiveLabId(null)} />;
+    return (
+      <LabWorkbench
+        lab={activeLab}
+        onBack={() => {
+          setActiveLabId(null);
+          setSelectedLabId?.(null);
+        }}
+      />
+    );
   }
 
   const filteredLabs = NCERT_LABS.filter((lab) => {
@@ -633,15 +819,15 @@ export const VirtualLabsView = () => {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Filters (wrap cleanly on 375px mobile) */}
       <div className="clay-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-1.5">
           {SUBJECT_FILTERS.map((subj) => (
             <button
               key={subj}
               type="button"
               onClick={() => setSubjectFilter(subj)}
-              className={`clay-pill px-3.5 py-2 text-xs font-semibold shrink-0 ${
+              className={`clay-pill px-3.5 py-2 text-xs font-semibold ${
                 subjectFilter === subj
                   ? 'bg-[#1D4ED8] text-white'
                   : 'bg-[#F4F6F9] text-[#475569] hover:text-[#0F172A]'
@@ -652,13 +838,13 @@ export const VirtualLabsView = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1.5">
           {CLASS_FILTERS.map((cls) => (
             <button
               key={cls}
               type="button"
               onClick={() => setClassFilter(cls)}
-              className={`clay-pill px-3 py-1.5 text-xs font-semibold shrink-0 ${
+              className={`clay-pill px-3 py-1.5 text-xs font-semibold ${
                 classFilter === cls
                   ? 'bg-[#0F766E] text-white'
                   : 'bg-white border border-slate-200 text-[#475569]'

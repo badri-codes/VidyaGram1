@@ -95,6 +95,9 @@ export const AppProvider = ({ children }) => {
   );
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
   const [language, setLanguage] = useState(() => getItem(StorageKeys.CURRENT_LANG, 'en'));
+  const [theme, setTheme] = useState(() => getItem(StorageKeys.THEME, null) || (
+    typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  ));
   const [lowDataMode, setLowDataMode] = useState(() => getItem(StorageKeys.LOW_DATA_MODE, false));
   const [simulateOffline, setSimulateOffline] = useState(() => getItem(StorageKeys.SIMULATE_OFFLINE, false));
   const [attendanceThreshold, setAttendanceThreshold] = useState(() => getItem(StorageKeys.ATTENDANCE_THRESHOLD, 75));
@@ -128,6 +131,8 @@ export const AppProvider = ({ children }) => {
 
   // Navigation State: 5 primary hubs + sub-tabs + backward-compatible currentView
   const [currentView, setCurrentView] = useState('dashboard');
+  const [selectedSubjectId, setSelectedSubjectId] = useState(null);
+  const [viewHistory, setViewHistory] = useState([]);
   const [learnTab, setLearnTab] = useState('subjects'); // 'subjects' | 'recordings' | 'materials' | 'quizzes' | 'labs' | 'library'
   const [doubtsTab, setDoubtsTab] = useState('ai'); // 'ai' | 'doubts'
   const [selectedLabId, setSelectedLabId] = useState(null);
@@ -141,6 +146,12 @@ export const AppProvider = ({ children }) => {
 
   // Sync persistent state
   useEffect(() => { setItem(StorageKeys.CURRENT_LANG, language); }, [language]);
+  useEffect(() => { setItem(StorageKeys.THEME, theme); }, [theme]);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
   useEffect(() => { setItem(StorageKeys.LOW_DATA_MODE, lowDataMode); }, [lowDataMode]);
   useEffect(() => { setItem(StorageKeys.SIMULATE_OFFLINE, simulateOffline); }, [simulateOffline]);
   useEffect(() => { setItem(StorageKeys.ATTENDANCE_THRESHOLD, attendanceThreshold); }, [attendanceThreshold]);
@@ -194,6 +205,7 @@ export const AppProvider = ({ children }) => {
   const badges = activeStudentData.badges || [];
   const completedLabs = activeStudentData.completedLabs || [];
   const subjects = activeStudentData.subjects || [];
+  const chapterStatusMap = activeStudentData.chapterStatusMap || {};
   const continueLesson = activeStudentData.continueLesson || DEFAULT_STUDENT_DATA().continueLesson;
 
   // Calculate attendance rate with 1 decimal precision when non-integer (e.g., 11/12 = 91.7%)
@@ -220,9 +232,16 @@ export const AppProvider = ({ children }) => {
 
   // Translation helper
   const t = (key, fallback = '') => getTranslation(language, key, fallback);
+  const toggleTheme = () => setTheme((currentTheme) => currentTheme === 'dark' ? 'light' : 'dark');
 
   // Unified Navigation Helper (supports both 5-item hubs and legacy view IDs)
   const navigateTo = (viewId) => {
+    if (viewId === 'dashboard') {
+      setViewHistory([]);
+      setCurrentView('dashboard');
+      return;
+    }
+    if (currentView === 'dashboard') setViewHistory((history) => [...history, currentView]);
     if (viewId === 'learn') {
       setCurrentView('learn');
       return;
@@ -247,11 +266,43 @@ export const AppProvider = ({ children }) => {
     setCurrentView(viewId);
   };
 
+  const openSubject = (subjectId) => {
+    setSelectedSubjectId(subjectId);
+    setViewHistory((history) => [...history, currentView]);
+    setCurrentView('subject_detail');
+  };
+
+  const goBack = () => {
+    setViewHistory((history) => {
+      if (!history.length) {
+        setCurrentView('dashboard');
+        return [];
+      }
+      const nextHistory = [...history];
+      setCurrentView(nextHistory.pop());
+      return nextHistory;
+    });
+  };
+  const canGoBack = viewHistory.length > 0;
+
+  const setChapterStatus = (subjectId, chapterId, status) => {
+    if (!['completed', 'in_progress', 'upcoming'].includes(status)) return;
+    updateActiveStudentData((prev) => ({
+      ...prev,
+      chapterStatusMap: {
+        ...(prev.chapterStatusMap || {}),
+        [subjectId]: { ...(prev.chapterStatusMap?.[subjectId] || {}), [chapterId]: status },
+      },
+    }));
+  };
+
   // Switch active account cleanly
   const switchAccount = (accountId) => {
     const target = accounts.find((a) => a.id === accountId);
     if (!target) return;
     setActiveAccountId(accountId);
+    setViewHistory([]);
+    setSelectedSubjectId(null);
     setCurrentView('dashboard');
     setIsAuthenticated(true);
     setIsSwitchingAccount(true);
@@ -605,6 +656,9 @@ export const AppProvider = ({ children }) => {
         signOut,
         language,
         setLanguage,
+        theme,
+        setTheme,
+        toggleTheme,
         accounts,
         activeAccountId,
         switchAccount,
@@ -664,6 +718,13 @@ export const AppProvider = ({ children }) => {
         markLabCompleted,
         currentView,
         setCurrentView: navigateTo,
+        selectedSubjectId,
+        setSelectedSubjectId,
+        openSubject,
+        goBack,
+        canGoBack,
+        chapterStatusMap,
+        setChapterStatus,
         learnTab,
         setLearnTab,
         doubtsTab,
