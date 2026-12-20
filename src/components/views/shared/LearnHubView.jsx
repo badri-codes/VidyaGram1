@@ -84,7 +84,7 @@ export const LearnHubView = ({ initialTab }) => {
               <div key={sub.id} className={`${toneFor(sub.color)} p-5 space-y-3`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-3">
-                    <span className="w-12 h-12 rounded-2xl bg-white/85 text-2xl flex items-center justify-center shrink-0">
+                    <span className="w-12 h-12 rounded-xl bg-white dark:bg-slate-900/70 text-2xl flex items-center justify-center shrink-0">
                       {sub.icon}
                     </span>
                     <div>
@@ -99,7 +99,7 @@ export const LearnHubView = ({ initialTab }) => {
                   <button
                     type="button"
                     onClick={() => speakText(`${sub.name}. ${sub.chapter}. ${sub.progress} percent complete.`, language)}
-                    className="p-2 rounded-full bg-white/85 hover:bg-white"
+                    className="p-2 rounded-full bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800"
                     title="Listen aloud"
                     aria-label={`Listen to ${sub.name}`}
                   >

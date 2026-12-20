@@ -16,8 +16,9 @@ import {
   INITIAL_SCHOLARSHIPS,
   INITIAL_LIBRARY_BOOKS,
   INITIAL_SCHOOL_SETTINGS, INITIAL_HOMEWORK, INITIAL_NOTICES, INITIAL_SYLLABUS_UNITS,
+  INITIAL_TEACHER_REMARKS,
 } from '../data/demoAccounts';
-import { getRoleHomePath, resolvePathToView, ROUTE_META } from '../utils/navigation';
+import { parseTeacherStudentPath, resolvePathToView, ROUTE_META } from '../utils/navigation';
 
 const AppContext = createContext();
 
@@ -137,10 +138,22 @@ export const AppProvider = ({ children }) => {
   const [homework, setHomework] = useState(() => getItem(StorageKeys.HOMEWORK, INITIAL_HOMEWORK));
   const [notices, setNotices] = useState(() => getItem(StorageKeys.NOTICES, INITIAL_NOTICES));
   const [syllabusUnits, setSyllabusUnits] = useState(() => getItem(StorageKeys.SYLLABUS_UNITS, INITIAL_SYLLABUS_UNITS));
+  const [teacherRemarks, setTeacherRemarks] = useState(() => getItem(StorageKeys.TEACHER_REMARKS, INITIAL_TEACHER_REMARKS));
 
   // Navigation State: 5 primary hubs + sub-tabs + backward-compatible currentView
-  const [currentView, setCurrentView] = useState(() => { const path = window.location.pathname; return path === '/' ? 'dashboard' : resolvePathToView(path); });
-  const [teacherTab, setTeacherTab] = useState('overview'); const [adminTab, setAdminTab] = useState('overview');
+  const [currentView, setCurrentView] = useState(() => {
+    const path = window.location.pathname;
+    const view = path === '/' ? 'dashboard' : resolvePathToView(path);
+    return ['teacher', 'teacher_students', 'parent', 'admin'].includes(view) ? 'dashboard' : view;
+  });
+  const [teacherTab, setTeacherTab] = useState(() =>
+    resolvePathToView(window.location.pathname) === 'teacher_students' ? 'students' : 'overview'
+  );
+  const [parentTab, setParentTab] = useState('overview');
+  const [selectedStudentDetailId, setSelectedStudentDetailId] = useState(() =>
+    parseTeacherStudentPath(window.location.pathname)
+  );
+  const [adminTab, setAdminTab] = useState('overview');
   const [isNotFound, setIsNotFound] = useState(() => !['/', '/login'].includes(window.location.pathname) && resolvePathToView(window.location.pathname) === 'not_found');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); const [infoModal, setInfoModal] = useState(null);
   const roleHomeView = 'dashboard'; const goToRoleHome = () => { setIsNotFound(false); navigateTo('dashboard'); };
@@ -157,11 +170,22 @@ export const AppProvider = ({ children }) => {
     const onPop = () => {
       const path = window.location.pathname;
       const view = resolvePathToView(path);
+      const detailId = parseTeacherStudentPath(path);
       if (view === 'not_found') {
         setIsNotFound(true);
       } else {
         setIsNotFound(false);
-        setCurrentView(view === 'teacher' || view === 'admin' ? 'dashboard' : view);
+        if (view === 'teacher_students') {
+          setCurrentView('dashboard');
+          setTeacherTab('students');
+          setSelectedStudentDetailId(detailId);
+        } else if (view === 'parent') {
+          setCurrentView('dashboard');
+          setParentTab('overview');
+        } else {
+          setCurrentView(view === 'teacher' || view === 'admin' ? 'dashboard' : view);
+        }
+        if (view === 'teacher') setTeacherTab('overview');
         if (view === 'login') setIsAuthenticated(false);
       }
     };
@@ -192,7 +216,11 @@ export const AppProvider = ({ children }) => {
   useEffect(() => { setItem(StorageKeys.SCHOLARSHIPS, scholarships); }, [scholarships]);
   useEffect(() => { setItem(StorageKeys.FEEDBACK, feedbacks); }, [feedbacks]);
   useEffect(() => { setItem(StorageKeys.LEADERBOARD_ENABLED, leaderboardEnabled); }, [leaderboardEnabled]);
-  useEffect(() => { setItem(StorageKeys.SCHOOL_SETTINGS, schoolSettings); }, [schoolSettings]); useEffect(() => { setItem(StorageKeys.HOMEWORK, homework); }, [homework]); useEffect(() => { setItem(StorageKeys.NOTICES, notices); }, [notices]); useEffect(() => { setItem(StorageKeys.SYLLABUS_UNITS, syllabusUnits); }, [syllabusUnits]);
+  useEffect(() => { setItem(StorageKeys.SCHOOL_SETTINGS, schoolSettings); }, [schoolSettings]);
+  useEffect(() => { setItem(StorageKeys.HOMEWORK, homework); }, [homework]);
+  useEffect(() => { setItem(StorageKeys.NOTICES, notices); }, [notices]);
+  useEffect(() => { setItem(StorageKeys.SYLLABUS_UNITS, syllabusUnits); }, [syllabusUnits]);
+  useEffect(() => { setItem(StorageKeys.TEACHER_REMARKS, teacherRemarks); }, [teacherRemarks]);
 
   // Active Account & Role Resolution
   const currentUser = useMemo(() => {
@@ -203,13 +231,26 @@ export const AppProvider = ({ children }) => {
 
   // Route-aware History API URL sync + dynamic document title & meta description
   useEffect(() => {
-    const route = isNotFound
-      ? '/404'
-      : isAuthenticated
-        ? currentView === 'dashboard'
-          ? getRoleHomePath(activeRole)
-          : ROUTE_META[currentView]?.path || '/404'
-        : '/login';
+    let route = '/login';
+    if (isNotFound) {
+      route = '/404';
+    } else if (isAuthenticated) {
+      if (activeRole === 'parent') {
+        route = '/parent';
+      } else if (activeRole === 'admin') {
+        route = '/admin';
+      } else if (activeRole === 'teacher' && currentView === 'dashboard' && teacherTab === 'students') {
+        route = selectedStudentDetailId
+          ? `/teacher/students/${encodeURIComponent(selectedStudentDetailId)}`
+          : '/teacher/students';
+      } else if (activeRole === 'teacher' && currentView === 'dashboard') {
+        route = '/teacher';
+      } else if (activeRole === 'student' && currentView === 'dashboard') {
+        route = '/dashboard';
+      } else {
+        route = ROUTE_META[currentView]?.path || '/404';
+      }
+    }
     if (window.location.pathname !== route) {
       window.history.pushState({}, '', route);
     }
@@ -221,7 +262,9 @@ export const AppProvider = ({ children }) => {
           ? 'teacher'
           : currentView === 'dashboard' && activeRole === 'admin'
             ? 'admin'
-            : currentView;
+            : currentView === 'dashboard' && activeRole === 'parent'
+              ? 'parent'
+              : currentView;
     const meta = ROUTE_META[routeView] || ROUTE_META.not_found;
     document.title = `${meta.title} | VidyaGram`;
     let description = document.querySelector('meta[name="description"]');
@@ -231,7 +274,7 @@ export const AppProvider = ({ children }) => {
       document.head.appendChild(description);
     }
     description.content = meta.description;
-  }, [isAuthenticated, currentView, activeAccountId, activeRole, isNotFound]);
+  }, [isAuthenticated, currentView, activeAccountId, activeRole, isNotFound, teacherTab, parentTab, selectedStudentDetailId]);
 
   // For parent/teacher views, resolve the student profile whose data is inspected
   const inspectedStudentId = useMemo(() => {
@@ -294,6 +337,16 @@ export const AppProvider = ({ children }) => {
 
   // Unified Navigation Helper (supports both 5-item hubs and legacy view IDs)
   const navigateTo = (viewId) => {
+    if (activeRole === 'student' && viewId === 'live_classes') {
+      viewId = 'dashboard';
+    }
+    const parentRestrictedViews = [
+      'learn', 'virtual_labs', 'downloads', 'doubts_ai', 'student_ai',
+      'quizzes', 'recordings', 'materials', 'library', 'live_classes',
+    ];
+    if (activeRole === 'parent' && parentRestrictedViews.includes(viewId)) {
+      viewId = 'dashboard';
+    }
     if (viewId === 'dashboard') {
       setViewHistory([]);
       setCurrentView('dashboard');
@@ -322,6 +375,44 @@ export const AppProvider = ({ children }) => {
       return;
     }
     setCurrentView(viewId);
+  };
+
+  const addTeacherRemark = (studentId, text, category = 'general') => {
+    const cleanedText = String(text || '').trim();
+    if (!cleanedText) {
+      return { success: false, message: 'Remark text is required.' };
+    }
+    const remark = {
+      id: `remark-${Date.now()}`,
+      studentId,
+      teacherName: currentUser.name,
+      text: cleanedText,
+      date: new Date().toISOString().slice(0, 10),
+      category,
+    };
+    setTeacherRemarks((previous) => [remark, ...previous]);
+    const studentAccount = accounts.find((account) => account.id === studentId);
+    if (studentAccount && accountDataMap[studentId]) {
+      setAccountDataMap((previous) => ({
+        ...previous,
+        [studentId]: {
+          ...previous[studentId],
+          notifications: [
+            {
+              id: `notif-remark-${Date.now()}`,
+              title: 'A teacher shared a remark',
+              body: cleanedText,
+              type: 'announcement',
+              read: false,
+              timestamp: 'Just now',
+            },
+            ...(previous[studentId].notifications || []),
+          ],
+        },
+      }));
+    }
+    showToast('Remark saved and shared with parent.');
+    return { success: true, remark };
   };
 
   const openSubject = (subjectId) => {
@@ -964,6 +1055,8 @@ export const AppProvider = ({ children }) => {
         loginInstantDemo,
         signOut,
         schoolSettings, homework, notices, syllabusUnits, teacherTab, setTeacherTab, adminTab, setAdminTab,
+        parentTab, setParentTab, selectedStudentDetailId, setSelectedStudentDetailId,
+        teacherRemarks, addTeacherRemark,
         isNotFound, isMobileMenuOpen, setIsMobileMenuOpen, infoModal, openInfoModal, closeInfoModal, clearNotFound,
         roleHomeView, goToRoleHome, saveClassAttendance, assignHomework, submitHomework, toggleSyllabusUnit,
         publishNotice, updateNotice, deleteNotice, addOrUpdateScholarship, deleteScholarship, createSchoolUser, toggleUserActive, updateUserClasses, updateSchoolSettings,

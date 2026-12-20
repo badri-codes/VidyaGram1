@@ -244,56 +244,47 @@ export const AdminDashboard = () => {
 
   return (
     <div className="space-y-5">
-      {/* Admin Hero */}
-      <div className="clay-hero-blue p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-white/20 px-3 py-1 rounded-full text-[11px] font-semibold text-white">
-              {schoolSettings?.schoolName || 'GHS Rampur 01'}
-            </span>
-            <span className="bg-white/15 px-2.5 py-1 rounded-full text-[11px] font-mono-data text-blue-50">
-              Admin Console
-            </span>
-          </div>
-          <h1 className="font-display text-xl sm:text-3xl font-extrabold text-white break-words">
-            {currentUser.name} · {currentUser.designation || 'Principal / School Admin'}
+      {/* Flat Minimal Admin Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-white/10">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-400">
+            Admin Console · {schoolSettings?.schoolName || 'GHS Rampur 01'}
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5 truncate">
+            {currentUser.name}
           </h1>
-          <p className="text-xs sm:text-sm text-blue-50 max-w-xl leading-relaxed">
-            School-wide KPIs, user & class management, official notices, scholarship alerts, and helpline settings.
+          <p className="text-xs sm:text-sm text-[#475569] dark:text-slate-400 mt-0.5">
+            {currentUser.designation || 'Principal / School Admin'} · Governance, users, notices & helpline settings
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 bg-white/15 px-4 py-2.5 rounded-2xl border border-white/25 text-xs text-white shrink-0 self-start md:self-auto">
-          <ShieldCheck className="w-5 h-5 text-emerald-200 shrink-0" />
-          <span className="font-bold">Role Access Active</span>
-        </div>
-      </div>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200 text-xs font-semibold shrink-0 self-start sm:self-auto">
+          <ShieldCheck className="w-4 h-4 shrink-0" />
+          <span>Role Access Active</span>
+        </span>
+      </header>
 
-      {/* Tabs */}
-      <div className="clay-card p-2">
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="tablist" aria-label="Admin console tabs">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = adminTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setAdminTab(tab.id)}
-                className={`min-h-[44px] px-2.5 py-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] ${
-                  active
-                    ? 'bg-gradient-to-r from-[#1D4ED8] to-[#1E3A8A] text-white shadow-sm'
-                    : 'text-[#475569] dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Flat Segmented Tabs */}
+      <div className="ios-segmented grid grid-cols-2 sm:grid-cols-5 gap-1" role="tablist" aria-label="Admin console tabs">
+        {tabs.map((tab) => {
+          const active = adminTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setAdminTab(tab.id)}
+              className={`min-h-[40px] px-2.5 py-2 rounded-[11px] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                active
+                  ? 'bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-white'
+                  : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+              }`}
+            >
+              <span className="truncate">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* OVERVIEW TAB */}

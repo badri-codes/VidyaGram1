@@ -1,4 +1,5 @@
-// VidyaGram - Role-Scoped Sticky Frosted-Glass iOS Mobile Bottom Tab Bar (< 768px)
+// VidyaGram - Strictly Role-Separated Mobile Bottom Tab Bar (< 768px)
+// Student (5), Parent (4 monitoring-only), Teacher (5 with Students), Admin (5)
 // Created by Team AROHA
 
 import React from 'react';
@@ -10,13 +11,14 @@ import {
   DownloadCloud,
   LayoutGrid,
   CalendarCheck,
-  ClipboardList,
   MessageCircleQuestion,
   Users,
   BookOpen,
   BellRing,
   Settings,
   BarChart3,
+  GraduationCap,
+  ShieldCheck,
 } from 'lucide-react';
 
 export const BottomNav = () => {
@@ -26,6 +28,9 @@ export const BottomNav = () => {
     activeRole,
     teacherTab,
     setTeacherTab,
+    setSelectedStudentDetailId,
+    parentTab,
+    setParentTab,
     adminTab,
     setAdminTab,
     downloads,
@@ -43,31 +48,46 @@ export const BottomNav = () => {
     { id: 'more', label: t('nav_more', 'More'), icon: LayoutGrid, active: !['dashboard', 'virtual_labs', 'doubts_ai', 'student_ai', 'doubts', 'downloads'].includes(currentView), onClick: () => setCurrentView('more') },
   ];
 
+  // STRICT Parent Monitoring-Only Navigation (4 clean tabs)
+  const parentItems = [
+    { id: 'p-overview', label: 'Overview', icon: ShieldCheck, active: parentTab === 'overview', onClick: () => { setCurrentView('dashboard'); setParentTab('overview'); } },
+    { id: 'p-attendance', label: 'Attendance', icon: CalendarCheck, active: parentTab === 'attendance', onClick: () => { setCurrentView('dashboard'); setParentTab('attendance'); } },
+    { id: 'p-marks', label: 'Marks', icon: GraduationCap, active: parentTab === 'marks', onClick: () => { setCurrentView('dashboard'); setParentTab('marks'); } },
+    { id: 'p-notices', label: 'Notices', icon: BellRing, active: parentTab === 'notices', onClick: () => { setCurrentView('dashboard'); setParentTab('notices'); } },
+  ];
+
+  // Teacher Navigation (5 clean tabs including dedicated Students page)
   const teacherItems = [
-    { id: 't-overview', label: 'Home', icon: Home, active: currentView === 'dashboard' && teacherTab === 'overview', onClick: () => { setCurrentView('dashboard'); setTeacherTab('overview'); } },
-    { id: 't-att', label: 'Roll', icon: CalendarCheck, active: currentView === 'dashboard' && teacherTab === 'attendance', onClick: () => { setCurrentView('dashboard'); setTeacherTab('attendance'); } },
-    { id: 't-hw', label: 'Classes', icon: ClipboardList, active: currentView === 'dashboard' && teacherTab === 'homework', onClick: () => { setCurrentView('dashboard'); setTeacherTab('homework'); } },
-    { id: 't-doubts', label: 'Doubts', icon: MessageCircleQuestion, count: openDoubts, active: currentView === 'dashboard' && teacherTab === 'doubts', onClick: () => { setCurrentView('dashboard'); setTeacherTab('doubts'); } },
-    { id: 't-more', label: 'More', icon: LayoutGrid, active: (currentView === 'dashboard' && teacherTab === 'more') || currentView !== 'dashboard', onClick: () => { setCurrentView('dashboard'); setTeacherTab('more'); } },
+    { id: 't-overview', label: 'Overview', icon: Home, active: currentView === 'dashboard' && teacherTab === 'overview', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('overview'); } },
+    { id: 't-students', label: 'Students', icon: Users, active: currentView === 'dashboard' && teacherTab === 'students', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('students'); } },
+    { id: 't-att', label: 'Attendance', icon: CalendarCheck, active: currentView === 'dashboard' && teacherTab === 'attendance', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('attendance'); } },
+    { id: 't-doubts', label: 'Doubts', icon: MessageCircleQuestion, count: openDoubts, active: currentView === 'dashboard' && teacherTab === 'doubts', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('doubts'); } },
+    { id: 't-more', label: 'More', icon: LayoutGrid, active: (currentView === 'dashboard' && teacherTab === 'more') || currentView !== 'dashboard', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('more'); } },
   ];
 
   const adminItems = [
-    { id: 'a-overview', label: 'Home', icon: BarChart3, active: currentView === 'dashboard' && adminTab === 'overview', onClick: () => { setCurrentView('dashboard'); setAdminTab('overview'); } },
+    { id: 'a-overview', label: 'Overview', icon: BarChart3, active: currentView === 'dashboard' && adminTab === 'overview', onClick: () => { setCurrentView('dashboard'); setAdminTab('overview'); } },
     { id: 'a-users', label: 'Users', icon: Users, active: currentView === 'dashboard' && adminTab === 'users', onClick: () => { setCurrentView('dashboard'); setAdminTab('users'); } },
-    { id: 'a-acad', label: 'Acad', icon: BookOpen, active: currentView === 'dashboard' && adminTab === 'academics', onClick: () => { setCurrentView('dashboard'); setAdminTab('academics'); } },
+    { id: 'a-acad', label: 'Academics', icon: BookOpen, active: currentView === 'dashboard' && adminTab === 'academics', onClick: () => { setCurrentView('dashboard'); setAdminTab('academics'); } },
     { id: 'a-notices', label: 'Notices', icon: BellRing, active: currentView === 'dashboard' && adminTab === 'notices', onClick: () => { setCurrentView('dashboard'); setAdminTab('notices'); } },
-    { id: 'a-settings', label: 'Setup', icon: Settings, active: currentView === 'dashboard' && adminTab === 'settings', onClick: () => { setCurrentView('dashboard'); setAdminTab('settings'); } },
+    { id: 'a-settings', label: 'Settings', icon: Settings, active: currentView === 'dashboard' && adminTab === 'settings', onClick: () => { setCurrentView('dashboard'); setAdminTab('settings'); } },
   ];
 
   const items =
-    activeRole === 'teacher' ? teacherItems : activeRole === 'admin' ? adminItems : studentItems;
+    activeRole === 'parent'
+      ? parentItems
+      : activeRole === 'teacher'
+        ? teacherItems
+        : activeRole === 'admin'
+          ? adminItems
+          : studentItems;
 
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 bg-gradient-to-t from-[var(--vg-canvas)] via-[var(--vg-canvas)]/92 to-transparent pointer-events-none"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="pointer-events-auto ios-glass-strong rounded-[26px] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.2)] px-1 py-1.5 flex items-center justify-around gap-0.5">
+      <div className="flex items-center justify-around px-1 py-1">
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -75,18 +95,18 @@ export const BottomNav = () => {
               key={item.id}
               type="button"
               onClick={item.onClick}
-              className={`relative flex flex-col items-center justify-center flex-1 min-h-[48px] py-1.5 px-1 rounded-[18px] transition-all duration-200 active:scale-[0.94] min-w-0 ${
+              className={`relative flex flex-col items-center justify-center flex-1 min-h-[50px] py-1 px-1 rounded-xl transition-colors min-w-0 ${
                 item.active
-                  ? 'bg-gradient-to-b from-[#1D4ED8] to-[#1E3A8A] text-white shadow-sm'
-                  : 'text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white'
+                  ? 'text-[#1D4ED8] dark:text-blue-400'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
-              <Icon className={`w-5 h-5 shrink-0 ${item.active ? 'text-white' : 'text-[#475569] dark:text-slate-300'}`} />
-              <span className="text-[10px] font-semibold mt-0.5 truncate max-w-full leading-tight">
+              <Icon className="w-5 h-5 shrink-0" />
+              <span className={`text-[10px] mt-0.5 truncate max-w-full leading-tight ${item.active ? 'font-bold' : 'font-medium'}`}>
                 {item.label}
               </span>
-              {typeof item.count === 'number' && item.count > 0 && !item.active && (
-                <span className="absolute top-1.5 right-2.5 w-2 h-2 rounded-full bg-rose-500" />
+              {typeof item.count === 'number' && item.count > 0 && (
+                <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-rose-500" />
               )}
             </button>
           );

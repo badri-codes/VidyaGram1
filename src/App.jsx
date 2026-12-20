@@ -84,10 +84,14 @@ function AppContent() {
       return <NotFoundView />;
     }
 
+    // Strict role guards: Parents only monitor their children; Students have no Live Classes
+    if (activeRole === 'parent') {
+      return <ParentDashboard />;
+    }
+
     switch (currentView) {
       case 'dashboard':
         if (activeRole === 'teacher') return <TeacherDashboard />;
-        if (activeRole === 'parent') return <ParentDashboard />;
         if (activeRole === 'admin') return <AdminDashboard />;
         return <StudentDashboard />;
 
@@ -129,7 +133,7 @@ function AppContent() {
         return <MoreHubView onOpenAuthModal={() => setIsAuthModalOpen(true)} />;
 
       case 'live_classes':
-        return <LiveClassesView />;
+        return activeRole === 'student' ? <StudentDashboard /> : <LiveClassesView />;
 
       case 'attendance':
         return <AttendanceView />;

@@ -99,12 +99,11 @@ export const LoginOnboardingModal = ({ isOpen, onClose }) => {
     return `${acc.className} · Sec ${acc.section}`;
   };
 
-  const cardColor = (acc) => {
-    if (acc.colorTheme === 'coral') return 'clay-coral';
-    if (acc.colorTheme === 'lavender') return 'clay-lavender';
-    if (acc.colorTheme === 'sage') return 'clay-sage';
-    if (acc.colorTheme === 'amber') return 'clay-amber';
-    return 'clay-sky';
+  const roleBadgeClasses = (role) => {
+    if (role === 'admin') return 'bg-indigo-100 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-200';
+    if (role === 'teacher') return 'bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-200';
+    if (role === 'parent') return 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200';
+    return 'bg-blue-100 text-blue-900 dark:bg-blue-500/20 dark:text-blue-200';
   };
 
   return (
@@ -214,8 +213,8 @@ export const LoginOnboardingModal = ({ isOpen, onClose }) => {
           </div>
         ) : mode === 'switch' ? (
           <>
-            {/* Profiles Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* Profiles List */}
+            <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-y border-slate-200/80 dark:border-white/10">
               {accounts.map((acc) => {
                 const isActive = acc.id === activeAccountId;
                 const isEditingLock = lockEditorId === acc.id;
@@ -223,37 +222,40 @@ export const LoginOnboardingModal = ({ isOpen, onClose }) => {
                 return (
                   <div
                     key={acc.id}
-                    className={`${cardColor(acc)} p-4 flex flex-col justify-between gap-3 ${
-                      isActive ? 'ring-3 ring-[#1D4ED8]' : ''
+                    className={`py-3 px-2 flex flex-col gap-2.5 ${
+                      isActive ? 'bg-blue-50/50 dark:bg-blue-500/10 rounded-xl' : ''
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => handleSelectAccount(acc)}
-                      className="text-left flex items-start gap-3 w-full active:scale-[0.98] transition-transform"
+                      className="text-left flex items-center gap-3 w-full transition-opacity hover:opacity-90"
                     >
-                      <span className="w-12 h-12 rounded-2xl bg-white/85 text-2xl flex items-center justify-center shrink-0 shadow-xs">
+                      <span className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-xl flex items-center justify-center shrink-0">
                         {acc.avatar}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-white/80 text-[#0F172A]">
-                            {roleBadge(acc)}
-                          </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                            <span className="font-display font-bold text-sm text-[#0F172A] dark:text-slate-50 truncate">
+                              {acc.name}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md ${roleBadgeClasses(acc.role)}`}
+                            >
+                              {roleBadge(acc)}
+                            </span>
+                          </div>
                           {isActive ? (
-                            <span className="text-[11px] font-bold text-[#1E3A8A] flex items-center gap-0.5">
+                            <span className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 flex items-center gap-0.5 shrink-0">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Active
                             </span>
                           ) : acc.lockType && acc.lockType !== 'none' ? (
-                            <Lock className="w-3.5 h-3.5 text-[#0F172A]" />
+                            <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                           ) : null}
                         </div>
-                        <h3 className="font-display font-bold text-base text-[#0F172A] mt-1 truncate">
-                          {acc.name}
-                        </h3>
-                        <p className="text-xs opacity-85 truncate">{acc.school}</p>
-                        <p className="text-[11px] font-medium mt-0.5 opacity-80 truncate">
-                          {acc.focusArea}
+                        <p className="text-xs text-[#475569] dark:text-slate-400 truncate mt-0.5">
+                          {acc.focusArea || acc.school}
                         </p>
                       </div>
                     </button>
@@ -285,7 +287,7 @@ export const LoginOnboardingModal = ({ isOpen, onClose }) => {
                     </div>
 
                     {isEditingLock && (
-                      <div className="bg-white/90 rounded-2xl p-2.5 text-[11px] text-[#0F172A] space-y-2">
+                      <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl p-2.5 text-[11px] text-[#0F172A] dark:text-slate-100 space-y-2">
                         <div className="flex flex-wrap gap-1.5">
                           <button
                             type="button"

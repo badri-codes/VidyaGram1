@@ -27,6 +27,7 @@ export const StorageKeys = {
   HOMEWORK: `${STORAGE_PREFIX}homework`,
   NOTICES: `${STORAGE_PREFIX}notices`,
   SYLLABUS_UNITS: `${STORAGE_PREFIX}syllabus_units`,
+  TEACHER_REMARKS: 'vidyagram_v2_teacher_remarks',
 };
 
 export const getItem = (key, defaultValue = null) => {

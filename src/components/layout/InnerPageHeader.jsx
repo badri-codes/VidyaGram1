@@ -25,13 +25,14 @@ const VIEW_TITLES = {
   leaderboard: 'Badges & Leaderboard',
   feedback: 'Community Feedback',
   profile: 'Profile & Settings',
+  teacher_students: 'Students Directory',
   not_found: 'Page Not Found',
 };
 
 export const InnerPageHeader = () => {
-  const { currentView, goBack, setCurrentView, t } = useApp();
+  const { currentView, activeRole, goBack, setCurrentView, t } = useApp();
 
-  if (currentView === 'dashboard' || currentView === 'subject_detail') {
+  if (activeRole === 'parent' || currentView === 'dashboard' || currentView === 'subject_detail') {
     return null;
   }
 
