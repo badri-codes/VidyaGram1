@@ -1,90 +1,76 @@
 import { useMemo, useState } from 'react';
+import { useMotionPreferences } from '../../../hooks/useMotionPreferences';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const positions = [
+  { label: 'Beyond C', distance: 38 },
+  { label: 'At C', distance: 30 },
+  { label: 'Between C & F', distance: 22 },
+  { label: 'At F', distance: 15 },
+  { label: 'Inside F', distance: 9 },
+];
 
 export function RayOpticsSimulation({ onLogObservation, onStepComplete, lowDataMode = false, isFullScale = false }) {
+  const { shouldReduceMotion } = useMotionPreferences(lowDataMode);
   const [mode, setMode] = useState('Concave Mirror');
   const [focalLength, setFocalLength] = useState(15);
-  const [objectDistance, setObjectDistance] = useState(35);
+  const [objectDistance, setObjectDistance] = useState(38);
   const [logged, setLogged] = useState(false);
-  const isMirror = mode === 'Concave Mirror';
-  const axisX = 370;
-  const scale = 4.1;
+  const mirror = mode === 'Concave Mirror';
   const image = useMemo(() => {
-    const v = focalLength * objectDistance / (objectDistance - focalLength);
-    const real = objectDistance >= focalLength;
-    const magnification = (real ? -1 : 1) * Math.abs(v / objectDistance);
-    const nature = real ? 'Real' : 'Virtual';
-    const orientation = real ? 'Inverted' : 'Erect';
+    const atFocus = Math.abs(objectDistance - focalLength) < 0.6;
+    const v = atFocus ? Infinity : (focalLength * objectDistance) / (objectDistance - focalLength);
+    const real = objectDistance > focalLength;
+    const magnification = atFocus ? Infinity : (real ? -1 : 1) * Math.abs(v / objectDistance);
     const ratio = Math.abs(magnification);
-    const size = !Number.isFinite(ratio) || ratio > 1.08 ? 'Magnified' : ratio < 0.92 ? 'Diminished' : 'Same Size';
-    const label = objectDistance > 2 * focalLength ? 'Beyond C/2F' : Math.abs(objectDistance - 2 * focalLength) < 0.8 ? 'At C/2F' : objectDistance > focalLength ? 'Between C/2F & F' : Math.abs(objectDistance - focalLength) < 0.8 ? 'At F' : 'Between F & P';
-    return { v, real, magnification, nature, orientation, size, label };
+    return { v, real, magnification, size: atFocus ? 'At Infinity' : ratio > 1.05 ? 'Magnified' : ratio < 0.95 ? 'Diminished' : 'Same Size', nature: real ? 'Real & Inverted' : 'Virtual & Erect' };
   }, [focalLength, objectDistance]);
-  const objectX = axisX - objectDistance * scale;
-  const imageHeight = clamp(28 * Math.abs(image.magnification), 12, 86);
-  const objectHeight = 28;
-  const focalX = axisX - focalLength * scale;
-  const centerX = axisX - 2 * focalLength * scale;
-  const handleLog = () => {
-    onLogObservation?.({ mode, positionLabel: image.label, uCm: objectDistance, fCm: focalLength, vCm: Number(image.v.toFixed(2)), nature: image.nature, size: image.size });
-    onStepComplete?.('trace-rays');
-    setLogged(true);
+  const axis = 350;
+  const scale = 5.2;
+  const objectX = mirror ? axis - objectDistance * scale : axis - objectDistance * scale;
+  const virtualDistance = Number.isFinite(image.v) ? Math.min(Math.abs(image.v), 34) : 34;
+  const imageX = mirror ? (image.real ? axis - virtualDistance * scale : axis + virtualDistance * scale) : (image.real ? axis + virtualDistance * scale : axis - virtualDistance * scale);
+  const imageHeight = clamp(34 * Math.abs(image.magnification || 1), 15, 80);
+  const objectY = 132 - 44;
+  const imageY = 132 + (image.real ? imageHeight : -imageHeight);
+  const logReading = () => {
+    onLogObservation?.({ mode, uCm: objectDistance, fCm: focalLength, vCm: Number.isFinite(image.v) ? Number(image.v.toFixed(2)) : '∞', magnification: Number.isFinite(image.magnification) ? Number(image.magnification.toFixed(2)) : '∞', nature: image.nature, size: image.size });
+    onStepComplete?.('trace-rays'); setLogged(true);
   };
-  const resetLocal = () => {
-    setMode('Concave Mirror');
-    setFocalLength(15);
-    setObjectDistance(35);
-    setLogged(false);
-  };
-  const resetChange = (setter) => (event) => { setter(Number(event.target.value)); setLogged(false); };
-  const objectDrag = (event) => {
+  const jump = (distance) => { setObjectDistance(distance); setLogged(false); };
+  const drag = (event) => {
     if (event.buttons !== 1) return;
-    const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
-    const svgX = (event.clientX - box.left) * 740 / box.width;
-    setObjectDistance(clamp(Math.round((axisX - svgX) / scale), 5, 52));
-    setLogged(false);
+    const rect = event.currentTarget.ownerSVGElement.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * 700 / rect.width;
+    jump(clamp(Math.round((axis - x) / scale), 6, 48));
   };
-  const mirrorImageX = image.real ? axisX - Math.abs(image.v) * scale : axisX + Math.min(Math.abs(image.v), 24) * scale;
-  const renderedImageX = isMirror ? mirrorImageX : (image.real ? axisX + Math.abs(image.v) * scale : axisX - Math.min(Math.abs(image.v), 24) * scale);
-  const tipY = 122 - (image.real ? -1 : 1) * imageHeight;
-  const rayEndX = Math.max(40, Math.min(700, renderedImageX));
-
   return (
-    <section className={`w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141D2E] p-4 text-slate-800 dark:text-slate-100 shadow-sm sm:p-6 ${isFullScale ? 'h-full flex flex-col' : ''}`} aria-label="Ray optics simulation">
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Physics · Class 10</p><h2 className="mt-1 text-xl font-bold">Light Reflection &amp; Refraction</h2></div><span className="rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 text-xs font-semibold text-indigo-800 dark:text-indigo-200">Live ray tracing</span></header>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2.2fr)_minmax(280px,1fr)] items-start flex-1">
-        <div className={`rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/10 p-3 sm:p-5 flex flex-col justify-center ${isFullScale ? 'min-h-[340px] lg:min-h-[480px]' : 'min-h-[340px] lg:min-h-[440px]'}`}>
-          <svg viewBox="0 0 740 230" role="img" aria-label={`${mode}: object ${objectDistance} centimetres away, image ${image.nature.toLowerCase()}`} className="block w-full h-full touch-none">
-            <defs><filter id="candle-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="ray-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#f97316"/></marker></defs>
-            <line x1="22" y1="122" x2="716" y2="122" stroke="#64748b" strokeWidth="2"/><text x="22" y="145" fontSize="10" fill="#94a3b8">Principal axis</text>
-            {[{ x: focalX, label: 'F' }, { x: centerX, label: isMirror ? 'C' : '2F' }].map((point) => <g key={point.label}><line x1={point.x} y1="115" x2={point.x} y2="129" stroke="#64748b"/><text x={point.x} y="146" textAnchor="middle" fontSize="11" fill="#94a3b8">{point.label}</text></g>)}
-            {isMirror ? <path d={`M${axisX - 5} 55 Q${axisX + 12} 122 ${axisX - 5} 189`} fill="none" stroke="#64748b" strokeWidth="6"/> : <path d={`M${axisX} 58 Q${axisX + 20} 122 ${axisX} 186 Q${axisX - 20} 122 ${axisX} 58Z`} fill="#bfdbfe" fillOpacity=".7" stroke="#2563eb" strokeWidth="3"/>}
-            {isMirror && <text x={axisX + 12} y="54" fontSize="10" fill="#94a3b8">P</text>}
-            <path d={`M${objectX} ${122 - objectHeight} L${axisX} ${122 - objectHeight} L${isMirror ? Math.max(36, renderedImageX) : Math.min(704, renderedImageX)} ${tipY}`} fill="none" stroke="#f97316" strokeWidth="2" markerEnd="url(#ray-arrow)" style={{ transition: lowDataMode ? 'none' : 'all 350ms ease' }}/>
-            <path d={`M${objectX} ${122 - objectHeight} L${axisX} 122 L${rayEndX} ${tipY}`} fill="none" stroke="#0ea5e9" strokeWidth="1.8" strokeDasharray="5 4" style={{ transition: lowDataMode ? 'none' : 'all 350ms ease' }}/>
-            {image.nature === 'Virtual' && <g opacity=".55"><path d={`M${axisX} ${122 - objectHeight} L${renderedImageX} ${tipY}`} stroke="#f97316" strokeWidth="1.6" strokeDasharray="4 4"/><path d={`M${axisX} 122 L${renderedImageX} ${tipY}`} stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="4 4"/></g>}
-            <g onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)} onPointerMove={objectDrag} className="cursor-ew-resize" aria-label="Drag the candle along the principal axis" role="slider" aria-valuemin="5" aria-valuemax="52" aria-valuenow={objectDistance}>
-              <line x1={objectX} y1="122" x2={objectX} y2={122 - objectHeight} stroke="#f59e0b" strokeWidth="5" filter="url(#candle-glow)"/><path d={`M${objectX - 5} ${122 - objectHeight} Q${objectX} ${122 - objectHeight - 13} ${objectX + 5} ${122 - objectHeight}`} fill="#fb923c"/><text x={objectX} y="205" textAnchor="middle" fontSize="10" fill="#94a3b8">Object · drag</text>
-            </g>
-            <g style={{ transition: lowDataMode ? 'none' : 'all 350ms ease' }}><line x1={renderedImageX} y1="122" x2={renderedImageX} y2={tipY} stroke={image.real ? '#7c3aed' : '#a78bfa'} strokeWidth="5"/><path d={`M${renderedImageX - 5} ${tipY} Q${renderedImageX} ${tipY - (image.real ? -12 : 12)} ${renderedImageX + 5} ${tipY}`} fill="#8b5cf6"/><text x={renderedImageX} y="205" textAnchor="middle" fontSize="10" fill="#a78bfa">Image</text></g>
-            <text x="22" y="22" fontSize="10" fill="#f97316">Parallel ray</text><text x="22" y="38" fontSize="10" fill="#0ea5e9">Center / pole ray</text>
+    <section className={`w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-sm dark:border-white/10 dark:bg-[#141D2E] dark:text-slate-100 sm:p-6 ${isFullScale ? 'h-full flex flex-col' : ''}`} aria-label="Ray optics simulation">
+      <style>{`@keyframes vg-ray-pulse{to{stroke-dashoffset:-42}} .vg-ray-pulse{stroke-dasharray:12 9;animation:vg-ray-pulse 1.2s linear infinite}@media(prefers-reduced-motion:reduce){.vg-ray-pulse{animation:none}}`}</style>
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">Physics · Class 10</p><h2 className="mt-1 text-xl font-bold">Light Reflection &amp; Refraction</h2></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950/60 dark:text-blue-200">Live ray tracing</span></header>
+      <div className="grid min-w-0 flex-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(270px,1fr)]">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-2 dark:border-white/10 dark:bg-slate-900 sm:p-4">
+          <svg viewBox="0 0 700 260" role="img" aria-label={`${mode}: ${image.nature}, ${image.size.toLowerCase()} image`} className="block h-auto w-full max-w-full touch-none">
+            <defs><filter id="ray-candle-glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="lens-glass"><stop stopColor="#0A84FF" stopOpacity=".12"/><stop offset=".5" stopColor="#fff" stopOpacity=".8"/><stop offset="1" stopColor="#0A84FF" stopOpacity=".22"/></linearGradient></defs>
+            <line x1="18" y1="132" x2="680" y2="132" stroke="#64748b" strokeWidth="2"/><text x="20" y="154" fontSize="11" fill="#64748b">Principal axis</text>
+            {[{ x: axis - focalLength * scale, a: 'F' }, { x: axis + focalLength * scale, a: "F′" }, { x: axis - 2 * focalLength * scale, a: mirror ? 'C' : '2F' }, { x: axis + 2 * focalLength * scale, a: mirror ? "C′" : "2F′" }].map((p) => <g key={`${p.a}-${p.x}`}><path d={`M${p.x} 126v12`} stroke="#334155"/><text x={p.x} y="151" textAnchor="middle" fontSize="11" fill="#334155">{p.a}</text></g>)}
+            {mirror ? <g><path d={`M${axis} 55 Q${axis + 22} 132 ${axis} 209`} fill="none" stroke="#64748b" strokeWidth="7"/><path d={`M${axis + 8} 65l13 -7m-10 20 13 -7m-11 20 13 -7m-11 20 13 -7m-11 20 13 -7m-11 20 13 -7m-11 20 13 -7m-11 20 13 -7`} stroke="#0A84FF" strokeWidth="2"/><text x={axis - 12} y="52" fontSize="12" fill="#0F766E">P</text></g> : <g><path d={`M${axis} 56 Q${axis + 34} 132 ${axis} 208 Q${axis - 34} 132 ${axis} 56Z`} fill="url(#lens-glass)" stroke="#0A84FF" strokeWidth="3"/><text x={axis + 10} y="51" fontSize="12" fill="#0F766E">O</text></g>}
+            <path d={`M${objectX} ${objectY} L${axis} ${objectY} L${imageX} ${imageY}`} fill="none" stroke="#D97706" strokeWidth="2.5" className={!shouldReduceMotion ? 'vg-ray-pulse' : ''}/>
+            <path d={`M${objectX} ${objectY} L${axis} 132 L${imageX} ${imageY}`} fill="none" stroke="#0A84FF" strokeWidth="2.3" className={!shouldReduceMotion ? 'vg-ray-pulse' : ''}/>
+            <path d={`M${objectX} ${objectY} L${axis - focalLength * scale} 132 L${imageX} ${imageY}`} fill="none" stroke="#059669" strokeWidth="2" className={!shouldReduceMotion ? 'vg-ray-pulse' : ''}/>
+            {!image.real && <g opacity=".75"><path d={`M${axis} ${objectY} L${imageX} ${imageY} M${axis} 132 L${imageX} ${imageY} M${axis - focalLength * scale} 132 L${imageX} ${imageY}`} fill="none" stroke="#0A84FF" strokeDasharray="7 6" strokeWidth="1.8" className={!shouldReduceMotion ? 'vg-ray-pulse' : ''}/><g opacity=".55" filter="url(#ray-candle-glow)"><path d={`M${imageX} 132v${-imageHeight}`} stroke="#D97706" strokeWidth="8"/><path d={`M${imageX - 7} ${132 - imageHeight}q7 -18 14 0`} fill="#FBBF24" className={!shouldReduceMotion ? 'vg-flame-flicker' : ''}/></g></g>}
+            <g role="slider" aria-label="Drag candle along optical bench" aria-valuemin="6" aria-valuemax="48" aria-valuenow={objectDistance} onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)} onPointerMove={drag} className="cursor-ew-resize"><path d={`M${objectX} 132v-44`} stroke="#D97706" strokeWidth="7" filter="url(#ray-candle-glow)"/><path d={`M${objectX - 7} 88q7 -19 14 0`} fill="#FBBF24" className={!shouldReduceMotion ? 'vg-flame-flicker' : ''}/><text x={objectX} y="232" textAnchor="middle" fontSize="11" fill="#334155">Object · drag</text></g>
+            {image.real && <g><path d={`M${imageX} 132v${imageHeight}`} stroke="#059669" strokeWidth="6"/><text x={imageX} y="232" textAnchor="middle" fontSize="11" fill="#334155">Real image</text></g>}
+            <text x="20" y="22" fontSize="11" fill="#D97706">Ray 1 · parallel → F</text><text x="20" y="39" fontSize="11" fill="#0A84FF">Ray 2 · C / O</text><text x="20" y="56" fontSize="11" fill="#059669">Ray 3 · F → parallel</text>
           </svg>
         </div>
-        <aside className="rounded-2xl border border-indigo-100 dark:border-white/10 bg-indigo-50/70 dark:bg-slate-900/60 p-4 space-y-4" aria-live="polite">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Optical element">
-            {['Concave Mirror', 'Convex Lens'].map((option) => <button key={option} type="button" aria-pressed={mode === option} onClick={() => { setMode(option); setLogged(false); }} className={`flex-1 rounded-xl border px-3 py-2 text-xs font-semibold ${mode === option ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800 hover:bg-slate-50'}`}>{option}</button>)}
-          </div>
-          <label className="block text-sm font-semibold">Object distance u <span className="font-mono-data text-indigo-700 dark:text-indigo-300">{objectDistance} cm · {image.label}</span><input className="mt-1.5 w-full accent-indigo-600" type="range" min="5" max="52" step="1" value={objectDistance} onChange={resetChange(setObjectDistance)} aria-label="Object distance u"/></label>
-          <label className="block text-sm font-semibold">Focal length f <span className="font-mono-data text-indigo-700 dark:text-indigo-300">{focalLength} cm</span><input className="mt-1.5 w-full accent-indigo-600" type="range" min="10" max="25" step="1" value={focalLength} onChange={resetChange(setFocalLength)} aria-label="Focal length f"/></label>
-          <div>
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Image readout</h3>
-            <dl className="space-y-1.5 text-xs sm:text-sm"><div className="flex justify-between gap-2"><dt>u / f</dt><dd className="font-mono-data font-semibold">{objectDistance} / {focalLength} cm</dd></div><div className="flex justify-between gap-2"><dt>v</dt><dd className="font-mono-data font-semibold">{image.v.toFixed(1)} cm</dd></div><div className="flex justify-between gap-2"><dt>Magnification m</dt><dd className="font-mono-data font-semibold">{image.magnification.toFixed(2)}</dd></div><div className="flex justify-between gap-2"><dt>Nature</dt><dd className="font-semibold">{image.nature} · {image.orientation}</dd></div><div className="flex justify-between gap-2"><dt>Size</dt><dd className="font-semibold">{image.size}</dd></div></dl>
-          </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={handleLog} className="flex-1 rounded-xl bg-indigo-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">{logged ? 'Log Reading Again' : 'Log Reading'}</button>
-            <button type="button" onClick={resetLocal} className="rounded-xl border border-slate-300 dark:border-white/15 px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Reset</button>
-          </div>
+        <aside className="min-w-0 space-y-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 dark:border-white/10 dark:bg-slate-900/60" aria-live="polite">
+          <div className="flex flex-wrap gap-2">{['Concave Mirror', 'Convex Lens'].map((value) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => { setMode(value); setLogged(false); }} className={`min-h-10 flex-1 rounded-xl border px-2 text-xs font-semibold ${mode === value ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white dark:bg-slate-800'}`}>{value}</button>)}</div>
+          <div className="grid grid-cols-2 gap-2">{positions.map((p) => <button key={p.label} onClick={() => jump(p.distance)} className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-semibold dark:bg-slate-800">{p.label}</button>)}</div>
+          <label className="block text-sm font-semibold">Object distance <span className="font-mono-data text-blue-700 dark:text-blue-300">u = {objectDistance} cm</span><input className="mt-1 w-full accent-blue-600" type="range" min="6" max="48" value={objectDistance} onChange={(e) => jump(Number(e.target.value))}/></label>
+          <label className="block text-sm font-semibold">Focal length <span className="font-mono-data text-blue-700 dark:text-blue-300">f = {focalLength} cm</span><input className="mt-1 w-full accent-blue-600" type="range" min="10" max="25" value={focalLength} onChange={(e) => { setFocalLength(Number(e.target.value)); setLogged(false); }}/></label>
+          <div className="rounded-xl bg-white p-3 dark:bg-slate-800"><h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Optical Math</h3><dl className="mt-2 grid grid-cols-2 gap-1 text-xs"><dt>u</dt><dd className="font-mono-data">{objectDistance} cm</dd><dt>v</dt><dd className="font-mono-data">{Number.isFinite(image.v) ? `${image.v.toFixed(1)} cm` : '∞'}</dd><dt>f</dt><dd className="font-mono-data">{focalLength} cm</dd><dt>m</dt><dd className="font-mono-data">{Number.isFinite(image.magnification) ? image.magnification.toFixed(2) : '∞'}</dd></dl><p className="mt-2 text-sm font-bold text-blue-800 dark:text-blue-200">{image.nature} · {image.size}</p></div>
+          <div className="flex gap-2"><button onClick={logReading} className="min-h-11 flex-1 rounded-xl bg-blue-700 px-3 text-sm font-semibold text-white">{logged ? 'Log Reading Again' : 'Log Reading'}</button><button onClick={() => { setObjectDistance(38); setFocalLength(15); setLogged(false); }} className="rounded-xl border border-slate-300 px-3 text-sm font-semibold">Reset</button></div>
         </aside>
       </div>
     </section>

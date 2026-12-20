@@ -12,7 +12,7 @@ import {
   Bell,
   ArrowLeftRight,
   CheckCheck,
-  Sparkles,
+  MessageSquare,
   GraduationCap,
   Sun,
   Moon,
@@ -93,16 +93,16 @@ export const Navbar = ({ onOpenAuthModal }) => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {/* Quick 1-Tap Ask AI Pill (Student / Teacher ONLY — never Parent or Admin) */}
+          {/* Quick 1-Tap Ask Tutor Pill (iOS Accent — Zero Purple, Student / Teacher only) */}
           {(activeRole === 'student' || activeRole === 'teacher') && (
             <button
               type="button"
               onClick={() => setCurrentView(activeRole === 'teacher' ? 'teacher_ai' : 'doubts_ai')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#5B21B6] text-white hover:bg-[#4C1D95] shrink-0 min-h-[38px]"
-              title="Ask VidyaMitra AI or GuruSahayak AI"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold vg-bg-accent hover:opacity-90 shrink-0 min-h-[38px] transition-opacity"
+              title="Open Study Tutor or Teacher Helper"
             >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span>{activeRole === 'teacher' ? 'GuruAI' : 'Ask AI'}</span>
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+              <span>{activeRole === 'teacher' ? 'Lesson Helper' : 'Ask Tutor'}</span>
             </button>
           )}
 

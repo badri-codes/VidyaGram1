@@ -61,7 +61,7 @@ export const NotFoundView = () => {
   return (
     <div className="min-h-[68vh] flex items-center justify-center px-3 py-8">
       <div className="clay-card ios-glass-strong max-w-lg w-full p-6 sm:p-8 text-center space-y-5 vg-sheet-enter">
-        <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-[#1D4ED8] to-[#5B21B6] text-white flex items-center justify-center shadow-[0_16px_32px_-10px_rgba(29,78,216,0.45)]">
+        <div className="w-20 h-20 mx-auto rounded-2xl vg-bg-accent flex items-center justify-center">
           <Compass className="w-10 h-10" aria-hidden="true" />
         </div>
 

@@ -1,4 +1,4 @@
-// VidyaGram - LabXchange-Style NCERT Virtual Science Labs Workbench
+// VidyaGram - NCERT Virtual Science Labs Workbench (5-Step Guided Flow)
 // Created by Team AROHA
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -32,7 +32,6 @@ import {
   RotateCcw,
   ShieldAlert,
   Lightbulb,
-  Lock,
   Award,
   ClipboardList,
   Maximize2,
@@ -47,18 +46,17 @@ const SUBJECT_FILTERS = ['All', 'Physics', 'Chemistry', 'Biology'];
 const CLASS_FILTERS = ['All', 'Class 8', 'Class 9', 'Class 10'];
 
 const STEP_KEYS = [
-  { key: 'lab_step_context', fallback: 'Context & Objective' },
-  { key: 'lab_step_apparatus', fallback: 'Apparatus & Materials' },
-  { key: 'lab_step_prediction', fallback: 'Make a Prediction' },
-  { key: 'lab_step_bench', fallback: 'Interactive Lab Bench' },
-  { key: 'lab_step_observations', fallback: 'Live Observations & Data' },
-  { key: 'lab_step_reflection', fallback: 'Reflection & Summary' },
+  { key: 'lab_step_context', fallback: 'Context' },
+  { key: 'lab_step_apparatus', fallback: 'Apparatus' },
+  { key: 'lab_step_bench', fallback: 'Lab Bench' },
+  { key: 'lab_step_observations', fallback: 'Observations' },
+  { key: 'lab_step_reflection', fallback: 'Summary' },
 ];
 
 function labTone(subject) {
   if (subject === 'Chemistry') return { card: 'clay-amber', icon: FlaskConical, accent: 'text-[#C2410C]', badge: 'bg-amber-100 text-[#7C2D12]' };
   if (subject === 'Biology') return { card: 'clay-sage', icon: Microscope, accent: 'text-[#0F766E]', badge: 'bg-emerald-100 text-[#064E3B]' };
-  if (subject === 'Physics') return { card: 'clay-lavender', icon: Zap, accent: 'text-[#5B21B6]', badge: 'bg-purple-100 text-[#4C1D95]' };
+  if (subject === 'Physics') return { card: 'clay-sky', icon: Zap, accent: 'text-[#1D4ED8]', badge: 'bg-blue-100 text-[#1E3A8A]' };
   return { card: 'clay-sky', icon: Atom, accent: 'text-[#1D4ED8]', badge: 'bg-blue-100 text-[#1E3A8A]' };
 }
 
@@ -81,7 +79,6 @@ function LabWorkbench({ lab, onBack }) {
   const { lowDataMode, language, completedLabs, markLabCompleted, t } = useApp();
   const shell = useLabSimulationShell(lab, { completedLabs, markLabCompleted });
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [skippedWarning, setSkippedWarning] = useState('');
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const fullScaleRef = useRef(null);
 
@@ -134,19 +131,13 @@ function LabWorkbench({ lab, onBack }) {
   };
 
   const handleStepClick = (idx) => {
-    if (idx >= 3 && !shell.predictionLocked) {
-      setSkippedWarning('Tip: Lock in your hypothesis in Step 3 before running the experiment!');
-      shell.goToStep(2);
-      return;
-    }
-    setSkippedWarning('');
     shell.goToStep(idx);
   };
 
   const renderSimulationEngine = (isFullScale = false) => {
     const props = {
       onLogObservation: shell.logObservation,
-      onStepComplete: (stepId) => shell.completeProtocolStep(stepId || lab.protocolSteps?.[3]?.id),
+      onStepComplete: (stepId) => shell.completeProtocolStep(stepId || lab.protocolSteps?.[2]?.id),
       lowDataMode,
       isFullScale,
     };
@@ -198,27 +189,27 @@ function LabWorkbench({ lab, onBack }) {
         </Button>
       </div>
 
-      {/* LabXchange-Style 6-Step Progress Stepper (2-col grid on mobile, wraps cleanly on desktop) */}
-      <div className="clay-card ios-glass p-2.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
+      {/* 5-Step Progress Stepper */}
+      <div className="clay-card ios-glass p-2 grid grid-cols-2 sm:grid-cols-5 items-center gap-1.5">
         {STEP_KEYS.map((step, idx) => {
           const isCurrent = shell.currentStep === idx;
-          const isDone = idx < shell.currentStep || (idx === 5 && shell.isLabCompleted);
+          const isDone = idx < shell.currentStep || (idx === 4 && shell.isLabCompleted);
           return (
             <button
               key={step.key}
               type="button"
               onClick={() => handleStepClick(idx)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-semibold transition-all text-left min-w-0 ${
+              className={`flex items-center justify-center sm:justify-start gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors text-left min-w-0 min-h-[40px] ${
                 isCurrent
-                  ? 'bg-gradient-to-b from-[#1D4ED8] to-[#1E3A8A] text-white shadow-sm'
+                  ? 'vg-bg-accent'
                   : isDone
-                    ? 'bg-emerald-50 text-[#064E3B] border border-emerald-200'
-                    : 'text-[#475569] hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    ? 'bg-emerald-50 text-[#064E3B] border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-500/30'
+                    : 'text-[var(--vg-ink-secondary)] hover:bg-[var(--vg-surface-elevated)]'
               }`}
             >
               <span
                 className={`font-mono-data w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                  isCurrent ? 'bg-white/25 text-white' : isDone ? 'bg-[#0F766E] text-white' : 'bg-slate-200 text-[#0F172A]'
+                  isCurrent ? 'bg-white/25 text-white' : isDone ? 'bg-[#0F766E] text-white' : 'bg-[var(--vg-surface-elevated)] text-[var(--vg-ink-primary)]'
                 }`}
               >
                 {isDone && !isCurrent ? '✓' : idx + 1}
@@ -229,16 +220,9 @@ function LabWorkbench({ lab, onBack }) {
         })}
       </div>
 
-      {skippedWarning && (
-        <div className="clay-amber px-4 py-2.5 text-xs font-semibold flex items-center gap-2">
-          <Lightbulb className="w-4 h-4 shrink-0 text-[#C2410C]" />
-          <span>{skippedWarning}</span>
-        </div>
-      )}
-
-      {/* Split Guided Workspace (Expands to full 12 cols on Step 4 Lab Bench for big stage) */}
+      {/* Split Guided Workspace (Expands to full 12 cols on Step 3 Lab Bench) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className={shell.currentStep === 3 ? 'lg:col-span-12 space-y-4' : 'lg:col-span-8 space-y-5'}>
+        <div className={shell.currentStep === 2 ? 'lg:col-span-12 space-y-4' : 'lg:col-span-8 space-y-5'}>
           {shell.currentStep === 0 && (
             <div className="clay-card p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
@@ -301,7 +285,7 @@ function LabWorkbench({ lab, onBack }) {
                   {t('lab_step_apparatus', 'Apparatus & Materials')}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#475569] mt-1">
-                  Tap each piece of equipment to inspect its purpose before forming your hypothesis.
+                  Tap each piece of equipment to inspect its purpose before starting the experiment.
                 </p>
               </div>
 
@@ -343,73 +327,19 @@ function LabWorkbench({ lab, onBack }) {
                     shell.goToStep(2);
                   }}
                 >
-                  Next: Make a Prediction
+                  Open Lab Bench
                 </Button>
               </div>
             </div>
           )}
 
           {shell.currentStep === 2 && (
-            <div className="clay-card p-6 space-y-5">
-              <div className="border-b border-slate-200/70 pb-4">
-                <span className="text-xs font-bold uppercase text-[#5B21B6]">Step 3 · Scientific Hypothesis</span>
-                <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0F172A] mt-0.5">
-                  {t('lab_step_prediction', 'Make a Prediction')}
-                </h2>
-              </div>
-
-              <p className="font-reading text-base sm:text-lg text-[#0F172A] bg-[#F4F6F9] p-4 rounded-2xl border border-slate-200">
-                {lab.predictionPrompt}
-              </p>
-
-              <div className="space-y-2.5">
-                {lab.predictionOptions.map((opt) => {
-                  const isSelected = shell.selectedPrediction === opt;
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      disabled={shell.predictionLocked}
-                      onClick={() => shell.setSelectedPrediction(opt)}
-                      className={`w-full p-4 rounded-2xl border-2 text-left text-sm font-semibold flex items-center justify-between transition-all ${
-                        isSelected
-                          ? 'border-[#5B21B6] bg-purple-50 text-[#4C1D95]'
-                          : 'border-slate-200 bg-white hover:border-[#1D4ED8] text-[#0F172A]'
-                      }`}
-                    >
-                      <span>{opt}</span>
-                      {shell.predictionLocked && isSelected && <Lock className="w-4 h-4 text-[#5B21B6]" />}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-between pt-2 gap-3">
-                <Button variant="secondary" leftIcon={ArrowLeft} onClick={() => shell.goToStep(1)}>
-                  Back
-                </Button>
-                <Button
-                  disabled={!shell.selectedPrediction}
-                  rightIcon={ArrowRight}
-                  onClick={() => {
-                    shell.lockPrediction(shell.selectedPrediction);
-                    shell.completeProtocolStep('predict');
-                    shell.goToStep(3);
-                  }}
-                >
-                  {shell.predictionLocked ? 'Enter Lab Bench' : 'Lock Prediction & Start Lab'}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {shell.currentStep === 3 && (
             <div className="space-y-4">
               {/* Prominent Experiment Toolbar with Full-Scale Launch */}
               <div className="clay-card px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="min-w-0">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
-                    Step 4 · {t('lab_step_bench', 'Interactive Lab Bench')}
+                    Step 3 · {t('lab_step_bench', 'Lab Bench')}
                   </div>
                   <div className="text-xs text-[#475569] font-medium">
                     Logged readings: <strong className="font-mono-data text-[#0F172A]">{shell.observations.length}</strong>
@@ -507,7 +437,7 @@ function LabWorkbench({ lab, onBack }) {
                         rightIcon={ArrowRight}
                         onClick={() => {
                           exitFullScaleMode();
-                          shell.goToStep(4);
+                          shell.goToStep(3);
                         }}
                       >
                         View Data Table ({shell.observations.length})
@@ -519,13 +449,13 @@ function LabWorkbench({ lab, onBack }) {
             </div>
           )}
 
-          {shell.currentStep === 4 && (
+          {shell.currentStep === 3 && (
             <div className="clay-card p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
                 <div>
-                  <span className="text-xs font-bold uppercase text-[#0F766E]">Step 5 · Quantitative Log</span>
+                  <span className="text-xs font-bold uppercase text-[#0F766E]">Step 4 · Observations</span>
                   <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0F172A] mt-0.5">
-                    {t('lab_step_observations', 'Live Observations & Data')}
+                    {t('lab_step_observations', 'Observations & Data')}
                   </h2>
                 </div>
                 <span className="font-mono-data text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-[#1E3A8A]">
@@ -536,9 +466,9 @@ function LabWorkbench({ lab, onBack }) {
               {shell.observations.length === 0 ? (
                 <div className="clay-amber p-5 text-center space-y-3">
                   <p className="text-sm font-semibold">
-                    No readings logged yet. Run a trial on the Interactive Lab Bench and click <strong>Log Reading</strong>.
+                    No readings logged yet. Run a trial on the Lab Bench and click <strong>Log Reading</strong>.
                   </p>
-                  <Button size="sm" onClick={() => shell.goToStep(3)}>
+                  <Button size="sm" onClick={() => shell.goToStep(2)}>
                     Go to Lab Bench
                   </Button>
                 </div>
@@ -597,31 +527,24 @@ function LabWorkbench({ lab, onBack }) {
               )}
 
               <div className="flex items-center justify-between pt-2">
-                <Button variant="secondary" leftIcon={ArrowLeft} onClick={() => shell.goToStep(3)}>
+                <Button variant="secondary" leftIcon={ArrowLeft} onClick={() => shell.goToStep(2)}>
                   Back to Bench
                 </Button>
-                <Button rightIcon={ArrowRight} onClick={() => shell.goToStep(5)}>
-                  Next: Reflection & Summary
+                <Button rightIcon={ArrowRight} onClick={() => shell.goToStep(4)}>
+                  Next: Summary
                 </Button>
               </div>
             </div>
           )}
 
-          {shell.currentStep === 5 && (
+          {shell.currentStep === 4 && (
             <div className="clay-card p-6 space-y-5">
               <div className="border-b border-slate-200/70 pb-4">
-                <span className="text-xs font-bold uppercase text-[#5B21B6]">Step 6 · Scientific Conclusion</span>
+                <span className="text-xs font-bold uppercase text-[var(--vg-accent-ink)]">Step 5 · Summary</span>
                 <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0F172A] mt-0.5">
-                  {t('lab_step_reflection', 'Reflection & Summary')}
+                  {t('lab_step_reflection', 'Summary')}
                 </h2>
               </div>
-
-              {shell.selectedPrediction && (
-                <div className="clay-lavender p-4 text-xs sm:text-sm space-y-1">
-                  <div className="font-bold">Your Step 3 Hypothesis:</div>
-                  <p className="font-reading">“{shell.selectedPrediction}” · Recorded <span className="font-mono-data font-bold">{shell.observations.length}</span> trial(s) to verify.</p>
-                </div>
-              )}
 
               <div className="space-y-4">
                 {lab.reflectionQuestions.map((q, qIdx) => {
@@ -692,15 +615,15 @@ function LabWorkbench({ lab, onBack }) {
           )}
         </div>
 
-        {/* Guided Lab Notebook & Protocol Panel (4 cols, wraps below on Step 4 big bench) */}
-        <aside className={`${shell.currentStep === 3 ? 'lg:col-span-12' : 'lg:col-span-4'} clay-card p-5 space-y-4`}>
+        {/* Guided Lab Notebook & Protocol Panel (4 cols, wraps below on Step 3 big bench) */}
+        <aside className={`${shell.currentStep === 2 ? 'lg:col-span-12' : 'lg:col-span-4'} clay-card p-5 space-y-4`}>
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
             <div className="flex items-center gap-2">
               <ClipboardList className="w-4 h-4 text-[#1D4ED8]" />
               <h3 className="font-display font-bold text-base text-[#0F172A]">Lab Protocol</h3>
             </div>
             <span className="font-mono-data text-xs font-bold text-[#475569]">
-              Step {shell.currentStep + 1}/6
+              Step {shell.currentStep + 1}/5
             </span>
           </div>
 
@@ -792,7 +715,7 @@ export const VirtualLabsView = () => {
 
   const SUBJECT_GROUP_ORDER = [
     { key: 'Chemistry', tone: 'amber', icon: FlaskConical },
-    { key: 'Physics', tone: 'violet', icon: Zap },
+    { key: 'Physics', tone: 'blue', icon: Zap },
     { key: 'Biology', tone: 'emerald', icon: Microscope },
   ];
 

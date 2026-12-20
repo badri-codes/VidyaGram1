@@ -98,9 +98,24 @@ export const AppProvider = ({ children }) => {
   );
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
   const [language, setLanguage] = useState(() => getItem(StorageKeys.CURRENT_LANG, 'en'));
-  const [theme, setTheme] = useState(() => getItem(StorageKeys.THEME, null) || (
-    typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  ));
+  const [colorTheme, setColorThemeState] = useState(() => {
+    const saved = getItem(StorageKeys.COLOR_THEME, null);
+    if (saved && ['true-black', 'clean-light', 'warm-chalk', 'deep-forest'].includes(saved)) {
+      return saved;
+    }
+    return 'true-black';
+  });
+  const [theme, setTheme] = useState(() => {
+    const savedColor = getItem(StorageKeys.COLOR_THEME, null);
+    if (savedColor === 'clean-light' || savedColor === 'warm-chalk') return 'light';
+    if (savedColor === 'true-black' || savedColor === 'deep-forest') return 'dark';
+    return 'dark';
+  });
+  const setColorTheme = (next) => {
+    if (!['true-black', 'clean-light', 'warm-chalk', 'deep-forest'].includes(next)) return;
+    setColorThemeState(next);
+    setTheme(next === 'clean-light' || next === 'warm-chalk' ? 'light' : 'dark');
+  };
   const [lowDataMode, setLowDataMode] = useState(() => getItem(StorageKeys.LOW_DATA_MODE, false));
   const [simulateOffline, setSimulateOffline] = useState(() => getItem(StorageKeys.SIMULATE_OFFLINE, false));
   const [attendanceThreshold, setAttendanceThreshold] = useState(() => getItem(StorageKeys.ATTENDANCE_THRESHOLD, 75));
@@ -196,11 +211,13 @@ export const AppProvider = ({ children }) => {
   // Sync persistent state
   useEffect(() => { setItem(StorageKeys.CURRENT_LANG, language); }, [language]);
   useEffect(() => { setItem(StorageKeys.THEME, theme); }, [theme]);
+  useEffect(() => { setItem(StorageKeys.COLOR_THEME, colorTheme); }, [colorTheme]);
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+    const isDark = colorTheme === 'true-black' || colorTheme === 'deep-forest';
+    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.setAttribute('data-theme', colorTheme);
+  }, [colorTheme]);
   useEffect(() => { setItem(StorageKeys.LOW_DATA_MODE, lowDataMode); }, [lowDataMode]);
   useEffect(() => { setItem(StorageKeys.SIMULATE_OFFLINE, simulateOffline); }, [simulateOffline]);
   useEffect(() => { setItem(StorageKeys.ATTENDANCE_THRESHOLD, attendanceThreshold); }, [attendanceThreshold]);
@@ -333,7 +350,13 @@ export const AppProvider = ({ children }) => {
 
   // Translation helper
   const t = (key, fallback = '') => getTranslation(language, key, fallback);
-  const toggleTheme = () => setTheme((currentTheme) => currentTheme === 'dark' ? 'light' : 'dark');
+  const toggleTheme = () => {
+    setColorThemeState((current) => {
+      const next = current === 'true-black' || current === 'deep-forest' ? 'clean-light' : 'true-black';
+      setTheme(next === 'clean-light' ? 'light' : 'dark');
+      return next;
+    });
+  };
 
   // Unified Navigation Helper (supports both 5-item hubs and legacy view IDs)
   const navigateTo = (viewId) => {
@@ -1063,6 +1086,8 @@ export const AppProvider = ({ children }) => {
         setLanguage,
         theme,
         setTheme,
+        colorTheme,
+        setColorTheme,
         toggleTheme,
         accounts,
         activeAccountId,

@@ -22,7 +22,7 @@ import {
   GraduationCap,
   Award,
   MessageSquareHeart,
-  Sparkles,
+  MessageSquare,
   Users,
   BellRing,
   Settings,
@@ -80,7 +80,7 @@ export const MobileMenuDrawer = ({ onOpenAuthModal }) => {
             { label: 'Students Directory', icon: Users, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('students'); } },
             { label: 'Attendance', icon: CalendarCheck, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('attendance'); } },
             { label: 'Student Doubts', icon: MessageCircleQuestion, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('doubts'); } },
-            { label: 'GuruSahayak AI', icon: Sparkles, onClick: () => setCurrentView('teacher_ai') },
+            { label: 'Lesson Helper', icon: MessageSquare, onClick: () => setCurrentView('teacher_ai') },
             { label: 'Profile & Settings', icon: User, onClick: () => setCurrentView('profile') },
           ]
         : activeRole === 'admin'

@@ -38,7 +38,7 @@ export const DownloadsView = () => {
 
   const iconForType = (type) => {
     if (type === 'Recording') return <Video className="w-4 h-4 text-[#1D4ED8]" />;
-    if (type === 'Audio') return <Headphones className="w-4 h-4 text-[#5B21B6]" />;
+    if (type === 'Audio') return <Headphones className="w-4 h-4 text-[var(--vg-accent-ink)]" />;
     if (type === 'Book') return <BookOpen className="w-4 h-4 text-[#C2410C]" />;
     return <FileText className="w-4 h-4 text-[#0F766E]" />;
   };

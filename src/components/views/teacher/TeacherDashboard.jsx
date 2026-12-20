@@ -17,7 +17,7 @@ import {
   Send,
   AlertCircle,
   MessageCircleQuestion,
-  Sparkles,
+  MessageSquare,
   ChevronRight,
   Users,
   BookOpen,
@@ -227,11 +227,11 @@ export const TeacherDashboard = () => {
         <Button
           variant="secondary"
           size="sm"
-          leftIcon={Sparkles}
+          leftIcon={MessageSquare}
           onClick={() => setCurrentView('teacher_ai')}
           className="self-start sm:self-auto shrink-0"
         >
-          GuruSahayak AI
+          Lesson Helper
         </Button>
       </header>
 
@@ -710,7 +710,7 @@ export const TeacherDashboard = () => {
             {[
               { label: 'Study Materials', icon: BookOpen, onClick: () => setCurrentView('materials') },
               { label: 'Marks & Progress', icon: FileText, onClick: () => setCurrentView('marks') },
-              { label: 'GuruSahayak AI', icon: Sparkles, onClick: () => setCurrentView('teacher_ai') },
+              { label: 'Lesson Helper', icon: MessageSquare, onClick: () => setCurrentView('teacher_ai') },
               { label: 'Profile & Settings', icon: User, onClick: () => setCurrentView('profile') },
             ].map((item) => {
               const Icon = item.icon;

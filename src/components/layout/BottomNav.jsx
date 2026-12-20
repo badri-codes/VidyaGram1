@@ -7,7 +7,7 @@ import { useApp } from '../../context/AppContext';
 import {
   Home,
   FlaskConical,
-  Sparkles,
+  MessageSquare,
   DownloadCloud,
   LayoutGrid,
   CalendarCheck,
@@ -43,7 +43,7 @@ export const BottomNav = () => {
   const studentItems = [
     { id: 'dashboard', label: t('nav_home', 'Home'), icon: Home, active: currentView === 'dashboard', onClick: () => setCurrentView('dashboard') },
     { id: 'virtual_labs', label: t('nav_labs_short', 'Labs'), icon: FlaskConical, active: currentView === 'virtual_labs', onClick: () => setCurrentView('virtual_labs') },
-    { id: 'doubts_ai', label: t('nav_ai_tutor', 'AI Tutor'), icon: Sparkles, active: ['doubts_ai', 'student_ai', 'doubts'].includes(currentView), onClick: () => setCurrentView('doubts_ai') },
+    { id: 'doubts_ai', label: t('nav_ai_tutor', 'Tutor'), icon: MessageSquare, active: ['doubts_ai', 'student_ai', 'doubts'].includes(currentView), onClick: () => setCurrentView('doubts_ai') },
     { id: 'downloads', label: t('nav_downloads', 'Files'), icon: DownloadCloud, count: downloads.length, active: currentView === 'downloads', onClick: () => setCurrentView('downloads') },
     { id: 'more', label: t('nav_more', 'More'), icon: LayoutGrid, active: !['dashboard', 'virtual_labs', 'doubts_ai', 'student_ai', 'doubts', 'downloads'].includes(currentView), onClick: () => setCurrentView('more') },
   ];

@@ -23,7 +23,7 @@ const SUBJECT_ICON_BG = {
   blue: 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
   sage: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
   amber: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-  lavender: 'bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300',
+  lavender: 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300',
   coral: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
 };
 
@@ -31,7 +31,7 @@ const BAR_COLORS = {
   blue: 'bg-[#1D4ED8]',
   sage: 'bg-[#059669]',
   amber: 'bg-[#D97706]',
-  lavender: 'bg-[#7C3AED]',
+  lavender: 'bg-[#0F766E]',
   coral: 'bg-[#E11D48]',
 };
 

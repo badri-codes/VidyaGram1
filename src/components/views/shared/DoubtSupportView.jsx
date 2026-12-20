@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { generateStudentAIResponse } from '../../../services/aiService';
 import { Button } from '../../ui/Button';
-import { HelpCircle, Plus, MessageSquare, Sparkles, User } from 'lucide-react';
+import { HelpCircle, Plus, MessageSquare, Lightbulb, User } from 'lucide-react';
 
 export const DoubtSupportView = () => {
   const { doubts, addDoubt, replyToDoubt, activeRole, currentUser, language } = useApp();
@@ -120,7 +120,7 @@ export const DoubtSupportView = () => {
             {d.aiAssisted && d.aiDraft && (
               <div className="clay-amber p-3.5 text-xs space-y-1">
                 <div className="font-bold flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5" /> VidyaMitra AI Hint:
+                  <Lightbulb className="w-3.5 h-3.5" /> Quick Hint:
                 </div>
                 <p className="font-reading whitespace-pre-line leading-relaxed">{d.aiDraft}</p>
               </div>

@@ -5,7 +5,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   Home,
-  Sparkles,
+  MessageSquare,
   FlaskConical,
   DownloadCloud,
   LayoutGrid,
@@ -57,8 +57,8 @@ export const Sidebar = ({ onOpenAuthModal }) => {
     },
     {
       id: 'doubts_ai',
-      label: t('nav_ai_tutor', 'AI Tutor'),
-      icon: Sparkles,
+      label: t('nav_ai_tutor', 'Study Tutor'),
+      icon: MessageSquare,
       active: ['doubts_ai', 'student_ai', 'doubts'].includes(currentView),
       onClick: () => setCurrentView('doubts_ai'),
     },

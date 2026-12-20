@@ -19,10 +19,10 @@ const TONE_MAP = {
       'bg-amber-50/80 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-500/25 border-l-4 border-l-[#D97706] dark:border-l-amber-400',
     icon: 'text-[#C2410C] dark:text-amber-400',
   },
-  violet: {
+  teal: {
     container:
-      'bg-purple-50/75 dark:bg-purple-500/10 border-purple-200/70 dark:border-purple-500/25 border-l-4 border-l-[#7C3AED] dark:border-l-purple-400',
-    icon: 'text-[#6D28D9] dark:text-purple-400',
+      'bg-teal-50/75 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/25 border-l-4 border-l-[#0F766E] dark:border-l-teal-400',
+    icon: 'text-[#0F766E] dark:text-teal-400',
   },
   rose: {
     container:

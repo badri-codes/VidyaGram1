@@ -2,7 +2,7 @@
 // Created by Team AROHA
 
 import React from 'react';
-import { GraduationCap, Sparkles } from 'lucide-react';
+import { GraduationCap, BookOpen } from 'lucide-react';
 
 const LEARNING_TIPS = {
   en: [
@@ -47,13 +47,13 @@ export const AppSplashLoader = ({ language = 'en', message = 'Preparing your lea
             className={`h-full w-2/3 rounded-full ${
               lowDataMode
                 ? 'bg-[#1D4ED8]'
-                : 'bg-gradient-to-r from-[#1D4ED8] via-[#5B21B6] to-[#0F766E] vg-shimmer'
+                : 'bg-[var(--vg-accent)] vg-shimmer'
             }`}
           />
         </div>
 
         <div className="clay-sky px-3.5 py-2.5 text-xs font-medium flex items-center justify-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#1D4ED8]" />
+          <BookOpen className="w-3.5 h-3.5 shrink-0 text-[var(--vg-accent-ink)]" />
           <span>{tip}</span>
         </div>
       </div>

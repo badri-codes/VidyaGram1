@@ -1,9 +1,16 @@
+// VidyaGram - Zero-Purple 4-Theme WCAG AA+ Contrast Audit
+// Created by Team AROHA
+
 export function hexToRgb(hex) {
   if (typeof hex !== 'string') return null;
   const normalized = hex.trim().replace(/^#/, '');
-  const expanded = normalized.length === 3
-    ? normalized.split('').map((character) => character + character).join('')
-    : normalized;
+  const expanded =
+    normalized.length === 3
+      ? normalized
+          .split('')
+          .map((character) => character + character)
+          .join('')
+      : normalized;
 
   if (!/^[\da-f]{6}$/i.test(expanded)) return null;
 
@@ -41,60 +48,59 @@ export function contrastRatio(foreground, background) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+const audit = (pairs) =>
+  pairs.map(([foreground, background]) => {
+    const ratio = contrastRatio(foreground, background);
+    return {
+      foreground,
+      background,
+      ratio: Number(ratio.toFixed(2)),
+      minimumRatio: 4.5,
+      wcagAACompliant: ratio >= 4.5,
+    };
+  });
+
+// Clean Light (#F2F2F7 / #FFFFFF) & Warm Chalk (#FAF8F5)
 const PALETTE_PAIRS = [
-  ['#0F172A', '#F4F6F9'],
-  ['#475569', '#F4F6F9'],
-  ['#0F172A', '#FFFFFF'],
-  ['#475569', '#FFFFFF'],
-  ['#FFFFFF', '#1D4ED8'],
-  ['#FFFFFF', '#1E3A8A'],
+  ['#000000', '#F2F2F7'],
+  ['#48484A', '#F2F2F7'],
+  ['#000000', '#FFFFFF'],
+  ['#48484A', '#FFFFFF'],
+  ['#FFFFFF', '#0062CC'],
   ['#FFFFFF', '#0F766E'],
-  ['#FFFFFF', '#047857'],
-  ['#FFFFFF', '#C2410C'],
-  ['#FFFFFF', '#5B21B6'],
+  ['#FFFFFF', '#15803D'],
+  ['#FFFFFF', '#B45309'],
   ['#064E3B', '#ECFDF5'],
-  ['#7C2D12', '#FFF7ED'],
-  ['#4C1D95', '#F5F3FF'],
+  ['#7C2D12', '#FFFBEB'],
+  ['#881337', '#FFF1F2'],
   ['#1E3A8A', '#EFF6FF'],
-  ['#14532D', '#DCFCE7'], // mastery green badge
-  ['#713F12', '#FEF3C7'], // mastery yellow badge
-  ['#7F1D1D', '#FEE2E2'], // mastery red badge
+  // Warm Chalk
+  ['#1C1917', '#FAF8F5'],
+  ['#57534E', '#FAF8F5'],
+  ['#166534', '#FAF8F5'],
 ];
 
-export const PALETTE_AUDIT_REPORT = PALETTE_PAIRS.map(([foreground, background]) => {
-  const ratio = contrastRatio(foreground, background);
-  return {
-    foreground,
-    background,
-    ratio: Number(ratio.toFixed(2)),
-    minimumRatio: 4.5,
-    wcagAACompliant: ratio >= 4.5,
-  };
-});
-
+// True Black (#000000 / #1C1C1E) & Deep Forest (#0D1110 / #151C1A)
 export const DARK_PALETTE_PAIRS = [
-  ['#F8FAFC', '#0B1120'],
-  ['#F8FAFC', '#141D2E'],
-  ['#CBD5E1', '#0B1120'],
-  ['#CBD5E1', '#141D2E'],
-  ['#60A5FA', '#141D2E'],
-  ['#34D399', '#141D2E'],
-  ['#FBBF24', '#141D2E'],
-  ['#FFFFFF', '#1D4ED8'],
-  ['#FFFFFF', '#0F766E'],
-  ['#FFFFFF', '#5B21B6'],
-  ['#BBF7D0', '#14532D'], // mastery green badge
-  ['#FEF3C7', '#713F12'], // mastery yellow badge
-  ['#FECACA', '#7F1D1D'], // mastery red badge
+  ['#FFFFFF', '#000000'],
+  ['#FFFFFF', '#1C1C1E'],
+  ['#98989F', '#000000'],
+  ['#98989F', '#1C1C1E'],
+  ['#64B5FF', '#1C1C1E'],
+  ['#30D158', '#1C1C1E'],
+  ['#FF9F0A', '#1C1C1E'],
+  ['#FFFFFF', '#0062CC'],
+  // Deep Forest
+  ['#F2F7F5', '#0D1110'],
+  ['#9CB0A8', '#151C1A'],
+  ['#10B981', '#0D1110'],
+  ['#34D399', '#151C1A'],
+  ['#6EE7B7', '#0D1110'],
+  // Traffic-light mastery badges (dark)
+  ['#A7F3D0', '#0D2B26'],
+  ['#FDE68A', '#2D1C10'],
+  ['#FECDD3', '#2F121D'],
 ];
 
-export const DARK_PALETTE_AUDIT_REPORT = DARK_PALETTE_PAIRS.map(([foreground, background]) => {
-  const ratio = contrastRatio(foreground, background);
-  return {
-    foreground,
-    background,
-    ratio: Number(ratio.toFixed(2)),
-    minimumRatio: 4.5,
-    wcagAACompliant: ratio >= 4.5,
-  };
-});
+export const PALETTE_AUDIT_REPORT = audit(PALETTE_PAIRS);
+export const DARK_PALETTE_AUDIT_REPORT = audit(DARK_PALETTE_PAIRS);

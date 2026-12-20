@@ -485,7 +485,7 @@ export const SubjectDetailView = () => {
           {/* Subject Marks Card */}
           <div className="clay-card p-5 space-y-3">
             <h3 className="font-display font-bold text-base text-[#0F172A] flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-[#5B21B6]" />
+              <GraduationCap className="w-5 h-5 text-[var(--vg-accent-ink)]" />
               <span>Subject Marks & Progress</span>
             </h3>
             {subjectMark ? (

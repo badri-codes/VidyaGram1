@@ -3,8 +3,6 @@ import { useCallback, useState } from 'react';
 export function useLabSimulationShell(lab, { completedLabs = [], markLabCompleted } = {}) {
   const [currentStep, setCurrentStep] = useState(0);
   const [inspectedApparatus, setInspectedApparatus] = useState(() => new Set());
-  const [selectedPrediction, setSelectedPrediction] = useState(null);
-  const [predictionLocked, setPredictionLocked] = useState(false);
   const [completedProtocolSteps, setCompletedProtocolSteps] = useState(() => new Set());
   const [protocolHint, setProtocolHint] = useState('');
   const [observations, setObservations] = useState([]);
@@ -16,7 +14,7 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
   const toggleFullScale = useCallback(() => setIsFullScale((value) => !value), []);
 
   const goToStep = useCallback((step) => {
-    const next = Math.max(0, Math.min(5, Number(step) || 0));
+    const next = Math.max(0, Math.min(4, Number(step) || 0));
     setCurrentStep(next);
     setProtocolHint(lab?.protocolSteps?.[next]?.hint ?? '');
   }, [lab]);
@@ -29,13 +27,6 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
       return next;
     });
   }, []);
-
-  const lockPrediction = useCallback((prediction = selectedPrediction) => {
-    if (prediction == null) return false;
-    setSelectedPrediction(prediction);
-    setPredictionLocked(true);
-    return true;
-  }, [selectedPrediction]);
 
   const completeProtocolStep = useCallback((stepId) => {
     const step = typeof stepId === 'number' ? lab?.protocolSteps?.[stepId] : null;
@@ -53,8 +44,6 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
   const resetTrial = useCallback(() => {
     setCurrentStep(0);
     setInspectedApparatus(new Set());
-    setSelectedPrediction(null);
-    setPredictionLocked(false);
     setCompletedProtocolSteps(new Set());
     setProtocolHint(lab?.protocolSteps?.[0]?.hint ?? '');
     setObservations([]);
@@ -75,9 +64,6 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
   return {
     currentStep,
     inspectedApparatus,
-    selectedPrediction,
-    setSelectedPrediction,
-    predictionLocked,
     completedProtocolSteps,
     protocolHint,
     observations,
@@ -89,7 +75,6 @@ export function useLabSimulationShell(lab, { completedLabs = [], markLabComplete
     toggleFullScale,
     goToStep,
     toggleApparatus,
-    lockPrediction,
     completeProtocolStep,
     logObservation,
     resetTrial,

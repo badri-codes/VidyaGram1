@@ -1,36 +1,161 @@
 import { useState } from 'react';
+import { useMotionPreferences } from '../../../hooks/useMotionPreferences';
 
 const metals = ['Zn', 'Fe', 'Cu', 'Mg'];
 const solutions = ['CuSO₄', 'FeSO₄', 'ZnSO₄'];
 const reactivity = { Mg: 4, Zn: 3, Fe: 2, Cu: 1 };
-const colors = { 'CuSO₄': '#38bdf8', 'FeSO₄': '#86a34a', 'ZnSO₄': '#dbeafe' };
+const baseColors = { 'CuSO₄': '#0284c7', 'FeSO₄': '#65a30d', 'ZnSO₄': '#cbd5e1' };
+const reactedColors = { 'CuSO₄': '#86efac', 'FeSO₄': '#e2e8f0', 'ZnSO₄': '#e2e8f0' };
 const salts = { 'CuSO₄': 'Cu', 'FeSO₄': 'Fe', 'ZnSO₄': 'Zn' };
 
 export default function MetalDisplacementSimulation({ onLogObservation, onStepComplete, lowDataMode = false, isFullScale = false }) {
+  const { shouldReduceMotion } = useMotionPreferences(lowDataMode);
   const [metal, setMetal] = useState('Zn');
   const [solution, setSolution] = useState('CuSO₄');
+  const [dipped, setDipped] = useState(true);
+
   const active = reactivity[metal] > reactivity[salts[solution]];
-  const reacted = metal !== salts[solution] && active;
-  const equation = reacted ? `${metal} + ${solution} → ${metal}SO₄ + ${salts[solution]}` : metal === salts[solution] ? 'Same metal and ion: no displacement' : `${metal} + ${solution} → No reaction`;
-  const solutionColor = reacted && solution === 'CuSO₄' ? '#bfdbfe' : colors[solution];
-  const log = () => { onLogObservation?.({ metalStrip: metal, solution, reaction: reacted ? 'Displacement' : 'No reaction', balancedEquation: equation }); onStepComplete?.(); };
-  const reset = () => { setMetal('Zn'); setSolution('CuSO₄'); };
-  return <section aria-label="Metal displacement simulation" className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-6">
-    <header className="mb-4"><p className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Chemistry · Virtual lab</p><h2 className="text-xl font-bold">Metal Displacement</h2><p className="text-sm text-slate-600 dark:text-slate-300">Place a metal strip into a salt solution and observe the evidence.</p></header>
-    <div className={`grid gap-4 ${isFullScale ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,0.8fr)]' : 'lg:grid-cols-2'}`}>
-      <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800"><svg viewBox="0 0 520 360" role="img" aria-label={`${metal} strip in ${solution}: ${reacted ? 'displacement reaction' : 'no displacement reaction'}`} className={`min-h-[340px] w-full ${isFullScale ? 'lg:min-h-[460px]' : ''}`}>
-        <rect x="20" y="20" width="480" height="320" rx="18" fill="#e0f2fe" stroke="#64748b" strokeWidth="2"/><text x="260" y="52" textAnchor="middle" fontSize="20" fontWeight="700" fill="#0f172a">Salt solution test tube</text>
-        <path d="M168 82 V240 Q168 300 260 300 Q352 300 352 240 V82" fill="#fff" fillOpacity=".68" stroke="#475569" strokeWidth="6"/><path d="M175 176 H345 V239 Q345 291 260 291 Q175 291 175 239Z" fill={solutionColor} opacity=".88"/><text x="260" y="270" textAnchor="middle" fontSize="20" fontWeight="700" fill="#102a43">{solution}</text>
-        <g className={reacted && !lowDataMode ? 'animate-pulse' : ''}><path d="M246 89 L259 213" stroke="#94a3b8" strokeWidth="20" strokeLinecap="round"/><path d="M246 89 L259 213" stroke={reacted ? '#b45309' : '#cbd5e1'} strokeWidth="12" strokeLinecap="round"/><text x="260" y="115" textAnchor="middle" fontSize="16" fontWeight="700" fill="#111827">{metal}</text></g>
-        {reacted && <g fill="#b45309"><circle cx="252" cy="201" r="5"/><circle cx="262" cy="185" r="4"/><circle cx="250" cy="170" r="3"/></g>}
-        <rect x="34" y="310" width="452" height="22" rx="10" fill={reacted ? '#dcfce7' : '#f1f5f9'}/><text x="260" y="326" textAnchor="middle" fontSize="14" fontWeight="700" fill={reacted ? '#166534' : '#334155'}>{reacted ? 'REACTION: metal deposit forms' : 'REACTION: no visible displacement'}</text>
-      </svg></div>
-      <div className="space-y-4 rounded-xl border border-slate-300 p-4 dark:border-slate-700">
-        <label className="block text-sm font-semibold">Metal strip<select value={metal} onChange={(e) => setMetal(e.target.value)} className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-slate-900 dark:bg-slate-800 dark:text-white">{metals.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label className="block text-sm font-semibold">Test tube solution<select value={solution} onChange={(e) => setSolution(e.target.value)} className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-slate-900 dark:bg-slate-800 dark:text-white">{solutions.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <div className="rounded-lg bg-slate-100 p-3 dark:bg-slate-800"><p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">Balanced equation / result</p><p className="mt-1 font-mono-data text-base font-bold" aria-live="polite">{equation}</p></div>
-        <div className="grid grid-cols-2 gap-3"><button type="button" onClick={reset} className="min-h-11 rounded-lg border border-slate-400 px-3 font-semibold">Reset</button><button type="button" onClick={log} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-semibold text-white">Log Reading</button></div>
+  const reacted = dipped && metal !== salts[solution] && active;
+  const equation =
+    metal === salts[solution]
+      ? 'Same metal and ion: no displacement'
+      : active
+        ? `${metal} + ${solution} → ${metal}SO₄ + ${salts[solution]}`
+        : `${metal} + ${solution} → No reaction`;
+  const liquidColor = reacted ? reactedColors[solution] : baseColors[solution];
+
+  const handleChange = (setter, value) => {
+    setDipped(false);
+    setter(value);
+    window.setTimeout(() => setDipped(true), 120);
+  };
+
+  const log = () => {
+    onLogObservation?.({
+      metalStrip: metal,
+      solution,
+      reaction: reacted ? 'Displacement' : 'No reaction',
+      balancedEquation: equation,
+    });
+    onStepComplete?.();
+  };
+
+  const reset = () => {
+    setMetal('Zn');
+    setSolution('CuSO₄');
+    setDipped(true);
+  };
+
+  return (
+    <section
+      aria-label="Metal displacement simulation"
+      className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] p-4 text-[var(--vg-ink-primary)] sm:p-6"
+    >
+      <header className="mb-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Chemistry · Virtual lab</p>
+        <h2 className="text-xl font-bold">Metal Displacement</h2>
+        <p className="text-sm text-[var(--vg-ink-secondary)]">Dip a metal strip into an aqueous salt solution to observe color shifts, bubbles, and coating.</p>
+      </header>
+
+      <div className={`grid gap-4 ${isFullScale ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,0.8fr)]' : 'lg:grid-cols-2'}`}>
+        <div className="rounded-xl border border-[var(--vg-border-hairline)] bg-slate-50 p-3 dark:bg-slate-900">
+          <svg
+            viewBox="0 0 520 360"
+            role="img"
+            aria-label={`${metal} strip in ${solution}: ${reacted ? 'displacement reaction' : 'no displacement reaction'}`}
+            className={`w-full h-auto ${isFullScale ? 'max-h-[460px]' : 'max-h-[360px]'}`}
+          >
+            <rect x="20" y="20" width="480" height="320" rx="18" fill="#f8fafc" stroke="#cbd5e1" />
+            <text x="260" y="50" textAnchor="middle" fontSize="16" fontWeight="700" fill="#0f172a">
+              Aqueous {solution} test tube
+            </text>
+
+            {/* Test tube glass */}
+            <path d="M170 78 V238 Q170 296 260 296 Q350 296 350 238 V78" fill="#ffffff" fillOpacity="0.85" stroke="#475569" strokeWidth="5" />
+
+            {/* Liquid with smooth color transition */}
+            <path
+              d="M176 168 H344 V238 Q344 289 260 289 Q176 289 176 238Z"
+              fill={liquidColor}
+              fillOpacity="0.78"
+              style={{ transition: shouldReduceMotion ? 'none' : 'fill 900ms ease' }}
+            />
+            <ellipse cx="260" cy="168" rx="84" ry="7" fill="white" fillOpacity="0.45" />
+
+            {/* Metal strip with smooth dipping transition */}
+            <g
+              style={{
+                transform: dipped ? 'translate(0px, 0px)' : 'translate(0px, -46px)',
+                transition: shouldReduceMotion ? 'none' : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              <rect x="246" y="88" width="28" height="145" rx="6" fill="#94a3b8" stroke="#475569" strokeWidth="2.5" />
+              {/* Submerged metallic coating deposit */}
+              <rect
+                x="246"
+                y="168"
+                width="28"
+                height="65"
+                rx="5"
+                fill={reacted ? '#b45309' : '#94a3b8'}
+                opacity={reacted ? 0.92 : 0}
+                style={{ transition: shouldReduceMotion ? 'none' : 'opacity 900ms ease' }}
+              />
+              <text x="260" y="122" textAnchor="middle" fontSize="13" fontWeight="800" fill="#0f172a">
+                {metal}
+              </text>
+            </g>
+
+            {/* Rising micro-bubbles during active reaction */}
+            {reacted && [0, 1, 2, 3, 4, 5].map((i) => (
+              <circle
+                key={i}
+                cx={242 + (i % 3) * 18}
+                cy={232 - (i % 2) * 12}
+                r={2.5 + (i % 3)}
+                fill="white"
+                fillOpacity="0.85"
+                stroke="#0f172a"
+                strokeWidth="0.6"
+                className={!shouldReduceMotion ? 'vg-bubble-rise' : ''}
+                style={{ animationDelay: `${i * 0.28}s` }}
+              />
+            ))}
+
+            <text x="260" y="270" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">
+              {reacted ? `${metal}SO₄ + ${salts[solution]} deposit` : solution}
+            </text>
+
+            <rect x="44" y="308" width="432" height="24" rx="10" fill={reacted ? '#dcfce7' : '#e2e8f0'} />
+            <text x="260" y="324" textAnchor="middle" fontSize="12" fontWeight="700" fill={reacted ? '#166534' : '#334155'}>
+              {reacted ? 'Active displacement: color shift & coating deposit' : 'No visible displacement reaction'}
+            </text>
+          </svg>
+        </div>
+
+        <div className="space-y-4 rounded-xl border border-[var(--vg-border-hairline)] p-4">
+          <label className="block text-sm font-semibold">
+            Metal strip
+            <select value={metal} onChange={(e) => handleChange(setMetal, e.target.value)} className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] px-3 text-[var(--vg-ink-primary)]">
+              {metals.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">
+            Salt solution
+            <select value={solution} onChange={(e) => handleChange(setSolution, e.target.value)} className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] px-3 text-[var(--vg-ink-primary)]">
+              {solutions.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <div className="rounded-xl bg-[var(--vg-surface-elevated)] p-3">
+            <p className="text-[11px] font-bold uppercase text-[var(--vg-ink-secondary)]">Balanced equation</p>
+            <p className="mt-1 font-mono-data text-sm sm:text-base font-bold" aria-live="polite">{equation}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={reset} className="min-h-[44px] rounded-xl border border-[var(--vg-border-hairline)] px-3 font-semibold hover:bg-[var(--vg-surface-elevated)]">Reset</button>
+            <button type="button" onClick={log} className="min-h-[44px] rounded-xl bg-[#007AFF] px-3 font-semibold text-white hover:opacity-90">Log Reading</button>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>;
+    </section>
+  );
 }

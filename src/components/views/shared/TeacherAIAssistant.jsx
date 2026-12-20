@@ -1,15 +1,27 @@
-// VidyaGram - GuruSahayak (Teacher AI Teaching Copilot)
+// VidyaGram - Teacher Lesson Helper (Clean Zero-Purple, Flat iOS Design)
 // Created by Team AROHA
 
 import React, { useState } from 'react';
 import { generateTeacherAIResponse } from '../../../services/aiService';
 import { Button } from '../../ui/Button';
+import { SectionHeadingStrip } from '../../ui/SectionHeadingStrip';
 import {
-  Sparkles,
+  FileText,
   Copy,
   Check,
   AlertTriangle,
+  ClipboardList,
+  HelpCircle,
+  Lightbulb,
+  BookOpen,
 } from 'lucide-react';
+
+const MODES = [
+  { type: 'lesson_plan', label: 'Lesson Plan (5E)', desc: '45-min structured flow', icon: ClipboardList },
+  { type: 'mcq_gen', label: '5-Question Quiz', desc: 'MCQs with answer key', icon: HelpCircle },
+  { type: 'analogy', label: 'Class Analogies', desc: 'Everyday local examples', icon: Lightbulb },
+  { type: 'revision', label: 'Revision Sheet', desc: '1-page summary notes', icon: BookOpen },
+];
 
 export const TeacherAIAssistant = () => {
   const [selectedType, setSelectedType] = useState('lesson_plan');
@@ -31,161 +43,136 @@ export const TeacherAIAssistant = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="clay-hero-violet p-6 text-white flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-3xl shrink-0">
-            🧑‍🏫
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-display text-2xl font-extrabold text-white">GuruSahayak · Teacher AI Copilot</h1>
-              <span className="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full font-semibold text-white">NCERT & State Aligned</span>
-            </div>
-            <p className="text-xs text-purple-100 mt-1">
-              Draft lesson plans, diagnostic quizzes, and simplified analogies in seconds
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6 pb-8">
+      <header className="pb-4 border-b border-[var(--vg-border-hairline)]">
+        <p className="text-xs font-medium text-[var(--vg-ink-secondary)]">
+          Teacher Tools · GHS Rampur 01
+        </p>
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink-primary)] mt-0.5">
+          Lesson Helper
+        </h1>
+        <p className="text-xs sm:text-sm text-[var(--vg-ink-secondary)] mt-1">
+          Draft 45-minute lesson plans, class quizzes, and revision notes. Review before sharing.
+        </p>
+      </header>
 
-        <div className="text-xs bg-white/15 p-3 rounded-2xl border border-white/25 text-white shrink-0">
-          <div className="font-semibold">Teacher Review Flow</div>
-          <div className="text-purple-100 text-[11px]">Verify drafts before sharing with students</div>
-        </div>
+      {/* Mode Selector */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {MODES.map((btn) => {
+          const Icon = btn.icon;
+          const active = selectedType === btn.type;
+          return (
+            <button
+              key={btn.type}
+              type="button"
+              onClick={() => {
+                setSelectedType(btn.type);
+                handleGenerate(btn.label, btn.type);
+              }}
+              className={`p-3.5 rounded-xl border text-left transition-colors ${
+                active
+                  ? 'border-[var(--vg-accent)] bg-[var(--vg-accent-soft)]'
+                  : 'border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] hover:bg-[var(--vg-surface-elevated)]'
+              }`}
+            >
+              <Icon className="w-4 h-4 text-[var(--vg-accent-ink)] mb-1.5" />
+              <div className="font-semibold text-xs sm:text-sm text-[var(--vg-ink-primary)]">{btn.label}</div>
+              <div className="text-[11px] text-[var(--vg-ink-secondary)] mt-0.5">{btn.desc}</div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Mode Selector Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { type: 'lesson_plan', label: '📋 Lesson Plan (5E Model)', desc: '45-min structured plan' },
-          { type: 'mcq_gen', label: '❓ 5-Question MCQ Bank', desc: 'Auto-graded with answers' },
-          { type: 'analogy', label: '💡 Real-Life Analogies', desc: 'Rural school relatable' },
-          { type: 'revision', label: '📄 1-Page Revision Notes', desc: 'Exam revision bullets' },
-        ].map((btn) => (
-          <button
-            key={btn.type}
-            type="button"
-            onClick={() => {
-              setSelectedType(btn.type);
-              handleGenerate(btn.label, btn.type);
-            }}
-            className={`p-3.5 rounded-2xl border text-left transition-all ${
-              selectedType === btn.type
-                ? 'bg-purple-50 border-[#5B21B6] shadow-sm ring-2 ring-[#5B21B6]/20'
-                : 'bg-white border-slate-200 hover:border-slate-300'
-            }`}
-          >
-            <div className="font-bold text-xs text-[#0F172A]">{btn.label}</div>
-            <div className="text-[11px] text-[#475569] mt-0.5">{btn.desc}</div>
-          </button>
-        ))}
-      </div>
-
-      {/* Prompt Customization Bar */}
-      <div className="clay-card p-3 flex gap-2">
+      {/* Topic Bar */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleGenerate(queryInput, selectedType);
+        }}
+        className="flex flex-col sm:flex-row gap-2"
+      >
         <input
           type="text"
           value={queryInput}
           onChange={(e) => setQueryInput(e.target.value)}
-          placeholder="Specify topic, grade or syllabus (e.g., 'Class 9 Structure of the Atom')..."
-          className="flex-1 px-3 py-2 text-xs sm:text-sm text-[#0F172A] bg-transparent focus:outline-none min-w-0"
+          placeholder="Topic or grade (e.g., Class 9 Structure of the Atom)..."
+          className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] text-sm text-[var(--vg-ink-primary)] focus:outline-none focus:border-[var(--vg-accent)]"
         />
-        <Button size="sm" leftIcon={Sparkles} onClick={() => handleGenerate(queryInput, selectedType)}>
-          Generate Plan
+        <Button type="submit" size="md" leftIcon={FileText}>
+          Draft Plan
         </Button>
-      </div>
+      </form>
 
-      {/* Generated Output Display */}
+      {/* Output */}
       {generatedOutput && (
-        <div className="clay-card p-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#5B21B6] bg-purple-100 px-2.5 py-0.5 rounded-full">
-                  AI Draft Generated
-                </span>
-                <span className="text-xs text-[#475569]">Review before sharing</span>
-              </div>
-              <h2 className="font-display text-xl font-bold text-[#0F172A] mt-1">{generatedOutput.title}</h2>
-            </div>
-
-            <Button variant="secondary" size="sm" leftIcon={copied ? Check : Copy} onClick={handleCopyToClipboard}>
-              {copied ? 'Copied!' : 'Copy Text'}
-            </Button>
-          </div>
+        <div className="space-y-5">
+          <SectionHeadingStrip
+            title={generatedOutput.title || 'Draft'}
+            icon={FileText}
+            tone="blue"
+            right={
+              <Button variant="secondary" size="sm" leftIcon={copied ? Check : Copy} onClick={handleCopyToClipboard}>
+                {copied ? 'Copied' : 'Copy'}
+              </Button>
+            }
+          />
 
           {generatedOutput.phases ? (
-            <div className="space-y-5 text-xs text-[#0F172A]">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F4F6F9] p-3.5 rounded-2xl border border-slate-200">
-                <div><strong>Grade:</strong> {generatedOutput.targetGrade}</div>
-                <div><strong>Subject:</strong> {generatedOutput.subject}</div>
-                <div><strong>Duration:</strong> {generatedOutput.duration}</div>
-                <div><strong>Model:</strong> {generatedOutput.pedagogy}</div>
+            <div className="space-y-5 text-sm text-[var(--vg-ink-primary)]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-y border-[var(--vg-border-hairline)] text-xs">
+                <div><span className="text-[var(--vg-ink-secondary)] block">Grade</span><strong>{generatedOutput.targetGrade}</strong></div>
+                <div><span className="text-[var(--vg-ink-secondary)] block">Subject</span><strong>{generatedOutput.subject}</strong></div>
+                <div><span className="text-[var(--vg-ink-secondary)] block">Duration</span><strong>{generatedOutput.duration}</strong></div>
+                <div><span className="text-[var(--vg-ink-secondary)] block">Model</span><strong>{generatedOutput.pedagogy}</strong></div>
               </div>
 
               <div>
-                <h4 className="font-bold mb-2">Learning Objectives:</h4>
-                <ul className="font-reading text-sm list-disc pl-5 space-y-1 text-[#475569]">
+                <h4 className="font-semibold mb-2">Learning Objectives</h4>
+                <ul className="font-reading list-disc pl-5 space-y-1 text-[var(--vg-ink-secondary)]">
                   {generatedOutput.objectives.map((obj, i) => (
                     <li key={i}>{obj}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="space-y-3">
-                <h4 className="font-bold">5E Instructional Flow:</h4>
+              <div className="divide-y divide-[var(--vg-border-hairline)] border-t border-[var(--vg-border-hairline)]">
                 {generatedOutput.phases.map((p, i) => (
-                  <div key={i} className="p-3.5 rounded-2xl border border-slate-200 bg-white">
-                    <div className="font-bold text-[#5B21B6] mb-1">{p.phase}</div>
-                    <p className="font-reading text-sm text-[#475569]">{p.activity}</p>
+                  <div key={i} className="py-3 space-y-1">
+                    <div className="font-semibold text-[var(--vg-accent-ink)]">{p.phase}</div>
+                    <p className="font-reading text-[var(--vg-ink-secondary)]">{p.activity}</p>
                   </div>
                 ))}
               </div>
 
               <div className="clay-amber p-3.5 text-xs">
-                <strong>Homework & Follow-up:</strong> {generatedOutput.homework}
+                <strong>Homework:</strong> {generatedOutput.homework}
               </div>
             </div>
           ) : generatedOutput.questions ? (
-            <div className="space-y-4">
+            <div className="divide-y divide-[var(--vg-border-hairline)]">
               {generatedOutput.questions.map((q, idx) => (
-                <div key={q.id} className="p-4 rounded-2xl border border-slate-200 bg-[#F4F6F9] text-xs space-y-2">
-                  <div className="font-bold text-[#0F172A]">Q{idx + 1}. {q.question}</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {q.options.map((opt, oIdx) => (
-                      <div
-                        key={oIdx}
-                        className={`p-2 rounded-xl border text-xs ${
-                          opt === q.answer ? 'bg-emerald-50 border-[#0F766E] font-semibold text-[#064E3B]' : 'bg-white border-slate-200 text-[#475569]'
-                        }`}
-                      >
-                        {opt} {opt === q.answer && '✓ (Key)'}
-                      </div>
+                <div key={q.id} className="py-3.5 text-sm space-y-2">
+                  <div className="font-semibold text-[var(--vg-ink-primary)]">Q{idx + 1}. {q.question}</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[var(--vg-ink-secondary)]">
+                    {q.options?.map((opt, oIdx) => (
+                      <div key={oIdx}>• {opt}</div>
                     ))}
                   </div>
-                  <div className="font-reading text-xs text-[#475569] pt-1">
-                    💡 <strong>Explanation:</strong> {q.explanation}
+                  <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    Answer: {q.correctAnswer}
                   </div>
                 </div>
               ))}
             </div>
-          ) : generatedOutput.analogies ? (
-            <div className="space-y-4 text-xs">
-              {generatedOutput.analogies.map((an, idx) => (
-                <div key={idx} className="clay-amber p-4 space-y-1.5">
-                  <span className="font-display font-bold text-sm">{an.concept}</span>
-                  <p className="font-reading text-sm leading-relaxed">{an.analogy}</p>
-                </div>
-              ))}
+          ) : (
+            <div className="space-y-2 font-reading text-sm text-[var(--vg-ink-secondary)] whitespace-pre-line">
+              {generatedOutput.content || generatedOutput.explanation || JSON.stringify(generatedOutput, null, 2)}
             </div>
-          ) : null}
+          )}
 
-          <div className="p-3.5 bg-[#F4F6F9] rounded-2xl border border-slate-200 text-[11px] text-[#475569] flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#C2410C] shrink-0 mt-0.5" />
-            <span>
-              <strong>Teacher Guidance:</strong> Verify scientific formulas and textbook question numbers with NCERT / State Board curriculum before classroom presentation.
-            </span>
+          <div className="flex items-start gap-2 text-xs text-[var(--vg-ink-secondary)] pt-2 border-t border-[var(--vg-border-hairline)]">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+            <span>Please review all drafted notes and questions for your class syllabus before distributing.</span>
           </div>
         </div>
       )}

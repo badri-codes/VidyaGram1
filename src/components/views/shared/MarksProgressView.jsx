@@ -54,7 +54,7 @@ export const MarksProgressView = () => {
     <div className="space-y-5">
       <div className="clay-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <span className="p-3 rounded-2xl bg-purple-100 text-[#5B21B6] shrink-0">
+          <span className="p-3 rounded-2xl bg-[var(--vg-accent-soft)] text-[var(--vg-accent-ink)] shrink-0">
             <GraduationCap className="w-6 h-6" />
           </span>
           <div>

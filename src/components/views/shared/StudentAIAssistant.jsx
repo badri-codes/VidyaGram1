@@ -10,7 +10,7 @@ import {
 } from '../../../services/aiService';
 import { speakText, stopSpeech } from '../../../services/speech';
 import { Button } from '../../ui/Button';
-import { Send, Mic, MicOff, Volume2, Square, Lightbulb, Sparkles, WifiOff } from 'lucide-react';
+import { Send, Mic, MicOff, Volume2, Square, Lightbulb, BookOpen, WifiOff, Bot } from 'lucide-react';
 
 const SUBJECT_CONTEXTS = [
   'General',
@@ -26,8 +26,7 @@ const buildWelcomeMessages = (user) => [
     id: `welcome-${user.id}`,
     sender: 'ai',
     isWelcome: true,
-    provider: 'ncert-tutor',
-    text: `Namaste ${user.name}! I am **VidyaMitra**, ready to help with ${user.className}.\n\nPick a subject above or ask your doubt in English, Hindi, or Kannada.`,
+    text: `Namaste ${user.name}. Choose a subject above or ask a question from your ${user.className} textbook in English, Hindi, or Kannada.`,
   },
 ];
 
@@ -197,16 +196,18 @@ export const StudentAIAssistant = () => {
 
   return (
     <div className="pb-24 md:pb-8">
-      {/* 1. Subject Selector Chips (scrolls away naturally) */}
+      {/* 1. Subject Selector Chips (scrolls away naturally — zero purple) */}
       <div className="space-y-2.5 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#5B21B6] dark:text-purple-400" />
+          <span className="font-bold text-[var(--vg-ink-primary)] flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 text-[var(--vg-accent-ink)]" />
             <span>Subject · {currentUser.className}</span>
           </span>
-          <span className="font-mono-data text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-200">
-            {simulateOffline ? 'Offline Mode' : 'AI Ready'}
-          </span>
+          {simulateOffline && (
+            <span className="font-mono-data text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+              Offline
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -217,8 +218,8 @@ export const StudentAIAssistant = () => {
               onClick={() => setSelectedSubject(subj)}
               className={`min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 selectedSubject === subj
-                  ? 'bg-[#5B21B6] text-white border-[#5B21B6]'
-                  : 'bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'vg-bg-accent border-[var(--vg-accent)]'
+                  : 'bg-[var(--vg-surface)] text-[var(--vg-ink-secondary)] border-[var(--vg-border-hairline)] hover:text-[var(--vg-ink-primary)]'
               }`}
             >
               {subj}
@@ -228,13 +229,13 @@ export const StudentAIAssistant = () => {
       </div>
 
       {/* 2. Sticky Ask AI Bar — placed DIRECTLY underneath the Subject Selector, locks below h-16 header */}
-      <div className="sticky top-16 z-30 -mx-3 px-3 sm:mx-0 sm:px-0 py-2.5 bg-[#F8FAFC]/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10">
+      <div className="sticky top-16 z-30 -mx-3 px-3 sm:mx-0 sm:px-0 py-2.5 bg-[var(--vg-canvas)]/95 backdrop-blur-xl border-b border-[var(--vg-border-hairline)]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSendMessage();
           }}
-          className="bg-white dark:bg-[#111827] border border-slate-300 dark:border-white/15 rounded-2xl p-1.5 flex items-center gap-2 focus-within:border-[#1D4ED8] dark:focus-within:border-blue-400 transition-colors"
+          className="bg-[var(--vg-surface)] border border-[var(--vg-border-hairline)] rounded-2xl p-1.5 flex items-center gap-2 focus-within:border-[var(--vg-accent)] transition-colors"
         >
           <button
             type="button"
@@ -282,7 +283,7 @@ export const StudentAIAssistant = () => {
               key={idx}
               type="button"
               onClick={() => handleSendMessage(p.prompt)}
-              className="min-h-[36px] px-3 py-1.5 rounded-full bg-white dark:bg-[#111827] hover:bg-purple-50 dark:hover:bg-purple-500/15 text-[#0F172A] dark:text-slate-200 border border-slate-200 dark:border-white/10 font-medium text-left transition-colors"
+              className="min-h-[36px] px-3 py-1.5 rounded-full bg-[var(--vg-surface)] hover:bg-[var(--vg-surface-elevated)] text-[var(--vg-ink-primary)] border border-[var(--vg-border-hairline)] font-medium text-left transition-colors"
             >
               {p.label}
             </button>
@@ -306,8 +307,8 @@ export const StudentAIAssistant = () => {
         {messages.map((m) => (
           <div key={m.id} className={`flex gap-2.5 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
             {m.sender === 'ai' && (
-              <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-500/20 text-[#5B21B6] dark:text-purple-200 flex items-center justify-center shrink-0 text-sm">
-                🤖
+              <div className="w-8 h-8 rounded-full bg-[var(--vg-accent-soft)] text-[var(--vg-accent-ink)] flex items-center justify-center shrink-0">
+                <Bot className="w-4 h-4" />
               </div>
             )}
 
@@ -342,17 +343,6 @@ export const StudentAIAssistant = () => {
                     <span>{speakingMsgId === m.id ? 'Stop' : 'Listen'}</span>
                   </button>
 
-                  {m.provider && (
-                    <span className="font-mono-data text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300">
-                      {m.provider === 'gemini'
-                        ? 'Gemini 2.5 Flash'
-                        : m.provider === 'groq'
-                          ? 'Groq AI'
-                          : 'Local NCERT'}
-                    </span>
-                  )}
-
-                  {/* Follow-up suggestions ONLY on actual AI replies (never duplicated on welcome bubble) */}
                   {!m.isWelcome &&
                     m.suggestedQuestions?.slice(0, 3).map((sq, i) => (
                       <button
@@ -377,8 +367,8 @@ export const StudentAIAssistant = () => {
         ))}
 
         {isThinking && (
-          <div className="text-xs font-semibold text-[#5B21B6] dark:text-purple-300 px-2">
-            VidyaMitra is writing a simple step-by-step explanation...
+          <div className="text-xs font-semibold text-[var(--vg-accent-ink)] px-2">
+            Writing a step-by-step explanation...
           </div>
         )}
       </div>

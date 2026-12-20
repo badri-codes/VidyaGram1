@@ -22,12 +22,12 @@ export const DoubtsAIHubView = ({ forcedTab }) => {
           onClick={() => setDoubtsTab('ai')}
           className={`flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'ai'
-              ? 'bg-white dark:bg-[#0B1120] text-[#5B21B6] dark:text-purple-300'
-              : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+              ? 'bg-[var(--vg-surface)] text-[var(--vg-accent-ink)]'
+              : 'text-[var(--vg-ink-secondary)] hover:text-[var(--vg-ink-primary)]'
           }`}
         >
           <Bot className="w-4 h-4 shrink-0" />
-          <span>{activeRole === 'teacher' ? 'GuruSahayak AI' : 'VidyaMitra AI'}</span>
+          <span>{activeRole === 'teacher' ? 'Lesson Helper' : 'Study Tutor'}</span>
         </button>
 
         <button

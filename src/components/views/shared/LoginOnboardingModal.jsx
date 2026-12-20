@@ -100,8 +100,8 @@ export const LoginOnboardingModal = ({ isOpen, onClose }) => {
   };
 
   const roleBadgeClasses = (role) => {
-    if (role === 'admin') return 'bg-indigo-100 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-200';
-    if (role === 'teacher') return 'bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-200';
+    if (role === 'admin') return 'bg-slate-200 text-slate-900 dark:bg-white/15 dark:text-slate-100';
+    if (role === 'teacher') return 'bg-teal-100 text-teal-900 dark:bg-teal-500/20 dark:text-teal-200';
     if (role === 'parent') return 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200';
     return 'bg-blue-100 text-blue-900 dark:bg-blue-500/20 dark:text-blue-200';
   };

@@ -11,7 +11,7 @@ import {
   Lock,
   Delete,
   ArrowLeft,
-  Sparkles,
+  Play,
   School,
   UserPlus,
   Globe,
@@ -26,8 +26,8 @@ const CLASS_OPTIONS = ['Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'C
 const PIN_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'del'];
 
 const ROLE_TAG_CLASSES = {
-  admin: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-200',
-  teacher: 'bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-200',
+  admin: 'bg-slate-200 text-slate-900 dark:bg-white/15 dark:text-slate-100',
+  teacher: 'bg-teal-100 text-teal-900 dark:bg-teal-500/20 dark:text-teal-200',
   parent: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200',
   student: 'bg-blue-100 text-blue-900 dark:bg-blue-500/20 dark:text-blue-200',
 };
@@ -508,7 +508,7 @@ export const LoginPage = () => {
                 <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-emerald-400 shrink-0" />
                 Demo PIN is <strong className="font-mono-data text-[#0F172A] dark:text-white">1234</strong> for all profiles
               </span>
-              <Button variant="secondary" size="sm" leftIcon={Sparkles} onClick={loginInstantDemo}>
+              <Button variant="secondary" size="sm" leftIcon={Play} onClick={loginInstantDemo}>
                 {copy.instantDemo}
               </Button>
             </div>
@@ -558,7 +558,7 @@ export const LoginPage = () => {
                 type="button"
                 variant="secondary"
                 size="lg"
-                leftIcon={Sparkles}
+                leftIcon={Play}
                 onClick={loginInstantDemo}
                 className="shrink-0"
               >
