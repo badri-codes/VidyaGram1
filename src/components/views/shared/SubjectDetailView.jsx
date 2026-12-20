@@ -155,7 +155,7 @@ export const SubjectDetailView = () => {
   return (
     <div className="space-y-4">
       {/* Sticky Google Classroom Back + Subject Title Header */}
-      <div className="sticky top-16 z-30 clay-card ios-glass-strong px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div className="sticky top-0 z-30 bg-[var(--vg-surface)] border border-[var(--vg-border-hairline)] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"

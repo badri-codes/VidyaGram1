@@ -85,7 +85,7 @@ export const BottomNav = () => {
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--vg-surface)] border-t border-[var(--vg-border-hairline)] pb-[env(safe-area-inset-bottom)]"
     >
       <div className="flex items-center justify-around px-1 py-1">
         {items.map((item) => {

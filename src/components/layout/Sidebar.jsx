@@ -115,7 +115,7 @@ export const Sidebar = ({ onOpenAuthModal }) => {
 
   return (
     <aside className="hidden md:flex flex-col w-56 shrink-0">
-      <div className="sticky top-20 space-y-5 pr-4 border-r border-slate-200/70 dark:border-white/10 min-h-[calc(100vh-7rem)]">
+      <div className="sticky top-4 space-y-5 pr-4 border-r border-slate-200/70 dark:border-white/10 min-h-[calc(100vh-4rem)]">
         <button
           type="button"
           onClick={() => (goToRoleHome ? goToRoleHome() : setCurrentView('dashboard'))}

@@ -69,7 +69,7 @@ export const Navbar = ({ onOpenAuthModal }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 ios-glass-strong border-b border-white/60 dark:border-white/10">
+    <header className="relative z-20 bg-[var(--vg-surface)] border-b border-[var(--vg-border-hairline)]">
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-3">
         {/* Clickable Brand Logo -> Returns to Active Role's Home */}
         <button

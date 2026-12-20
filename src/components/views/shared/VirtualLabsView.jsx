@@ -79,6 +79,7 @@ function LabWorkbench({ lab, onBack }) {
   const { lowDataMode, language, completedLabs, markLabCompleted, t } = useApp();
   const shell = useLabSimulationShell(lab, { completedLabs, markLabCompleted });
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const fullScaleRef = useRef(null);
 
@@ -140,6 +141,8 @@ function LabWorkbench({ lab, onBack }) {
       onStepComplete: (stepId) => shell.completeProtocolStep(stepId || lab.protocolSteps?.[2]?.id),
       lowDataMode,
       isFullScale,
+      soundMuted,
+      onToggleSound: () => setSoundMuted((prev) => !prev),
     };
     if (lab.id === 'lab-ph') return <PhScaleSimulation {...props} />;
     if (lab.id === 'lab-ohm') return <OhmsLawSimulation {...props} />;

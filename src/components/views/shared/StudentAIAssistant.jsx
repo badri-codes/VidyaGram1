@@ -228,8 +228,8 @@ export const StudentAIAssistant = () => {
         </div>
       </div>
 
-      {/* 2. Sticky Ask AI Bar — placed DIRECTLY underneath the Subject Selector, locks below h-16 header */}
-      <div className="sticky top-16 z-30 -mx-3 px-3 sm:mx-0 sm:px-0 py-2.5 bg-[var(--vg-canvas)]/95 backdrop-blur-xl border-b border-[var(--vg-border-hairline)]">
+      {/* 2. Sticky Ask AI Bar — pins cleanly at top-0 once the non-sticky header scrolls away */}
+      <div className="sticky top-0 z-30 -mx-3 px-3 sm:mx-0 sm:px-0 py-2.5 bg-[var(--vg-canvas)] border-b border-[var(--vg-border-hairline)]">
         <form
           onSubmit={(e) => {
             e.preventDefault();

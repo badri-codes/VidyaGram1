@@ -139,7 +139,7 @@ export const TeacherStudentsView = () => {
     return (
       <div className="space-y-6">
         {/* Sticky Back Header */}
-        <div className="sticky top-16 z-20 -mx-3 px-3 sm:mx-0 sm:px-0 py-2 bg-[#F8FAFC]/95 dark:bg-[#0B1120]/95 backdrop-blur-sm border-b border-slate-200/80 dark:border-white/10">
+        <div className="sticky top-0 z-20 -mx-3 px-3 sm:mx-0 sm:px-0 py-2 bg-[var(--vg-canvas)] border-b border-[var(--vg-border-hairline)]">
           <button
             type="button"
             onClick={() => {
