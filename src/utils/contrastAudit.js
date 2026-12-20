@@ -49,13 +49,16 @@ const PALETTE_PAIRS = [
   ['#FFFFFF', '#1D4ED8'],
   ['#FFFFFF', '#1E3A8A'],
   ['#FFFFFF', '#0F766E'],
-  ['#FFFFFF', '#059669'],
+  ['#FFFFFF', '#047857'],
   ['#FFFFFF', '#C2410C'],
   ['#FFFFFF', '#5B21B6'],
   ['#064E3B', '#ECFDF5'],
   ['#7C2D12', '#FFF7ED'],
   ['#4C1D95', '#F5F3FF'],
   ['#1E3A8A', '#EFF6FF'],
+  ['#14532D', '#DCFCE7'], // mastery green badge
+  ['#713F12', '#FEF3C7'], // mastery yellow badge
+  ['#7F1D1D', '#FEE2E2'], // mastery red badge
 ];
 
 export const PALETTE_AUDIT_REPORT = PALETTE_PAIRS.map(([foreground, background]) => {
@@ -80,6 +83,9 @@ export const DARK_PALETTE_PAIRS = [
   ['#FFFFFF', '#1D4ED8'],
   ['#FFFFFF', '#0F766E'],
   ['#FFFFFF', '#5B21B6'],
+  ['#BBF7D0', '#14532D'], // mastery green badge
+  ['#FEF3C7', '#713F12'], // mastery yellow badge
+  ['#FECACA', '#7F1D1D'], // mastery red badge
 ];
 
 export const DARK_PALETTE_AUDIT_REPORT = DARK_PALETTE_PAIRS.map(([foreground, background]) => {

@@ -18,10 +18,12 @@ import {
   LogOut,
   ArrowLeftRight,
   BookOpen,
+  Phone,
+  Mail,
 } from 'lucide-react';
 
 export const MoreHubView = ({ onOpenAuthModal }) => {
-  const { currentUser, setCurrentView, attendanceStats, scholarships, badges, doubts, signOut, t } = useApp();
+  const { currentUser, setCurrentView, attendanceStats, scholarships, badges, doubts, signOut, schoolSettings, t } = useApp();
   const openDoubtsCount = doubts.filter((d) => d.status === 'open').length;
 
   const tiles = [
@@ -148,9 +150,25 @@ export const MoreHubView = ({ onOpenAuthModal }) => {
         <p className="font-reading text-sm text-[#475569] leading-relaxed">
           All profiles, downloaded lessons, lab badges, and quiz attempts stay locally on this smartphone. Personal exam marks are never shown on public leaderboards, and you can set a 4-digit PIN or picture lock per child anytime.
         </p>
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4ED8]">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4ED8] dark:text-blue-300">
           <Lock className="w-3.5 h-3.5" />
           <span>Compliant with NDEAR & child data protection practices</span>
+        </div>
+        <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-4 text-xs font-semibold">
+          <a
+            href={`tel:${schoolSettings?.helplinePhone || '+918023456789'}`}
+            className="inline-flex items-center gap-1.5 text-[#1D4ED8] dark:text-blue-300 hover:underline min-h-[36px]"
+          >
+            <Phone className="w-3.5 h-3.5 shrink-0" />
+            <span>{schoolSettings?.helplineDisplay || '+91 80 2345 6789'}</span>
+          </a>
+          <a
+            href={`mailto:${schoolSettings?.supportEmail || 'support@vidyagram.edu.in'}`}
+            className="inline-flex items-center gap-1.5 text-[#1D4ED8] dark:text-blue-300 hover:underline break-all min-h-[36px]"
+          >
+            <Mail className="w-3.5 h-3.5 shrink-0" />
+            <span>{schoolSettings?.supportEmail || 'support@vidyagram.edu.in'}</span>
+          </a>
         </div>
       </div>
     </div>

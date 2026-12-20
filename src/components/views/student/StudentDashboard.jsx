@@ -21,6 +21,8 @@ import {
   FlaskConical,
   ChevronRight,
   Radio,
+  BellRing,
+  ClipboardList,
 } from 'lucide-react';
 
 const BANNER_FALLBACKS = {
@@ -44,6 +46,9 @@ export const StudentDashboard = () => {
     attendanceStats,
     completedLabs,
     chapterStatusMap,
+    homework = [],
+    notices = [],
+    submitHomework,
     openSubject,
     setCurrentView,
     t,
@@ -374,6 +379,97 @@ export const StudentDashboard = () => {
           Open Virtual Labs
         </Button>
       </section>
+
+      {/* LIVE SHARED STORE: Assigned Homework & School Notices */}
+      {(homework.length > 0 || notices.length > 0) && (
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Assigned Homework from Teacher */}
+          <div className="clay-card p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-extrabold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
+                <ClipboardList className="w-4 h-4 text-[#1D4ED8] dark:text-blue-300 shrink-0" />
+                <span>Assigned Homework</span>
+              </h2>
+              <span className="font-mono-data text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#1E3A8A] dark:bg-blue-950 dark:text-blue-200">
+                {homework.filter((h) => !currentUser.classId || h.classId === currentUser.classId).length} active
+              </span>
+            </div>
+            <div className="space-y-2.5">
+              {homework
+                .filter((h) => !currentUser.classId || h.classId === currentUser.classId)
+                .slice(0, 3)
+                .map((hw) => {
+                  const sub = hw.submissions?.[currentUser.id];
+                  const isDone = Boolean(sub);
+                  return (
+                    <div
+                      key={hw.id}
+                      className="p-3 rounded-2xl bg-[#F4F6F9] dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#0F172A] dark:text-slate-50 truncate">
+                          {hw.title}
+                        </div>
+                        <div className="text-[11px] text-[#475569] dark:text-slate-300 font-mono-data">
+                          {hw.subject} · Due {hw.dueDate}
+                        </div>
+                      </div>
+                      {isDone ? (
+                        <span className="self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#064E3B] dark:bg-emerald-950 dark:text-emerald-200">
+                          Submitted ✓
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => submitHomework?.(hw.id, currentUser.id, 90)}
+                          className="self-start sm:self-auto shrink-0 min-h-[36px] px-3 py-1 rounded-full text-[11px] font-bold bg-[#1D4ED8] text-white hover:bg-[#1E3A8A]"
+                        >
+                          Mark Done
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+
+          {/* School Notices from Admin / Teacher */}
+          <div className="clay-card p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-extrabold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
+                <BellRing className="w-4 h-4 text-[#C2410C] dark:text-amber-300 shrink-0" />
+                <span>School Notices</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCurrentView('scholarships')}
+                className="text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300 hover:underline"
+              >
+                Scholarships →
+              </button>
+            </div>
+            <div className="space-y-2.5">
+              {notices
+                .filter((n) => n.audience === 'all' || n.audience === 'students')
+                .slice(0, 3)
+                .map((n) => (
+                  <div
+                    key={n.id}
+                    className="p-3 rounded-2xl bg-[#F4F6F9] dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/10 space-y-0.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#0F172A] dark:text-slate-50 truncate">{n.title}</span>
+                      <span className="font-mono-data text-[10px] text-[#475569] dark:text-slate-400 shrink-0">
+                        {n.date}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#475569] dark:text-slate-300 leading-relaxed">{n.body}</p>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* OFFLINE LESSON PLAYER MODAL */}
       {lessonOpen && (

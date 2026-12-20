@@ -93,6 +93,7 @@ export const LoginOnboardingModal = ({ isOpen, onClose }) => {
   };
 
   const roleBadge = (acc) => {
+    if (acc.role === 'admin') return 'School Admin';
     if (acc.role === 'teacher') return 'Teacher Mode';
     if (acc.role === 'parent') return 'Parent View';
     return `${acc.className} · Sec ${acc.section}`;

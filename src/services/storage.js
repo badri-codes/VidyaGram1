@@ -23,6 +23,10 @@ export const StorageKeys = {
   FEEDBACK: `${STORAGE_PREFIX}feedback`,
   LIBRARY_BOOKS: `${STORAGE_PREFIX}library_books`,
   LEADERBOARD_ENABLED: `${STORAGE_PREFIX}leaderboard_enabled`,
+  SCHOOL_SETTINGS: `${STORAGE_PREFIX}school_settings`,
+  HOMEWORK: `${STORAGE_PREFIX}homework`,
+  NOTICES: `${STORAGE_PREFIX}notices`,
+  SYLLABUS_UNITS: `${STORAGE_PREFIX}syllabus_units`,
 };
 
 export const getItem = (key, defaultValue = null) => {

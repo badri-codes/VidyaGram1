@@ -15,7 +15,9 @@ import {
   INITIAL_DOUBTS,
   INITIAL_SCHOLARSHIPS,
   INITIAL_LIBRARY_BOOKS,
+  INITIAL_SCHOOL_SETTINGS, INITIAL_HOMEWORK, INITIAL_NOTICES, INITIAL_SYLLABUS_UNITS,
 } from '../data/demoAccounts';
+import { getRoleHomePath, resolvePathToView, ROUTE_META } from '../utils/navigation';
 
 const AppContext = createContext();
 
@@ -102,9 +104,12 @@ export const AppProvider = ({ children }) => {
   const [simulateOffline, setSimulateOffline] = useState(() => getItem(StorageKeys.SIMULATE_OFFLINE, false));
   const [attendanceThreshold, setAttendanceThreshold] = useState(() => getItem(StorageKeys.ATTENDANCE_THRESHOLD, 75));
   const [leaderboardEnabled, setLeaderboardEnabled] = useState(() => getItem(StorageKeys.LEADERBOARD_ENABLED, true));
+  const [toasts, setToasts] = useState([]);
+  const showToast = (message, type = 'success', duration = 3200) => { const id = `toast-${Date.now()}-${Math.random()}`; setToasts((items) => [...items, { id, message, type }]); window.setTimeout(() => setToasts((items) => items.filter((item) => item.id !== id)), duration); };
+  const dismissToast = (id) => setToasts((items) => items.filter((item) => item.id !== id));
 
   // Multi-Account Store (persisted to localStorage)
-  const [accounts, setAccounts] = useState(() => getItem(StorageKeys.ACCOUNTS, INITIAL_ACCOUNTS));
+  const [accounts, setAccounts] = useState(() => { const saved = getItem(StorageKeys.ACCOUNTS, INITIAL_ACCOUNTS); return INITIAL_ACCOUNTS.map((demo) => ({ ...demo, active: true, ...(saved.find((account) => account.id === demo.id) || {}) })).concat(saved.filter((account) => !INITIAL_ACCOUNTS.some((demo) => demo.id === account.id)).map((account) => ({ active: true, ...account }))); });
   const [activeAccountId, setActiveAccountId] = useState(() => getItem(StorageKeys.ACTIVE_ACCOUNT_ID, 'acc-aarav'));
   const [accountDataMap, setAccountDataMap] = useState(() => getItem(StorageKeys.ACCOUNT_DATA, INITIAL_ACCOUNT_DATA));
 
@@ -128,9 +133,18 @@ export const AppProvider = ({ children }) => {
     },
   ]));
   const [libraryBooks] = useState(() => getItem(StorageKeys.LIBRARY_BOOKS, INITIAL_LIBRARY_BOOKS));
+  const [schoolSettings, setSchoolSettings] = useState(() => getItem(StorageKeys.SCHOOL_SETTINGS, INITIAL_SCHOOL_SETTINGS));
+  const [homework, setHomework] = useState(() => getItem(StorageKeys.HOMEWORK, INITIAL_HOMEWORK));
+  const [notices, setNotices] = useState(() => getItem(StorageKeys.NOTICES, INITIAL_NOTICES));
+  const [syllabusUnits, setSyllabusUnits] = useState(() => getItem(StorageKeys.SYLLABUS_UNITS, INITIAL_SYLLABUS_UNITS));
 
   // Navigation State: 5 primary hubs + sub-tabs + backward-compatible currentView
-  const [currentView, setCurrentView] = useState('dashboard');
+  const [currentView, setCurrentView] = useState(() => { const path = window.location.pathname; return path === '/' ? 'dashboard' : resolvePathToView(path); });
+  const [teacherTab, setTeacherTab] = useState('overview'); const [adminTab, setAdminTab] = useState('overview');
+  const [isNotFound, setIsNotFound] = useState(() => !['/', '/login'].includes(window.location.pathname) && resolvePathToView(window.location.pathname) === 'not_found');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); const [infoModal, setInfoModal] = useState(null);
+  const roleHomeView = 'dashboard'; const goToRoleHome = () => { setIsNotFound(false); navigateTo('dashboard'); };
+  const openInfoModal = (type) => setInfoModal(type); const closeInfoModal = () => setInfoModal(null); const clearNotFound = () => setIsNotFound(false);
   const [selectedSubjectId, setSelectedSubjectId] = useState(null);
   const [viewHistory, setViewHistory] = useState([]);
   const [learnTab, setLearnTab] = useState('subjects'); // 'subjects' | 'recordings' | 'materials' | 'quizzes' | 'labs' | 'library'
@@ -140,9 +154,20 @@ export const AppProvider = ({ children }) => {
 
   useEffect(() => { setItem(StorageKeys.AUTH_SESSION, isAuthenticated); }, [isAuthenticated]);
   useEffect(() => {
-    const targetPath = isAuthenticated ? '/' : '/login';
-    if (window.location.pathname !== targetPath) window.history.replaceState({}, '', targetPath);
-  }, [isAuthenticated]);
+    const onPop = () => {
+      const path = window.location.pathname;
+      const view = resolvePathToView(path);
+      if (view === 'not_found') {
+        setIsNotFound(true);
+      } else {
+        setIsNotFound(false);
+        setCurrentView(view === 'teacher' || view === 'admin' ? 'dashboard' : view);
+        if (view === 'login') setIsAuthenticated(false);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Sync persistent state
   useEffect(() => { setItem(StorageKeys.CURRENT_LANG, language); }, [language]);
@@ -167,6 +192,7 @@ export const AppProvider = ({ children }) => {
   useEffect(() => { setItem(StorageKeys.SCHOLARSHIPS, scholarships); }, [scholarships]);
   useEffect(() => { setItem(StorageKeys.FEEDBACK, feedbacks); }, [feedbacks]);
   useEffect(() => { setItem(StorageKeys.LEADERBOARD_ENABLED, leaderboardEnabled); }, [leaderboardEnabled]);
+  useEffect(() => { setItem(StorageKeys.SCHOOL_SETTINGS, schoolSettings); }, [schoolSettings]); useEffect(() => { setItem(StorageKeys.HOMEWORK, homework); }, [homework]); useEffect(() => { setItem(StorageKeys.NOTICES, notices); }, [notices]); useEffect(() => { setItem(StorageKeys.SYLLABUS_UNITS, syllabusUnits); }, [syllabusUnits]);
 
   // Active Account & Role Resolution
   const currentUser = useMemo(() => {
@@ -174,6 +200,38 @@ export const AppProvider = ({ children }) => {
   }, [accounts, activeAccountId]);
 
   const activeRole = currentUser.role || 'student';
+
+  // Route-aware History API URL sync + dynamic document title & meta description
+  useEffect(() => {
+    const route = isNotFound
+      ? '/404'
+      : isAuthenticated
+        ? currentView === 'dashboard'
+          ? getRoleHomePath(activeRole)
+          : ROUTE_META[currentView]?.path || '/404'
+        : '/login';
+    if (window.location.pathname !== route) {
+      window.history.pushState({}, '', route);
+    }
+    const routeView = isNotFound
+      ? 'not_found'
+      : !isAuthenticated
+        ? 'login'
+        : currentView === 'dashboard' && activeRole === 'teacher'
+          ? 'teacher'
+          : currentView === 'dashboard' && activeRole === 'admin'
+            ? 'admin'
+            : currentView;
+    const meta = ROUTE_META[routeView] || ROUTE_META.not_found;
+    document.title = `${meta.title} | VidyaGram`;
+    let description = document.querySelector('meta[name="description"]');
+    if (!description) {
+      description = document.createElement('meta');
+      description.name = 'description';
+      document.head.appendChild(description);
+    }
+    description.content = meta.description;
+  }, [isAuthenticated, currentView, activeAccountId, activeRole, isNotFound]);
 
   // For parent/teacher views, resolve the student profile whose data is inspected
   const inspectedStudentId = useMemo(() => {
@@ -300,6 +358,7 @@ export const AppProvider = ({ children }) => {
   const switchAccount = (accountId) => {
     const target = accounts.find((a) => a.id === accountId);
     if (!target) return;
+    if (target.active === false) { showToast('This account is deactivated.', 'error'); return; }
     setActiveAccountId(accountId);
     setViewHistory([]);
     setSelectedSubjectId(null);
@@ -307,10 +366,12 @@ export const AppProvider = ({ children }) => {
     setIsAuthenticated(true);
     setIsSwitchingAccount(true);
     window.setTimeout(() => setIsSwitchingAccount(false), 360);
+    showToast(`Signed in as ${target.name}.`);
   };
 
   const verifyProfilePin = (accountId, pin) => {
     const account = accounts.find((acc) => acc.id === accountId);
+    if (account?.active === false) return { success: false, message: 'This account is deactivated. Contact the school administrator.' };
     if (!account || pin !== (account.pinCode || '1234')) {
       return { success: false, message: 'Incorrect 4-digit PIN. Try 1234.' };
     }
@@ -345,6 +406,7 @@ export const AppProvider = ({ children }) => {
     setIsAuthenticated(true);
     setIsSwitchingAccount(true);
     window.setTimeout(() => setIsSwitchingAccount(false), 360);
+    showToast(`Signed in as ${account.name}.`);
     return { success: true, account };
   };
 
@@ -355,12 +417,14 @@ export const AppProvider = ({ children }) => {
     setIsAuthenticated(true);
     setIsSwitchingAccount(true);
     window.setTimeout(() => setIsSwitchingAccount(false), 360);
+    showToast(`Signed in as ${account.name}.`);
     return { success: true, account };
   };
 
   const signOut = () => {
     setIsAuthenticated(false);
     window.history.replaceState({}, '', '/login');
+    showToast('You have signed out.');
   };
 
   const markLabCompleted = (labId) => {
@@ -415,6 +479,7 @@ export const AppProvider = ({ children }) => {
       lockType,
       pinCode,
       pictureLock,
+      active: true,
       linkedChildIds: role === 'parent' ? ['acc-aarav', 'acc-ananya'] : undefined,
       designation: role === 'teacher' ? 'Subject Teacher' : undefined,
     };
@@ -431,6 +496,7 @@ export const AppProvider = ({ children }) => {
     setIsAuthenticated(true);
     setIsSwitchingAccount(true);
     window.setTimeout(() => setIsSwitchingAccount(false), 360);
+    showToast(`Signed in as ${newAccount.name}.`);
     return newAccount;
   };
 
@@ -444,6 +510,7 @@ export const AppProvider = ({ children }) => {
     setAccounts((prev) =>
       prev.map((acc) => (acc.id === currentUser.id ? { ...acc, email } : acc))
     );
+    showToast('Email address updated.');
   };
 
   // Account-Scoped Mutators
@@ -523,9 +590,11 @@ export const AppProvider = ({ children }) => {
       ...doubt,
     };
     setDoubts((prev) => [newDoubt, ...prev]);
+    showToast('Your doubt was sent.');
   };
 
   const replyToDoubt = (doubtId, replyText) => {
+    const target = doubts.find((item) => item.id === doubtId);
     setDoubts((prev) =>
       prev.map((d) =>
         d.id === doubtId
@@ -541,6 +610,8 @@ export const AppProvider = ({ children }) => {
           : d
       )
     );
+    if (target) notifyAccounts(accounts.filter((account) => account.id === target.studentId), 'Teacher replied to your doubt', replyText);
+    showToast('Reply sent.');
   };
 
   const submitQuizAttempt = (quizId, score, totalMarks) => {
@@ -613,6 +684,7 @@ export const AppProvider = ({ children }) => {
 
   const clearCompletedDownloads = () => {
     setDownloads((prev) => prev.filter((d) => !d.completed));
+    showToast('Completed downloads cleared.');
   };
 
   const submitFeedback = (fb) => {
@@ -625,6 +697,7 @@ export const AppProvider = ({ children }) => {
       },
       ...prev,
     ]);
+    showToast('Feedback submitted.');
   };
 
   const joinClass = (classCode) => {
@@ -643,17 +716,257 @@ export const AppProvider = ({ children }) => {
       ...prev,
       continueLesson: { ...prev.continueLesson, progress: 100 },
     }));
+    showToast('Lesson marked complete!');
+  };
+
+  const notifyAccounts = (matches, title, body) =>
+    setAccountDataMap((prev) => {
+      const next = { ...prev };
+      matches.forEach((account) => {
+        next[account.id] = {
+          ...(next[account.id] || DEFAULT_STUDENT_DATA(account.name, account.className)),
+          notifications: [
+            {
+              id: `notif-${Date.now()}-${account.id}`,
+              title,
+              body,
+              type: 'announcement',
+              read: false,
+              timestamp: 'Just now',
+            },
+            ...(next[account.id]?.notifications || []),
+          ],
+        };
+      });
+      return next;
+    });
+
+  const saveClassAttendance = (classId, date, statusMap) => {
+    const students = accounts.filter((a) => a.role === 'student' && a.classId === classId);
+    setAccountDataMap((prev) => {
+      const next = { ...prev };
+      students.forEach((a) => {
+        const status = statusMap[a.id];
+        if (status) {
+          next[a.id] = {
+            ...(prev[a.id] || DEFAULT_STUDENT_DATA(a.name, a.className)),
+            attendanceRecords: [
+              { date, status, remarks: 'Teacher attendance' },
+              ...(prev[a.id]?.attendanceRecords || []).filter((r) => r.date !== date),
+            ],
+            notifications: [
+              {
+                id: `notif-att-${Date.now()}-${a.id}`,
+                title: 'Attendance updated',
+                body: `Your attendance for ${date} was marked ${status}.`,
+                type: 'announcement',
+                read: false,
+                timestamp: 'Just now',
+              },
+              ...(prev[a.id]?.notifications || []),
+            ],
+          };
+        }
+      });
+      return next;
+    });
+    showToast(`Attendance saved for ${date}.`);
+  };
+
+  const assignHomework = (hw) => {
+    if (!hw?.title?.trim() || !hw.classId) {
+      showToast('Homework title and class are required.', 'error');
+      return { success: false, message: 'Homework title and class are required.' };
+    }
+    const value = {
+      ...hw,
+      id: hw.id || `hw-${Date.now()}`,
+      assignedBy: hw.assignedBy || currentUser.name,
+      createdAt: hw.createdAt || new Date().toISOString().slice(0, 10),
+      submissions: hw.submissions || {},
+    };
+    setHomework((prev) => [value, ...prev]);
+    notifyAccounts(
+      accounts.filter((a) => a.role === 'student' && a.classId === value.classId),
+      'New homework assigned',
+      value.title
+    );
+    showToast('Homework assigned to class.');
+    return { success: true, homework: value };
+  };
+
+  const submitHomework = (hwId, studentId, score) => {
+    setHomework((prev) =>
+      prev.map((hw) =>
+        hw.id === hwId
+          ? {
+              ...hw,
+              submissions: {
+                ...(hw.submissions || {}),
+                [studentId]: {
+                  status: 'submitted',
+                  score,
+                  submittedAt: new Date().toISOString().slice(0, 10),
+                },
+              },
+            }
+          : hw
+      )
+    );
+    showToast('Homework submitted.');
+  };
+
+  const toggleSyllabusUnit = (unitId) => {
+    setSyllabusUnits((prev) =>
+      prev.map((unit) =>
+        unit.id === unitId
+          ? { ...unit, completed: !unit.completed, updatedAt: new Date().toISOString().slice(0, 10) }
+          : unit
+      )
+    );
+    showToast('Syllabus progress updated.');
+  };
+
+  const publishNotice = (notice) => {
+    const value = {
+      ...notice,
+      id: notice.id || `notice-${Date.now()}`,
+      author: notice.author || currentUser.name,
+      date: notice.date || new Date().toISOString().slice(0, 10),
+    };
+    setNotices((prev) => [value, ...prev]);
+    notifyAccounts(
+      accounts.filter((a) =>
+        value.audience === 'all' ||
+        (value.audience === 'students' ? a.role === 'student' : a.role === 'teacher')
+      ),
+      value.title,
+      value.body
+    );
+    showToast('Notice published.');
+  };
+
+  const updateNotice = (id, patch) => {
+    setNotices((prev) => prev.map((notice) => (notice.id === id ? { ...notice, ...patch } : notice)));
+    showToast('Notice updated.');
+  };
+
+  const deleteNotice = (id) => {
+    setNotices((prev) => prev.filter((notice) => notice.id !== id));
+    showToast('Notice deleted.');
+  };
+
+  const addOrUpdateScholarship = (sch) => {
+    const value = { ...sch, id: sch.id || `sch-${Date.now()}` };
+    setScholarships((prev) => [value, ...prev.filter((item) => item.id !== value.id)]);
+    showToast('Scholarship saved.');
+  };
+
+  const deleteScholarship = (id) => {
+    setScholarships((prev) => prev.filter((item) => item.id !== id));
+    showToast('Scholarship deleted.');
+  };
+
+  const createSchoolUser = ({ name, role, className, section, phone, email, pinCode, designation } = {}) => {
+    if (!name?.trim() || !role || !email || !phone || !pinCode) {
+      return { success: false, message: 'Name, role, email, phone and 4-digit PIN are required.' };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { success: false, message: 'Enter a valid email address.' };
+    }
+    if (!/^\+?[\d ()-]{8,18}$/.test(phone)) {
+      return { success: false, message: 'Enter a valid phone number.' };
+    }
+    if (!/^\d{4}$/.test(pinCode)) {
+      return { success: false, message: 'PIN must be exactly 4 digits.' };
+    }
+    const classId = className?.includes('5') ? 'cls-5b' : className?.includes('9') ? 'cls-9b' : 'cls-8a';
+    const account = {
+      id: `acc-${Date.now()}`,
+      name: name.trim(),
+      role,
+      className: role === 'student' ? className || 'Class 8' : role === 'admin' ? 'Admin Console' : 'Teacher Mode',
+      section: role === 'student' ? section || 'A' : 'All',
+      classId,
+      rollNo: role === 'student' ? `${(className || '8').replace(/\D/g, '') || '08'}${section || 'A'}-${Math.floor(15 + Math.random() * 20)}` : undefined,
+      school: schoolSettings.schoolName,
+      phone: phone.trim(),
+      email: email.trim(),
+      pinCode,
+      designation: role === 'teacher' ? designation || 'Subject Teacher' : role === 'admin' ? designation || 'School Admin' : undefined,
+      focusArea: role === 'teacher' ? 'Teaching & Doubt Desk' : 'Core Subjects',
+      lockType: 'none',
+      active: true,
+      avatar: role === 'teacher' ? '👩‍🏫' : role === 'admin' ? '👨🏽‍💼' : '🧑‍🎓',
+      colorTheme: role === 'teacher' ? 'lavender' : 'cobalt',
+    };
+    setAccounts((prev) => [...prev, account]);
+    if (role === 'student') {
+      setAccountDataMap((prev) => ({ ...prev, [account.id]: DEFAULT_STUDENT_DATA(account.name, account.className) }));
+    }
+    showToast(`${account.name} added to ${schoolSettings.schoolName}.`);
+    return { success: true, message: 'School user created.', account };
+  };
+
+  const toggleUserActive = (accountId) => {
+    if (accountId === currentUser.id) {
+      showToast('You cannot deactivate your own account.', 'error');
+      return false;
+    }
+    setAccounts((prev) => prev.map((a) => (a.id === accountId ? { ...a, active: a.active === false } : a)));
+    showToast('Account status updated.');
+    return true;
+  };
+
+  const updateUserClasses = (accountId, patch) => {
+    setAccounts((prev) => prev.map((a) => (a.id === accountId ? { ...a, ...patch } : a)));
+    showToast('User classes updated.');
+  };
+
+  const updateSchoolSettings = (patch) => {
+    const merged = { ...schoolSettings, ...patch };
+    const threshold = Number(merged.attendanceThreshold);
+    if (!merged.schoolName?.trim()) {
+      const message = 'School name is required.';
+      showToast(message, 'error');
+      return { success: false, message };
+    }
+    if (!/^\+?[\d ()-]{8,18}$/.test(merged.helplinePhone || '')) {
+      const message = 'Enter a valid helpline phone number.';
+      showToast(message, 'error');
+      return { success: false, message };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(merged.supportEmail || '')) {
+      const message = 'Enter a valid support email address.';
+      showToast(message, 'error');
+      return { success: false, message };
+    }
+    if (Number.isNaN(threshold) || threshold < 50 || threshold > 95) {
+      const message = 'Attendance threshold must be between 50% and 95%.';
+      showToast(message, 'error');
+      return { success: false, message };
+    }
+    merged.attendanceThreshold = threshold;
+    setSchoolSettings(merged);
+    setAttendanceThreshold(threshold);
+    showToast('School settings saved.');
+    return { success: true };
   };
 
   return (
     <AppContext.Provider
       value={{
         isAuthenticated,
+        toasts, showToast, dismissToast,
         isSwitchingAccount,
         verifyProfilePin,
         loginWithSchoolId,
         loginInstantDemo,
         signOut,
+        schoolSettings, homework, notices, syllabusUnits, teacherTab, setTeacherTab, adminTab, setAdminTab,
+        isNotFound, isMobileMenuOpen, setIsMobileMenuOpen, infoModal, openInfoModal, closeInfoModal, clearNotFound,
+        roleHomeView, goToRoleHome, saveClassAttendance, assignHomework, submitHomework, toggleSyllabusUnit,
+        publishNotice, updateNotice, deleteNotice, addOrUpdateScholarship, deleteScholarship, createSchoolUser, toggleUserActive, updateUserClasses, updateSchoolSettings,
         language,
         setLanguage,
         theme,

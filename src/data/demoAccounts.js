@@ -10,7 +10,7 @@ export const INITIAL_ACCOUNTS = [
     name: 'Aarav Sharma',
     role: 'student',
     school: 'GHS Rampur 01',
-    className: 'Class 8',
+    className: 'Class 8A',
     section: 'A',
     classId: 'cls-8a',
     rollNo: '08A-12',
@@ -27,13 +27,14 @@ export const INITIAL_ACCOUNTS = [
     lockType: 'none', // 'none' | 'pin' | 'picture'
     pinCode: '1234',
     pictureLock: '',
+    active: true,
   },
   {
     id: 'acc-ananya',
     name: 'Ananya Sharma',
     role: 'student',
     school: 'GHS Rampur 01',
-    className: 'Class 5',
+    className: 'Class 5B',
     section: 'B',
     classId: 'cls-5b',
     rollNo: '05B-07',
@@ -50,6 +51,7 @@ export const INITIAL_ACCOUNTS = [
     lockType: 'none',
     pinCode: '1234',
     pictureLock: '',
+    active: true,
   },
   {
     id: 'acc-meera',
@@ -65,12 +67,14 @@ export const INITIAL_ACCOUNTS = [
     focusArea: 'Class Overview & Doubt Desk',
     preferredLang: 'en',
     email: 'meera.iyer@ghs-rampur01.edu.in',
+    phone: '+91 98450 11223',
     avatar: '👩‍🏫',
     colorTheme: 'lavender',
     experienceYears: 11,
     lockType: 'none',
     pinCode: '1234',
     pictureLock: '',
+    active: true,
   },
   {
     id: 'acc-ramesh',
@@ -89,8 +93,30 @@ export const INITIAL_ACCOUNTS = [
     lockType: 'none',
     pinCode: '1234',
     pictureLock: '',
+    active: true,
   },
+  { id: 'acc-rajesh', name: 'Rajesh Rao', role: 'admin', designation: 'Principal / School Admin', className: 'Admin Console', section: 'All', school: 'GHS Rampur 01', email: 'rajesh.rao@ghs-rampur01.edu.in', phone: '+91 80234 56789', avatar: '👨🏽‍💼', colorTheme: 'cobalt', focusArea: 'School Governance & Notices', lockType: 'none', pinCode: '1234', active: true },
 ];
+
+export const INITIAL_SCHOOL_SETTINGS = { schoolName: 'GHS Rampur 01', district: 'District South · Bengaluru Block', helplinePhone: '+918023456789', helplineDisplay: '+91 80 2345 6789', supportEmail: 'support@vidyagram.edu.in', attendanceThreshold: 75, address: 'Main Road, Rampur, Karnataka 560099' };
+export const INITIAL_HOMEWORK = [
+ { id:'hw-8-math', title:'Rational Numbers Practice', subject:'Mathematics', classId:'cls-8a', className:'Class 8-A', type:'homework', chapter:'NCERT Chapter 1 · Rational Numbers', dueDate:'2026-12-28', description:'Solve the review questions on properties of rational numbers and show each step.', assignedBy:'Meera Iyer', createdAt:'2026-12-20', submissions:{'acc-aarav':{status:'submitted',score:88,submittedAt:'2026-11-26'}} },
+ { id:'hw-8-sci', title:'Force and Pressure Observation', subject:'Science', classId:'cls-8a', className:'Class 8-A', type:'lab', chapter:'NCERT Chapter 8 · Force and Pressure', dueDate:'2026-12-30', description:'Record three examples of pressure around home and explain the force involved.', assignedBy:'Meera Iyer', createdAt:'2026-12-20', submissions:{} },
+ { id:'hw-5-math', title:'Shapes and Angles Quiz', subject:'Mathematics', classId:'cls-5b', className:'Class 5-B', type:'quiz', chapter:'NCERT Chapter 2 · Shapes and Angles', dueDate:'2026-12-27', description:'Identify right, acute and obtuse angles in the practice worksheet.', assignedBy:'Meera Iyer', createdAt:'2026-12-20', submissions:{} },
+ { id:'hw-5-evs', title:'Seeds Around Us', subject:'EVS', classId:'cls-5b', className:'Class 5-B', type:'homework', chapter:'NCERT Chapter 5 · Seeds and Seeds', dueDate:'2026-12-29', description:'Collect or draw three local seeds and note how each travels.', assignedBy:'Meera Iyer', createdAt:'2026-12-20', submissions:{} },
+];
+export const INITIAL_NOTICES = [
+ {id:'notice-1',title:'Science Exhibition Registration',body:'Class projects may be registered with the science department by 5 January.',category:'event',audience:'students',author:'Meera Iyer',date:'2026-12-20',pinned:true},
+ {id:'notice-2',title:'Pre-board Examination Timetable',body:'The examination timetable is available from the school office. Students should check their class notice board.',category:'exam',audience:'all',author:'Rajesh Rao',date:'2026-12-18',pinned:true},
+ {id:'notice-3',title:'District Scholarship Applications',body:'Eligible students may submit verified scholarship documents to the school office this week.',category:'scholarship',audience:'students',author:'Rajesh Rao',date:'2026-12-16',pinned:false},
+];
+export const INITIAL_SYLLABUS_UNITS = [
+ ...[['cls-8a','Class 8-A','Mathematics','Rational Numbers'],['cls-8a','Class 8-A','Science','Force and Pressure'],['cls-8a','Class 8-A','Science','Friction'],['cls-5b','Class 5-B','EVS','Seeds and Seeds'],['cls-5b','Class 5-B','Mathematics','Shapes and Angles'],['cls-5b','Class 5-B','EVS','Water and Our Lives']].map(([classId,className,subject,chapter],i)=>({id:`unit-${i+1}`,classId,className,subject,chapter,title:chapter,completed:i===0||i===3,updatedAt:'2026-12-20'})),
+];
+export const CLASS_PERFORMANCE_SUMMARY = [5,6,7,8,9,10].map((grade,i)=>({className:`Class ${grade}`,attendancePct:[94,91,89,92,87,85][i],avgScorePct:[76,73,78,82,75,71][i],students:[34,36,35,38,40,32][i],labsDone:[12,10,14,18,15,11][i]}));
+export const STUDENT_MASTERY_ROSTER = [
+ ['acc-aarav','08A-12','Aarav Sharma','cls-8a','Class 8-A',94,88,7,'green','Strong science quiz results; extend fraction practice.'],['stu-8-02','08A-02','Kavya Nair','cls-8a','Class 8-A',89,79,5,'yellow','Review force diagrams.'],['stu-8-03','08A-03','Imran Khan','cls-8a','Class 8-A',72,66,3,'red','Check attendance and offer guided revision.'],['stu-8-04','08A-04','Sanjana Rao','cls-8a','Class 8-A',96,91,8,'green','Ready for enrichment problems.'],['acc-ananya','05B-07','Ananya Sharma','cls-5b','Class 5-B',95,82,5,'green','Confident reader; practise angle vocabulary.'],['stu-5-02','05B-02','Ravi Kumar','cls-5b','Class 5-B',87,74,4,'yellow','Revisit seed dispersal examples.'],['stu-5-03','05B-03','Pooja Das','cls-5b','Class 5-B',68,61,2,'red','Needs catch-up support in EVS.'],['stu-5-04','05B-04','Dev Patel','cls-5b','Class 5-B',91,85,6,'green','Consistent work across subjects.'],
+].map(([id,rollNo,name,classId,className,attendancePct,quizAvg,labsDone,status,focusNote])=>({id,rollNo,name,classId,className,attendancePct,quizAvg,labsDone,status,focusNote}));
 
 export const INITIAL_ACCOUNT_DATA = {
   'acc-aarav': {

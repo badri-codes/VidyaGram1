@@ -25,6 +25,7 @@ const VIEW_TITLES = {
   leaderboard: 'Badges & Leaderboard',
   feedback: 'Community Feedback',
   profile: 'Profile & Settings',
+  not_found: 'Page Not Found',
 };
 
 export const InnerPageHeader = () => {

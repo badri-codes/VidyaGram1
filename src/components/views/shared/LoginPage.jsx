@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { AVATAR_CHOICES } from '../../../data/demoAccounts';
 import { Button } from '../../ui/Button';
+import { Footer } from '../../layout/Footer';
 import {
   GraduationCap,
   Lock,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   ArrowRight,
   CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 
 const CLASS_OPTIONS = ['Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'];
@@ -32,6 +34,8 @@ export const LoginPage = () => {
     loginInstantDemo,
     addAccount,
     lowDataMode,
+    schoolSettings,
+    showToast,
   } = useApp();
 
   const [tab, setTab] = useState('quick'); // 'quick' | 'school'
@@ -150,26 +154,34 @@ export const LoginPage = () => {
 
   const handleCreateStudent = (e) => {
     e.preventDefault();
-    if (!newName.trim()) return;
-    const cleanPin = newPin.replace(/\D/g, '').slice(0, 4) || '1234';
+    if (!newName.trim()) {
+      showToast?.('Please enter the student name.', 'error');
+      return;
+    }
+    const cleanPin = newPin.replace(/\D/g, '').slice(0, 4);
+    if (cleanPin && cleanPin.length !== 4) {
+      showToast?.('PIN must be exactly 4 digits.', 'error');
+      return;
+    }
     addAccount({
-      name: newName,
+      name: newName.trim(),
       className: newClass,
       section: 'A',
-      school: 'GHS Rampur 01',
+      school: schoolSettings?.schoolName || 'GHS Rampur 01',
       avatar: newAvatar,
       role: 'student',
       lockType: 'pin',
-      pinCode: cleanPin.padEnd(4, '0'),
+      pinCode: cleanPin || '1234',
     });
     setShowAddStudent(false);
     setNewName('');
   };
 
   const roleBadge = (acc) => {
+    if (acc.role === 'admin') return 'School Admin';
     if (acc.role === 'teacher') return 'Teacher';
     if (acc.role === 'parent') return 'Parent';
-    return acc.className;
+    return `${acc.className}${acc.section ? `-${acc.section}` : ''}`;
   };
 
   const cardTone = (acc) => {
@@ -182,21 +194,32 @@ export const LoginPage = () => {
 
   return (
     <div className={`min-h-screen vg-ambient-mesh flex flex-col justify-between p-4 sm:p-6 ${lowDataMode ? 'low-data-mode' : ''}`}>
-      {/* Top Bar: Logo + Language Switcher */}
+      {/* Top Bar: Clickable Logo + Language Switcher */}
       <header className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1D4ED8] to-[#1E3A8A] text-white flex items-center justify-center shadow-md">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedProfile(null);
+            setShowAddStudent(false);
+            setTab('quick');
+            setPinDigits('');
+            setPinError('');
+          }}
+          className="flex items-center gap-2.5 text-left cursor-pointer hover:opacity-90 active:scale-[0.97] transition-all min-h-[44px]"
+          aria-label="VidyaGram sign in home"
+        >
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1D4ED8] to-[#1E3A8A] text-white flex items-center justify-center shadow-md shrink-0">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
-            <span className="font-display font-extrabold text-lg text-[#0F172A] block leading-none">
+            <span className="font-display font-extrabold text-lg text-[#0F172A] dark:text-slate-50 block leading-none">
               VidyaGram
             </span>
-            <span className="text-[11px] font-medium text-[#475569]">
-              GHS Rampur 01 · Team AROHA
+            <span className="text-[11px] font-medium text-[#475569] dark:text-slate-300">
+              {schoolSettings?.schoolName || 'GHS Rampur 01'} · Team AROHA
             </span>
           </div>
-        </div>
+        </button>
 
         <div className="ios-segmented flex items-center gap-1" role="group" aria-label="Select Language">
           <Globe className="w-3.5 h-3.5 text-[#1D4ED8] ml-2 mr-1 shrink-0" />
@@ -319,7 +342,10 @@ export const LoginPage = () => {
                 </div>
 
                 {pinError ? (
-                  <p className="text-xs font-semibold text-rose-700">{pinError}</p>
+                  <p className="text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center justify-center gap-1" role="alert">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{pinError}</span>
+                  </p>
                 ) : (
                   <p className="text-[11px] text-[#475569] font-mono-data">{copy.demoHint}</p>
                 )}
@@ -479,8 +505,9 @@ export const LoginPage = () => {
             /* TAB 2: School ID Login */
             <form onSubmit={handleSchoolLogin} className="space-y-4 text-xs sm:text-sm">
               {schoolError && (
-                <div className="p-3 rounded-2xl bg-rose-100 text-rose-900 text-xs font-semibold">
-                  {schoolError}
+                <div className="p-3 rounded-2xl bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200 text-xs font-semibold flex items-center gap-1.5" role="alert">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{schoolError}</span>
                 </div>
               )}
 
@@ -537,9 +564,9 @@ export const LoginPage = () => {
         </div>
       </main>
 
-      <footer className="text-center text-[11px] text-[#475569] font-medium">
-        VidyaGram · Offline-First Government School Learning Platform · Built by Team AROHA
-      </footer>
+      <div className="max-w-5xl w-full mx-auto">
+        <Footer compact />
+      </div>
     </div>
   );
 };

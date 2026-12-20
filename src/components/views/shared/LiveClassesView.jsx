@@ -233,7 +233,7 @@ export const LiveClassesView = () => {
 
             <div className="bg-blue-950/80 border-b border-blue-900 px-4 py-2 text-[11px] text-blue-100 flex items-center gap-2">
               <Info className="w-3.5 h-3.5 text-blue-300 shrink-0" />
-              <span>Interactive demo classroom preview — external Zoom link is also available for live school sessions.</span>
+              <span>GHS Rampur 01 live classroom session — use the external Zoom link anytime for full audio/video.</span>
             </div>
 
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden">

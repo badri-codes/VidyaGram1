@@ -1,4 +1,4 @@
-// VidyaGram - Master Application Component
+// VidyaGram - Master Application Component (Role-Based Workspaces, Toasts, Mobile Menu, 404 Route)
 // Created by Team AROHA
 
 import React, { useState, useEffect } from 'react';
@@ -6,14 +6,18 @@ import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { BottomNav } from './components/layout/BottomNav';
+import { MobileMenuDrawer } from './components/layout/MobileMenuDrawer';
 import { OfflineBanner } from './components/layout/OfflineBanner';
 import { InnerPageHeader } from './components/layout/InnerPageHeader';
 import { Footer } from './components/layout/Footer';
 import { AppSplashLoader, DashboardSkeleton } from './components/ui/LoadingStates';
+import { ToastContainer } from './components/ui/ToastContainer';
+import { InfoModals } from './components/ui/InfoModals';
 
 // Auth & Switcher
 import { LoginPage } from './components/views/shared/LoginPage';
 import { LoginOnboardingModal } from './components/views/shared/LoginOnboardingModal';
+import { NotFoundView } from './components/views/shared/NotFoundView';
 
 // Dashboards & Hubs
 import { StudentDashboard } from './components/views/student/StudentDashboard';
@@ -40,6 +44,7 @@ function AppContent() {
   const {
     isAuthenticated,
     isSwitchingAccount,
+    isNotFound,
     currentView,
     activeRole,
     lowDataMode,
@@ -52,7 +57,7 @@ function AppContent() {
 
   useEffect(() => {
     if (!showSplash) return undefined;
-    const timer = window.setTimeout(() => setShowSplash(false), 450);
+    const timer = window.setTimeout(() => setShowSplash(false), 380);
     return () => window.clearTimeout(timer);
   }, [showSplash]);
 
@@ -61,12 +66,22 @@ function AppContent() {
   }
 
   if (!isAuthenticated) {
-    return <LoginPage />;
+    return (
+      <div className={theme === 'dark' ? 'dark' : ''}>
+        <ToastContainer />
+        <InfoModals />
+        {isNotFound ? <NotFoundView /> : <LoginPage />}
+      </div>
+    );
   }
 
   const renderCurrentView = () => {
     if (isSwitchingAccount) {
       return <DashboardSkeleton lowDataMode={lowDataMode} />;
+    }
+
+    if (isNotFound || currentView === 'not_found') {
+      return <NotFoundView />;
     }
 
     switch (currentView) {
@@ -135,7 +150,7 @@ function AppContent() {
         return <StudentProfile />;
 
       default:
-        return <StudentDashboard />;
+        return <NotFoundView />;
     }
   };
 
@@ -145,19 +160,22 @@ function AppContent() {
         theme === 'dark' ? 'dark' : ''
       } ${lowDataMode ? 'low-data-mode' : ''}`}
     >
+      <ToastContainer />
       <Navbar onOpenAuthModal={() => setIsAuthModalOpen(true)} />
       <OfflineBanner />
 
-      <div className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex gap-6">
+      <div className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 flex gap-6 pb-8">
         <Sidebar onOpenAuthModal={() => setIsAuthModalOpen(true)} />
         <main className="flex-1 w-full min-w-0">
-          <InnerPageHeader />
+          {!isNotFound && <InnerPageHeader />}
           {renderCurrentView()}
         </main>
       </div>
 
       <Footer />
       <BottomNav />
+      <MobileMenuDrawer onOpenAuthModal={() => setIsAuthModalOpen(true)} />
+      <InfoModals />
 
       <LoginOnboardingModal
         isOpen={isAuthModalOpen}

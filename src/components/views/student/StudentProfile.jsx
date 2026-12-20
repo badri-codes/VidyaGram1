@@ -142,9 +142,22 @@ export const StudentProfile = () => {
           <p className="font-reading leading-relaxed">
             Each family member's account stores its own lessons, quiz progress, completed virtual labs, attendance logs, and offline files locally in this browser. Private marks are never shared publicly.
           </p>
-          <div className="p-3.5 rounded-2xl bg-[#F4F6F9] text-xs space-y-1 text-[#0F172A]">
-            <div><strong>Linked Guardian:</strong> Ramesh Sharma (+91 98450 43210)</div>
+          <div className="p-3.5 rounded-2xl bg-[#F4F6F9] dark:bg-slate-800/80 text-xs space-y-1.5 text-[#0F172A] dark:text-slate-100">
+            <div>
+              <strong>Linked Guardian:</strong> Ramesh Sharma{' '}
+              <a href="tel:+919845043210" className="text-[#1D4ED8] dark:text-blue-300 font-semibold hover:underline">
+                (+91 98450 43210)
+              </a>
+            </div>
             <div><strong>School:</strong> {currentUser.school}</div>
+            {currentUser.email && (
+              <div>
+                <strong>Email:</strong>{' '}
+                <a href={`mailto:${currentUser.email}`} className="text-[#1D4ED8] dark:text-blue-300 font-semibold hover:underline break-all">
+                  {currentUser.email}
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </div>
