@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useApp } from '../../../context/AppContext';
-import { Award, Trophy, ShieldCheck, Flame } from 'lucide-react';
+import { Award, Trophy, ShieldCheck } from 'lucide-react';
 
 export const LeaderboardView = () => {
   const { badges, leaderboardEnabled, setLeaderboardEnabled, activeRole, currentUser } = useApp();
@@ -15,10 +15,10 @@ export const LeaderboardView = () => {
     .toUpperCase();
 
   const leaderboardData = [
-    { rank: 1, handle: 'A.V. (Roll 01)', points: 1420, badgesCount: 5, streak: 18, isUser: false },
-    { rank: 2, handle: `${initials}. (${currentUser.name} - You)`, points: currentUser.totalPoints || 1280, badgesCount: badges.length, streak: currentUser.streakDays || 10, isUser: true },
-    { rank: 3, handle: 'D.P. (Roll 02)', points: 1120, badgesCount: 4, streak: 12, isUser: false },
-    { rank: 4, handle: 'R.K. (Roll 15)', points: 960, badgesCount: 3, streak: 8, isUser: false },
+    { rank: 1, handle: 'A.V. (Roll 01)', points: 1420, badgesCount: 5, isUser: false },
+    { rank: 2, handle: `${initials}. (${currentUser.name} - You)`, points: currentUser.totalPoints || 1280, badgesCount: badges.length, isUser: true },
+    { rank: 3, handle: 'D.P. (Roll 02)', points: 1120, badgesCount: 4, isUser: false },
+    { rank: 4, handle: 'R.K. (Roll 15)', points: 960, badgesCount: 3, isUser: false },
   ];
 
   return (
@@ -30,7 +30,7 @@ export const LeaderboardView = () => {
           </span>
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A]">Badges & Engagement</h1>
-            <p className="text-xs sm:text-sm text-[#475569]">Recognizes reading streaks, labs, and quiz practice</p>
+            <p className="text-xs sm:text-sm text-[#475569]">Recognizes completed labs, badges, and quiz practice</p>
           </div>
         </div>
 
@@ -95,9 +95,7 @@ export const LeaderboardView = () => {
                 </div>
                 <div className="flex items-center gap-3 shrink-0 font-mono-data">
                   <span className="text-[#C2410C] font-bold">{row.points} pts</span>
-                  <span className="flex items-center gap-1 text-rose-700 font-bold">
-                    <Flame className="w-3.5 h-3.5 fill-current" /> {row.streak}d
-                  </span>
+                  <span className="text-xs font-semibold text-[#475569]">{row.badgesCount} badges</span>
                 </div>
               </div>
             ))}

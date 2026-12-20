@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { Button } from '../../ui/Button';
+import { SectionHeadingStrip } from '../../ui/SectionHeadingStrip';
 import { CLASS_PERFORMANCE_SUMMARY } from '../../../data/demoAccounts';
 import {
   ShieldCheck,
@@ -348,19 +349,19 @@ export const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
             {/* Class-Wise Performance Bars (Classes 5–10) */}
-            <div className="lg:col-span-7 clay-card p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-lg font-extrabold text-[#0F172A] dark:text-slate-50">
-                    Class-Wise Performance (Classes 5–10)
-                  </h2>
-                  <p className="text-xs text-[#475569] dark:text-slate-300">
-                    Average assessment score & attendance summary
-                  </p>
-                </div>
-              </div>
+            <div className="lg:col-span-7 space-y-4">
+              <SectionHeadingStrip
+                title="Class-Wise Performance"
+                icon={BarChart3}
+                tone="blue"
+                right={
+                  <span className="font-mono-data text-xs font-semibold text-[#475569] dark:text-slate-300">
+                    Classes 5–10
+                  </span>
+                }
+              />
 
               <div className="space-y-3.5">
                 {(CLASS_PERFORMANCE_SUMMARY || []).map((row) => {
@@ -391,24 +392,26 @@ export const AdminDashboard = () => {
             </div>
 
             {/* Feedback & Quick Links */}
-            <div className="lg:col-span-5 clay-card p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-3">
-                <h2 className="font-display text-base font-extrabold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
-                  <MessageSquareHeart className="w-4 h-4 text-rose-600" /> Community Feedback
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setCurrentView('feedback')}
-                  className="text-xs font-bold text-[#1D4ED8] dark:text-blue-300 hover:underline min-h-[32px]"
-                >
-                  Open Desk ({feedbacks.length})
-                </button>
-              </div>
-              <div className="space-y-2.5">
+            <div className="lg:col-span-5 space-y-4">
+              <SectionHeadingStrip
+                title="Community Feedback"
+                icon={MessageSquareHeart}
+                tone="rose"
+                right={
+                  <button
+                    type="button"
+                    onClick={() => setCurrentView('feedback')}
+                    className="text-xs sm:text-sm font-semibold text-[#BE123C] dark:text-rose-300 hover:underline min-h-[32px]"
+                  >
+                    Open ({feedbacks.length}) →
+                  </button>
+                }
+              />
+              <div className="divide-y divide-slate-200/80 dark:divide-white/10">
                 {feedbacks.slice(0, 3).map((fb) => (
                   <div
                     key={fb.id}
-                    className="p-3.5 rounded-2xl bg-[#F4F6F9] dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/10 text-xs space-y-1"
+                    className="py-3.5 text-xs space-y-1"
                   >
                     <div className="flex justify-between gap-2 font-semibold">
                       <span className="text-[#0F172A] dark:text-slate-50">{fb.author}</span>

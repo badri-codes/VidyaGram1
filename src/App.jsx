@@ -160,7 +160,7 @@ function AppContent() {
 
   return (
     <div
-      className={`min-h-screen bg-[var(--vg-canvas)] text-[var(--vg-ink-primary)] flex flex-col overflow-x-hidden ${
+      className={`min-h-screen bg-[var(--vg-canvas)] text-[var(--vg-ink-primary)] flex flex-col overflow-x-clip ${
         theme === 'dark' ? 'dark' : ''
       } ${lowDataMode ? 'low-data-mode' : ''}`}
     >

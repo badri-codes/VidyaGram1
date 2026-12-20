@@ -15,15 +15,15 @@ export const DoubtsAIHubView = ({ forcedTab }) => {
 
   return (
     <div className="space-y-5">
-      {/* Unified iOS Segmented Switcher */}
-      <div className="clay-card ios-glass p-2 flex items-center gap-2">
+      {/* Flat Segmented Switcher */}
+      <div className="ios-segmented grid grid-cols-2 gap-1">
         <button
           type="button"
           onClick={() => setDoubtsTab('ai')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl text-xs sm:text-sm font-semibold transition-all active:scale-[0.97] ${
+          className={`flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'ai'
-              ? 'bg-gradient-to-b from-[#5B21B6] to-[#4C1D95] text-white shadow-sm'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-purple-50/60'
+              ? 'bg-white dark:bg-[#0B1120] text-[#5B21B6] dark:text-purple-300'
+              : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
           }`}
         >
           <Bot className="w-4 h-4 shrink-0" />
@@ -33,20 +33,16 @@ export const DoubtsAIHubView = ({ forcedTab }) => {
         <button
           type="button"
           onClick={() => setDoubtsTab('doubts')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl text-xs sm:text-sm font-semibold transition-all active:scale-[0.97] ${
+          className={`flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'doubts'
-              ? 'bg-gradient-to-b from-[#1D4ED8] to-[#1E3A8A] text-white shadow-sm'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-blue-50/60'
+              ? 'bg-white dark:bg-[#0B1120] text-[#1D4ED8] dark:text-blue-300'
+              : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
           }`}
         >
           <HelpCircle className="w-4 h-4 shrink-0" />
           <span>Teacher Doubts</span>
           {openCount > 0 && (
-            <span
-              className={`font-mono-data px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                activeTab === 'doubts' ? 'bg-white/25 text-white' : 'bg-amber-100 text-[#7C2D12]'
-              }`}
-            >
+            <span className="font-mono-data px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
               {openCount}
             </span>
           )}

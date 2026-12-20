@@ -50,14 +50,14 @@
   body {
     background-color: var(--vg-canvas);
     color: var(--vg-ink-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
     font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
   }
 
   #root {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
   }
 

@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { Button } from '../../ui/Button';
+import { SectionHeadingStrip } from '../../ui/SectionHeadingStrip';
 import {
   Phone,
   CheckCircle2,
@@ -190,18 +191,19 @@ export const ParentDashboard = () => {
           </section>
 
           {/* Recent Teacher Remarks */}
-          <section className="space-y-2">
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
-              <span>Teacher Remarks for {selectedChild.name.split(' ')[0]}</span>
-            </h2>
+          <section className="mt-8 space-y-3">
+            <SectionHeadingStrip
+              title={`Teacher Remarks for ${selectedChild.name.split(' ')[0]}`}
+              icon={MessageSquare}
+              tone="blue"
+            />
 
             {childRemarks.length === 0 ? (
-              <p className="text-sm text-[#475569] dark:text-slate-400 py-4 border-t border-slate-200/80 dark:border-white/10">
+              <p className="text-sm text-[#475569] dark:text-slate-400 py-4">
                 No remarks posted yet for {selectedChild.name.split(' ')[0]}.
               </p>
             ) : (
-              <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+              <div className="divide-y divide-slate-200/80 dark:divide-white/10">
                 {childRemarks.map((rem) => (
                   <div key={rem.id} className="py-3.5 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -341,12 +343,14 @@ export const ParentDashboard = () => {
 
       {/* NOTICES TAB */}
       {parentTab === 'notices' && (
-        <div className="space-y-6">
-          <section className="space-y-2">
-            <h2 className="font-display text-lg font-bold text-[#0F172A] dark:text-slate-50">
-              School Notices & PTM Alerts
-            </h2>
-            <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+        <div className="space-y-8">
+          <section className="space-y-3">
+            <SectionHeadingStrip
+              title="School Notices & PTM Alerts"
+              icon={BellRing}
+              tone="amber"
+            />
+            <div className="divide-y divide-slate-200/80 dark:divide-white/10">
               {parentNotices.map((n) => (
                 <div key={n.id} className="py-3.5 space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -362,11 +366,13 @@ export const ParentDashboard = () => {
           </section>
 
           {scholarships.length > 0 && (
-            <section className="space-y-2">
-              <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50">
-                Scholarship Alerts
-              </h2>
-              <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+            <section className="mt-8 space-y-3">
+              <SectionHeadingStrip
+                title="Scholarship Alerts"
+                icon={GraduationCap}
+                tone="emerald"
+              />
+              <div className="divide-y divide-slate-200/80 dark:divide-white/10">
                 {scholarships.map((sch) => (
                   <div key={sch.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>

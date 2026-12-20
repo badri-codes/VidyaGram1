@@ -7,6 +7,7 @@ import { NCERT_LABS } from '../../../data/ncertLabs';
 import { useLabSimulationShell } from '../../../hooks/useLabSimulationShell';
 import { speakText, stopSpeech } from '../../../services/speech';
 import { Button } from '../../ui/Button';
+import { SectionHeadingStrip } from '../../ui/SectionHeadingStrip';
 import { LabBenchSkeleton } from '../../ui/LoadingStates';
 import PhScaleSimulation from '../../labs/simulations/PhScaleSimulation';
 import OhmsLawSimulation from '../../labs/simulations/OhmsLawSimulation';
@@ -789,8 +790,19 @@ export const VirtualLabsView = () => {
     return matchesSubject && matchesClass;
   });
 
+  const SUBJECT_GROUP_ORDER = [
+    { key: 'Chemistry', tone: 'amber', icon: FlaskConical },
+    { key: 'Physics', tone: 'violet', icon: Zap },
+    { key: 'Biology', tone: 'emerald', icon: Microscope },
+  ];
+
+  const groupedLabs = SUBJECT_GROUP_ORDER.map((group) => ({
+    ...group,
+    labs: filteredLabs.filter((lab) => lab.subject === group.key),
+  })).filter((group) => group.labs.length > 0);
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 pb-8">
       {/* Compact Header — opens directly into filters and experiments */}
       <header className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/10">
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50">
@@ -809,7 +821,7 @@ export const VirtualLabsView = () => {
               key={subj}
               type="button"
               onClick={() => setSubjectFilter(subj)}
-              className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
                 subjectFilter === subj
                   ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
                   : 'bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -826,7 +838,7 @@ export const VirtualLabsView = () => {
               key={cls}
               type="button"
               onClick={() => setClassFilter(cls)}
-              className={`min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
                 classFilter === cls
                   ? 'bg-[#0F766E] text-white border-[#0F766E]'
                   : 'bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -838,50 +850,78 @@ export const VirtualLabsView = () => {
         </div>
       </div>
 
-      {/* Clean Flat List of Experiments */}
-      <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
-        {filteredLabs.map((lab) => {
-          const tone = labTone(lab.subject);
-          const isCompleted = completedLabs.includes(lab.id);
-
-          return (
-            <button
-              key={lab.id}
-              type="button"
-              onClick={() => openLab(lab.id)}
-              className="w-full py-4 flex items-center justify-between gap-3.5 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors px-1 rounded-lg"
-            >
-              <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                <span className={`w-11 h-11 rounded-xl ${tone.card} flex items-center justify-center shrink-0 mt-0.5`}>
-                  {renderLabIcon(lab.id, `w-5 h-5 ${tone.accent}`)}
+      {/* Grouped Subject Sections with Heading Strips & Standardized 3-Line Rows */}
+      <div className="space-y-8">
+        {groupedLabs.map((group) => (
+          <section key={group.key} className="space-y-3">
+            <SectionHeadingStrip
+              title={group.key}
+              icon={group.icon}
+              tone={group.tone}
+              right={
+                <span className="font-mono-data text-xs font-semibold text-[#475569] dark:text-slate-300">
+                  {group.labs.length} {group.labs.length === 1 ? 'lab' : 'labs'}
                 </span>
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-sm sm:text-base font-bold text-[#0F172A] dark:text-slate-50">
-                      {lab.title}
-                    </span>
-                    {isCompleted && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" /> Done
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-[#475569] dark:text-slate-400">
-                    <span className="font-medium text-[#1D4ED8] dark:text-blue-400">
-                      {lab.subject} · {lab.grade}
-                    </span>
-                    <span>NCERT: {lab.ncertChapter}</span>
-                    <span className="font-mono-data inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {lab.duration} min
-                    </span>
-                  </div>
-                </div>
-              </div>
+              }
+            />
 
-              <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
-            </button>
-          );
-        })}
+            <div className="divide-y divide-slate-200/80 dark:divide-white/10">
+              {group.labs.map((lab) => {
+                const tone = labTone(lab.subject);
+                const isCompleted = completedLabs.includes(lab.id);
+
+                return (
+                  <button
+                    key={lab.id}
+                    type="button"
+                    onClick={() => openLab(lab.id)}
+                    className="w-full py-4 px-2 flex items-center justify-between gap-3.5 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors rounded-xl"
+                  >
+                    <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                      <span className={`w-11 h-11 rounded-xl ${tone.card} flex items-center justify-center shrink-0 mt-0.5`}>
+                        {renderLabIcon(lab.id, `w-5 h-5 ${tone.accent}`)}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        {/* Line 1: Bold Lab Title */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-slate-50 leading-snug">
+                            {lab.title}
+                          </span>
+                          {isCompleted && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200 shrink-0">
+                              <CheckCircle2 className="w-3 h-3" /> Done
+                            </span>
+                          )}
+                        </div>
+                        {/* Line 2: Subject · Class + Duration cleanly aligned */}
+                        <div className="flex items-center justify-between sm:justify-start gap-3 text-xs">
+                          <span className="font-semibold text-[#1D4ED8] dark:text-blue-400">
+                            {lab.subject} · {lab.grade}
+                          </span>
+                          <span className="font-mono-data text-[#475569] dark:text-slate-400 inline-flex items-center gap-1 shrink-0">
+                            <Clock className="w-3 h-3" /> {lab.duration} min
+                          </span>
+                        </div>
+                        {/* Line 3: NCERT Chapter subtitle on its own line */}
+                        <div className="text-xs text-[#475569] dark:text-slate-400 truncate">
+                          NCERT: {lab.ncertChapter}
+                        </div>
+                      </div>
+                    </div>
+
+                    <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        {groupedLabs.length === 0 && (
+          <p className="py-8 text-center text-sm text-[#475569] dark:text-slate-400">
+            No experiments match the selected filters.
+          </p>
+        )}
       </div>
     </div>
   );

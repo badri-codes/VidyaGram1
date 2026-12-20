@@ -6,6 +6,7 @@ import { useApp } from '../../../context/AppContext';
 import { STUDENT_MASTERY_ROSTER } from '../../../data/demoAccounts';
 import { TeacherStudentsView } from './TeacherStudentsView';
 import { Button } from '../../ui/Button';
+import { SectionHeadingStrip } from '../../ui/SectionHeadingStrip';
 import {
   CalendarCheck,
   CheckCircle2,
@@ -311,11 +312,9 @@ export const TeacherDashboard = () => {
           </section>
 
           {/* Quick Actions */}
-          <section className="space-y-1">
-            <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50 pb-1">
-              Quick Actions
-            </h2>
-            <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+          <section className="mt-8 space-y-3">
+            <SectionHeadingStrip title="Quick Actions" icon={Users} tone="blue" />
+            <div className="divide-y divide-slate-200/80 dark:divide-white/10">
               {[
                 { label: 'View All Students & Performance', desc: `${roster.length} students across Classes 5, 8 & 9`, icon: Users, onClick: () => { setSelectedStudentDetailId?.(null); setTeacherTab('students'); } },
                 { label: 'Take Daily Attendance', desc: '1-tap Present / Absent / Late register', icon: CalendarCheck, onClick: () => setTeacherTab('attendance') },
@@ -346,20 +345,22 @@ export const TeacherDashboard = () => {
 
           {/* Students Needing Attention */}
           {attentionStudents.length > 0 && (
-            <section className="space-y-1">
-              <div className="flex items-center justify-between pb-1">
-                <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50">
-                  Needs Follow-Up
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => { setSelectedStudentDetailId?.(null); setTeacherTab('students'); }}
-                  className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
-                >
-                  All Students →
-                </button>
-              </div>
-              <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+            <section className="mt-8 space-y-3">
+              <SectionHeadingStrip
+                title="Needs Follow-Up"
+                icon={AlertCircle}
+                tone="amber"
+                right={
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedStudentDetailId?.(null); setTeacherTab('students'); }}
+                    className="text-xs sm:text-sm font-semibold text-[#C2410C] dark:text-amber-300 hover:underline"
+                  >
+                    All Students →
+                  </button>
+                }
+              />
+              <div className="divide-y divide-slate-200/80 dark:divide-white/10">
                 {attentionStudents.map((st) => (
                   <button
                     key={st.id}
@@ -578,10 +579,16 @@ export const TeacherDashboard = () => {
         <div className="space-y-8">
           {/* Assign Homework */}
           <section className="space-y-3">
-            <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" />
-              Assign Homework ({homework.length} active)
-            </h2>
+            <SectionHeadingStrip
+              title="Assign Homework"
+              icon={ClipboardList}
+              tone="blue"
+              right={
+                <span className="text-xs font-mono-data font-bold text-[#1D4ED8] dark:text-blue-300">
+                  {homework.length} active
+                </span>
+              }
+            />
             <form onSubmit={handleAssignHomework} className="space-y-2.5 text-sm">
               <input
                 type="text"
@@ -634,11 +641,17 @@ export const TeacherDashboard = () => {
           </section>
 
           {/* Broadcast Notice */}
-          <section className="space-y-3 pt-4 border-t border-slate-200/80 dark:border-white/10">
-            <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
-              <BellRing className="w-4 h-4 text-[#C2410C] dark:text-amber-400" />
-              Post Class Notice ({notices.length})
-            </h2>
+          <section className="mt-8 space-y-3">
+            <SectionHeadingStrip
+              title="Post Class Notice"
+              icon={BellRing}
+              tone="amber"
+              right={
+                <span className="text-xs font-mono-data font-bold text-[#C2410C] dark:text-amber-300">
+                  {notices.length} posted
+                </span>
+              }
+            />
             <form onSubmit={handleBroadcastNotice} className="space-y-2.5">
               <textarea
                 rows={2}
@@ -660,10 +673,8 @@ export const TeacherDashboard = () => {
           </section>
 
           {/* Syllabus Chapter Toggle */}
-          <section className="space-y-2 pt-4 border-t border-slate-200/80 dark:border-white/10">
-            <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50">
-              Syllabus Progress
-            </h2>
+          <section className="mt-8 space-y-3">
+            <SectionHeadingStrip title="Syllabus Progress" icon={BookOpen} tone="emerald" />
             <div className="divide-y divide-slate-200/80 dark:divide-white/10">
               {syllabusUnits.map((unit) => (
                 <button

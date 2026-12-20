@@ -6,6 +6,7 @@ import { useApp } from '../../../context/AppContext';
 import { getSyllabusForSubject } from '../../../data/subjectSyllabus';
 import { speakText, stopSpeech } from '../../../services/speech';
 import { Button } from '../../ui/Button';
+import { SectionHeadingStrip } from '../../ui/SectionHeadingStrip';
 import {
   Play,
   Volume2,
@@ -14,7 +15,6 @@ import {
   X,
   BookOpen,
   ChevronRight,
-  Flame,
   BellRing,
   ClipboardList,
 } from 'lucide-react';
@@ -123,11 +123,6 @@ export const StudentDashboard = () => {
             {currentUser.section ? `-${currentUser.section}` : ''} · {currentUser.school}
           </p>
         </div>
-
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200 text-xs font-semibold shrink-0">
-          <Flame className="w-3.5 h-3.5 shrink-0" />
-          <span className="font-mono-data">{currentUser.streakDays || 1}d</span>
-        </span>
       </header>
 
       {speechNotice && (
@@ -213,22 +208,24 @@ export const StudentDashboard = () => {
         </div>
       </section>
 
-      {/* Clean Vertical My Syllabus List (zero nested cards) */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-slate-50">
-            {t('my_syllabus', 'My Syllabus')}
-          </h2>
-          <button
-            type="button"
-            onClick={() => setCurrentView('learn')}
-            className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline min-h-[36px]"
-          >
-            All Materials →
-          </button>
-        </div>
+      {/* Clean Vertical My Syllabus List (heading strip + generous separation) */}
+      <section className="mt-8 space-y-3">
+        <SectionHeadingStrip
+          title={t('my_syllabus', 'My Syllabus')}
+          icon={BookOpen}
+          tone="blue"
+          right={
+            <button
+              type="button"
+              onClick={() => setCurrentView('learn')}
+              className="text-xs sm:text-sm font-semibold text-[#1D4ED8] dark:text-blue-300 hover:underline min-h-[32px]"
+            >
+              All Materials →
+            </button>
+          }
+        />
 
-        <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+        <div className="divide-y divide-slate-200/80 dark:divide-white/10">
           {subjects.map((subj) => {
             const syllabus = getSyllabusForSubject(subj.id, subj.name);
             const totalChapters = syllabus?.chapters?.length || subj.totalLessons || 10;
@@ -276,24 +273,25 @@ export const StudentDashboard = () => {
         </div>
       </section>
 
-      {/* Flat Homework Section */}
+      {/* Homework Section */}
       {classHomework.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
-              <span>Homework</span>
-            </h2>
-            <span className="text-xs font-mono-data text-[#475569] dark:text-slate-400">
-              {classHomework.length} assigned
-            </span>
-          </div>
+        <section className="mt-8 space-y-3">
+          <SectionHeadingStrip
+            title="Homework"
+            icon={ClipboardList}
+            tone="emerald"
+            right={
+              <span className="text-xs font-mono-data font-bold text-[#064E3B] dark:text-emerald-300">
+                {classHomework.length} assigned
+              </span>
+            }
+          />
 
-          <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+          <div className="divide-y divide-slate-200/80 dark:divide-white/10">
             {classHomework.map((hw) => {
               const isDone = Boolean(hw.submissions?.[currentUser.id]);
               return (
-                <div key={hw.id} className="py-3 flex items-center justify-between gap-3">
+                <div key={hw.id} className="py-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-[#0F172A] dark:text-slate-50 truncate">
                       {hw.title}
@@ -323,26 +321,27 @@ export const StudentDashboard = () => {
         </section>
       )}
 
-      {/* Flat School Notices Section */}
+      {/* School Notices Section */}
       {studentNotices.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-50 flex items-center gap-2">
-              <BellRing className="w-4 h-4 text-[#C2410C] dark:text-amber-400 shrink-0" />
-              <span>School Notices</span>
-            </h2>
-            <button
-              type="button"
-              onClick={() => setCurrentView('scholarships')}
-              className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline min-h-[36px]"
-            >
-              Scholarships →
-            </button>
-          </div>
+        <section className="mt-8 space-y-3">
+          <SectionHeadingStrip
+            title="School Notices"
+            icon={BellRing}
+            tone="amber"
+            right={
+              <button
+                type="button"
+                onClick={() => setCurrentView('scholarships')}
+                className="text-xs sm:text-sm font-semibold text-[#C2410C] dark:text-amber-300 hover:underline min-h-[32px]"
+              >
+                Scholarships →
+              </button>
+            }
+          />
 
-          <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+          <div className="divide-y divide-slate-200/80 dark:divide-white/10">
             {studentNotices.map((n) => (
-              <div key={n.id} className="py-3 space-y-0.5">
+              <div key={n.id} className="py-3.5 space-y-0.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-semibold text-[#0F172A] dark:text-slate-50">{n.title}</span>
                   <span className="text-[11px] font-mono-data text-[#475569] dark:text-slate-400 shrink-0">

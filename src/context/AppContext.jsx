@@ -564,7 +564,6 @@ export const AppProvider = ({ children }) => {
       email: `${name.trim().toLowerCase().replace(/\s+/g, '.')}@ghs-rampur01.edu.in`,
       avatar,
       colorTheme: 'amber',
-      streakDays: 1,
       totalPoints: 100,
       overallProgress: 25,
       lockType,

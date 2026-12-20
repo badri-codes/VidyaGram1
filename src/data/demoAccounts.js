@@ -21,7 +21,6 @@ export const INITIAL_ACCOUNTS = [
     email: 'aarav.sharma@ghs-rampur01.edu.in',
     avatar: '🧑‍🎓',
     colorTheme: 'cobalt',
-    streakDays: 14,
     totalPoints: 1340,
     overallProgress: 83,
     lockType: 'none', // 'none' | 'pin' | 'picture'
@@ -45,7 +44,6 @@ export const INITIAL_ACCOUNTS = [
     email: 'ananya.sharma@ghs-rampur01.edu.in',
     avatar: '👧🏽',
     colorTheme: 'coral',
-    streakDays: 9,
     totalPoints: 890,
     overallProgress: 68,
     lockType: 'none',
