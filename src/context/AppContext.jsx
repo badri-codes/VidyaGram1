@@ -1,9 +1,15 @@
 // VidyaGram - Unified Multi-Account Application Context & Reactive State Engine
 // Created by Team AROHA
 
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { StorageKeys, getItem, setItem } from '../services/storage';
 import { getTranslation } from '../services/i18n';
+import {
+  fetchLocalState,
+  syncLocalEndpoint,
+  pushFullState,
+  cancelPendingFullStatePush,
+} from '../lib/localApi';
 import {
   INITIAL_ACCOUNTS,
   INITIAL_ACCOUNT_DATA,
@@ -120,6 +126,24 @@ export const AppProvider = ({ children }) => {
   const [simulateOffline, setSimulateOffline] = useState(() => getItem(StorageKeys.SIMULATE_OFFLINE, false));
   const [attendanceThreshold, setAttendanceThreshold] = useState(() => getItem(StorageKeys.ATTENDANCE_THRESHOLD, 75));
   const [leaderboardEnabled, setLeaderboardEnabled] = useState(() => getItem(StorageKeys.LEADERBOARD_ENABLED, true));
+  const [storageMode, setStorageMode] = useState('local-storage');
+  const storageModeRef = useRef('local-storage');
+  const lastLocalMutationRef = useRef(0);
+  const lastHydratedUpdatedAtRef = useRef(null);
+  const isHydratingRef = useRef(false);
+  const needsFullPushRef = useRef(false);
+  const markOffline = useCallback(() => {
+    if (storageModeRef.current !== 'local-storage') {
+      storageModeRef.current = 'local-storage';
+      setStorageMode('local-storage');
+    }
+  }, []);
+  const markLocalMutation = useCallback((queueFullPush = false) => {
+    lastLocalMutationRef.current = Date.now();
+    if (queueFullPush) {
+      needsFullPushRef.current = true;
+    }
+  }, []);
   const [toasts, setToasts] = useState([]);
   const showToast = (message, type = 'success', duration = 3200) => { const id = `toast-${Date.now()}-${Math.random()}`; setToasts((items) => [...items, { id, message, type }]); window.setTimeout(() => setToasts((items) => items.filter((item) => item.id !== id)), duration); };
   const dismissToast = (id) => setToasts((items) => items.filter((item) => item.id !== id));
@@ -243,6 +267,145 @@ export const AppProvider = ({ children }) => {
   useEffect(() => { setItem(StorageKeys.NOTICES, notices); }, [notices]);
   useEffect(() => { setItem(StorageKeys.SYLLABUS_UNITS, syllabusUnits); }, [syllabusUnits]);
   useEffect(() => { setItem(StorageKeys.TEACHER_REMARKS, teacherRemarks); }, [teacherRemarks]);
+
+  const hydrateFromServer = useCallback((snapshot) => {
+    if (!snapshot || typeof snapshot !== 'object') return;
+    const remoteUpdatedAt = snapshot.meta?.updatedAt || null;
+    if (remoteUpdatedAt && remoteUpdatedAt === lastHydratedUpdatedAtRef.current) {
+      return;
+    }
+    isHydratingRef.current = true;
+    lastHydratedUpdatedAtRef.current = remoteUpdatedAt;
+    if (Array.isArray(snapshot.accounts) && snapshot.accounts.length > 0) {
+      setAccounts(snapshot.accounts.map((account) => ({ active: true, ...account })));
+    }
+    if (snapshot.accountDataMap && typeof snapshot.accountDataMap === 'object') {
+      setAccountDataMap(snapshot.accountDataMap);
+    }
+    if (Array.isArray(snapshot.classes)) setClasses(snapshot.classes);
+    if (Array.isArray(snapshot.liveSessions)) setLiveSessions(snapshot.liveSessions);
+    if (Array.isArray(snapshot.recordings)) setRecordings(snapshot.recordings);
+    if (Array.isArray(snapshot.materials)) setMaterials(snapshot.materials);
+    if (Array.isArray(snapshot.quizzes)) setQuizzes(snapshot.quizzes);
+    if (Array.isArray(snapshot.doubts)) setDoubts(snapshot.doubts);
+    if (Array.isArray(snapshot.scholarships)) setScholarships(snapshot.scholarships);
+    if (Array.isArray(snapshot.feedbacks)) setFeedbacks(snapshot.feedbacks);
+    if (snapshot.schoolSettings && typeof snapshot.schoolSettings === 'object') {
+      setSchoolSettings(snapshot.schoolSettings);
+    }
+    if (typeof snapshot.attendanceThreshold === 'number' && Number.isFinite(snapshot.attendanceThreshold)) {
+      setAttendanceThreshold(snapshot.attendanceThreshold);
+    }
+    if (typeof snapshot.leaderboardEnabled === 'boolean') {
+      setLeaderboardEnabled(snapshot.leaderboardEnabled);
+    }
+    if (Array.isArray(snapshot.homework)) setHomework(snapshot.homework);
+    if (Array.isArray(snapshot.notices)) setNotices(snapshot.notices);
+    if (Array.isArray(snapshot.syllabusUnits)) setSyllabusUnits(snapshot.syllabusUnits);
+    if (Array.isArray(snapshot.teacherRemarks)) setTeacherRemarks(snapshot.teacherRemarks);
+  }, []);
+
+  // Initial local SQLite detection & hydration (silent fallback to localStorage offline / on Vercel)
+  useEffect(() => {
+    let active = true;
+    fetchLocalState().then((snapshot) => {
+      if (!active || !snapshot) return;
+      storageModeRef.current = 'local-sqlite';
+      setStorageMode('local-sqlite');
+      hydrateFromServer(snapshot);
+    });
+    return () => {
+      active = false;
+      cancelPendingFullStatePush();
+    };
+  }, [hydrateFromServer]);
+
+  // Gentle live multi-device sync when local SQLite backend is active
+  useEffect(() => {
+    if (storageMode !== 'local-sqlite') return undefined;
+    let cancelled = false;
+    const pollState = () => {
+      if (cancelled || document.visibilityState !== 'visible') return;
+      if (Date.now() - lastLocalMutationRef.current < 1500) return;
+      fetchLocalState().then((snapshot) => {
+        if (cancelled) return;
+        if (!snapshot) {
+          markOffline();
+          return;
+        }
+        if (Date.now() - lastLocalMutationRef.current < 1500) return;
+        hydrateFromServer(snapshot);
+      });
+    };
+    const interval = window.setInterval(pollState, 8000);
+    const onFocus = () => pollState();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') pollState();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [storageMode, hydrateFromServer, markOffline]);
+
+  // Debounced full-state fallback sync for multi-collection edits (never echoes initial hydration)
+  useEffect(() => {
+    if (isHydratingRef.current) {
+      isHydratingRef.current = false;
+      return;
+    }
+    if (storageModeRef.current !== 'local-sqlite' || !needsFullPushRef.current) {
+      return;
+    }
+    needsFullPushRef.current = false;
+    pushFullState(
+      {
+        accounts,
+        accountDataMap,
+        classes,
+        liveSessions,
+        recordings,
+        materials,
+        quizzes,
+        doubts,
+        scholarships,
+        feedbacks,
+        libraryBooks,
+        schoolSettings,
+        attendanceThreshold,
+        leaderboardEnabled,
+        homework,
+        notices,
+        syllabusUnits,
+        teacherRemarks,
+      },
+      { onOffline: markOffline }
+    );
+  }, [
+    accounts,
+    accountDataMap,
+    classes,
+    liveSessions,
+    recordings,
+    materials,
+    quizzes,
+    doubts,
+    scholarships,
+    feedbacks,
+    libraryBooks,
+    schoolSettings,
+    attendanceThreshold,
+    leaderboardEnabled,
+    homework,
+    notices,
+    syllabusUnits,
+    teacherRemarks,
+    markOffline,
+  ]);
 
   // Active Account & Role Resolution
   const currentUser = useMemo(() => {
@@ -439,6 +602,15 @@ export const AppProvider = ({ children }) => {
         },
       }));
     }
+    markLocalMutation(Boolean(studentAccount && accountDataMap[studentId]));
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint(
+        'POST',
+        '/api/local/remarks',
+        { ...remark, teacherId: currentUser.id },
+        { onOffline: markOffline }
+      );
+    }
     showToast('Remark saved and shared with parent.');
     return { success: true, remark };
   };
@@ -464,6 +636,7 @@ export const AppProvider = ({ children }) => {
 
   const setChapterStatus = (subjectId, chapterId, status) => {
     if (!['completed', 'in_progress', 'upcoming'].includes(status)) return;
+    markLocalMutation(true);
     updateActiveStudentData((prev) => ({
       ...prev,
       chapterStatusMap: {
@@ -547,6 +720,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const markLabCompleted = (labId) => {
+    markLocalMutation(false);
     updateActiveStudentData((prev) => {
       const labs = prev.completedLabs || [];
       let nextBadges = prev.badges || [];
@@ -562,6 +736,21 @@ export const AppProvider = ({ children }) => {
         badges: nextBadges,
       };
     });
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint(
+        'POST',
+        '/api/local/progress',
+        {
+          profileId: inspectedStudentId,
+          itemType: 'lab',
+          itemId: labId,
+          completed: true,
+          progressPct: 100,
+          data: { id: labId },
+        },
+        { onOffline: markOffline }
+      );
+    }
   };
 
   // Legacy role switcher compatibility
@@ -609,6 +798,10 @@ export const AppProvider = ({ children }) => {
         [newId]: DEFAULT_STUDENT_DATA(newAccount.name, newAccount.className),
       }));
     }
+    markLocalMutation(role === 'student');
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint('POST', '/api/local/profiles', newAccount, { onOffline: markOffline });
+    }
     setActiveAccountId(newId);
     setCurrentView('dashboard');
     setIsAuthenticated(true);
@@ -619,12 +812,14 @@ export const AppProvider = ({ children }) => {
   };
 
   const updateAccountLock = (accountId, lockConfig) => {
+    markLocalMutation(true);
     setAccounts((prev) =>
       prev.map((acc) => (acc.id === accountId ? { ...acc, ...lockConfig } : acc))
     );
   };
 
   const updateCurrentUserEmail = (email) => {
+    markLocalMutation(true);
     setAccounts((prev) =>
       prev.map((acc) => (acc.id === currentUser.id ? { ...acc, email } : acc))
     );
@@ -662,6 +857,7 @@ export const AppProvider = ({ children }) => {
 
   const addLiveSession = (session) => {
     const newSession = { id: `live-${Date.now()}`, ...session, status: 'upcoming' };
+    markLocalMutation(true);
     setLiveSessions((prev) => [newSession, ...prev]);
     setNotifications((prev) => [
       {
@@ -677,8 +873,17 @@ export const AppProvider = ({ children }) => {
   };
 
   const markAttendanceRecord = (date, status, remarks = '') => {
+    markLocalMutation(false);
     const updated = [{ date, status, remarks }, ...attendanceRecords.filter((r) => r.date !== date)];
     setAttendanceRecords(updated);
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint(
+        'POST',
+        '/api/local/attendance',
+        { studentId: inspectedStudentId, date, status, markedBy: currentUser.name, remarks },
+        { onOffline: markOffline }
+      );
+    }
     const present = updated.filter((r) => r.status === 'present').length;
     const rate = Math.round((present / updated.length) * 100);
     if (rate < attendanceThreshold) {
@@ -708,11 +913,17 @@ export const AppProvider = ({ children }) => {
       ...doubt,
     };
     setDoubts((prev) => [newDoubt, ...prev]);
+    markLocalMutation(false);
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint('POST', '/api/local/doubts', newDoubt, { onOffline: markOffline });
+    }
     showToast('Your doubt was sent.');
   };
 
   const replyToDoubt = (doubtId, replyText) => {
     const target = doubts.find((item) => item.id === doubtId);
+    const repliedBy = activeRole === 'teacher' ? currentUser.name : 'Meera Iyer';
+    const repliedAt = new Date().toISOString().replace('T', ' ').substring(0, 16);
     setDoubts((prev) =>
       prev.map((d) =>
         d.id === doubtId
@@ -720,15 +931,24 @@ export const AppProvider = ({ children }) => {
               ...d,
               status: 'resolved',
               teacherReply: {
-                teacherName: activeRole === 'teacher' ? currentUser.name : 'Meera Iyer',
+                teacherName: repliedBy,
                 text: replyText,
-                repliedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                repliedAt,
               },
             }
           : d
       )
     );
     if (target) notifyAccounts(accounts.filter((account) => account.id === target.studentId), 'Teacher replied to your doubt', replyText);
+    markLocalMutation(Boolean(target));
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint(
+        'PATCH',
+        `/api/local/doubts/${encodeURIComponent(doubtId)}`,
+        { reply: replyText, repliedBy, status: 'resolved', repliedAt },
+        { onOffline: markOffline }
+      );
+    }
     showToast('Reply sent.');
   };
 
@@ -762,11 +982,28 @@ export const AppProvider = ({ children }) => {
         badges: nextBadges,
       };
     });
+    markLocalMutation(false);
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint(
+        'POST',
+        '/api/local/progress',
+        {
+          profileId: inspectedStudentId,
+          itemType: 'quiz_attempt',
+          itemId: quizId,
+          completed: true,
+          progressPct: pct,
+          data: newAttempt,
+        },
+        { onOffline: markOffline }
+      );
+    }
   };
 
   const addDownload = (item) => {
     const sizeStr = item.size || item.fileSize || '1.8 MB';
     const sizeMB = parseSizeMB(sizeStr, item.sizeMB);
+    markLocalMutation(true);
     updateActiveStudentData((prev) => {
       const existing = prev.downloads || [];
       if (existing.some((d) => d.title === item.title)) return prev;
@@ -791,21 +1028,25 @@ export const AppProvider = ({ children }) => {
   };
 
   const toggleDownloadCompleted = (id) => {
+    markLocalMutation(true);
     setDownloads((prev) =>
       prev.map((d) => (d.id === id ? { ...d, completed: !d.completed } : d))
     );
   };
 
   const removeDownload = (id) => {
+    markLocalMutation(true);
     setDownloads((prev) => prev.filter((d) => d.id !== id));
   };
 
   const clearCompletedDownloads = () => {
+    markLocalMutation(true);
     setDownloads((prev) => prev.filter((d) => !d.completed));
     showToast('Completed downloads cleared.');
   };
 
   const submitFeedback = (fb) => {
+    markLocalMutation(true);
     setFeedbacks((prev) => [
       {
         id: `fb-${Date.now()}`,
@@ -830,6 +1071,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const markContinueLessonComplete = () => {
+    markLocalMutation(true);
     updateActiveStudentData((prev) => ({
       ...prev,
       continueLesson: { ...prev.continueLesson, progress: 100 },
@@ -861,6 +1103,7 @@ export const AppProvider = ({ children }) => {
 
   const saveClassAttendance = (classId, date, statusMap) => {
     const students = accounts.filter((a) => a.role === 'student' && a.classId === classId);
+    markLocalMutation(true);
     setAccountDataMap((prev) => {
       const next = { ...prev };
       students.forEach((a) => {
@@ -909,11 +1152,13 @@ export const AppProvider = ({ children }) => {
       'New homework assigned',
       value.title
     );
+    markLocalMutation(true);
     showToast('Homework assigned to class.');
     return { success: true, homework: value };
   };
 
   const submitHomework = (hwId, studentId, score) => {
+    markLocalMutation(true);
     setHomework((prev) =>
       prev.map((hw) =>
         hw.id === hwId
@@ -935,13 +1180,33 @@ export const AppProvider = ({ children }) => {
   };
 
   const toggleSyllabusUnit = (unitId) => {
+    const current = syllabusUnits.find((unit) => unit.id === unitId);
+    const nextUnit = current
+      ? { ...current, completed: !current.completed, updatedAt: new Date().toISOString().slice(0, 10) }
+      : null;
     setSyllabusUnits((prev) =>
       prev.map((unit) =>
         unit.id === unitId
-          ? { ...unit, completed: !unit.completed, updatedAt: new Date().toISOString().slice(0, 10) }
+          ? (nextUnit || { ...unit, completed: !unit.completed, updatedAt: new Date().toISOString().slice(0, 10) })
           : unit
       )
     );
+    markLocalMutation(false);
+    if (nextUnit && storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint(
+        'POST',
+        '/api/local/progress',
+        {
+          profileId: 'school',
+          itemType: 'syllabus',
+          itemId: unitId,
+          completed: nextUnit.completed,
+          progressPct: nextUnit.completed ? 100 : 0,
+          data: nextUnit,
+        },
+        { onOffline: markOffline }
+      );
+    }
     showToast('Syllabus progress updated.');
   };
 
@@ -961,26 +1226,40 @@ export const AppProvider = ({ children }) => {
       value.title,
       value.body
     );
+    markLocalMutation(true);
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint('POST', '/api/local/notices', value, { onOffline: markOffline });
+    }
     showToast('Notice published.');
   };
 
   const updateNotice = (id, patch) => {
+    markLocalMutation(true);
     setNotices((prev) => prev.map((notice) => (notice.id === id ? { ...notice, ...patch } : notice)));
     showToast('Notice updated.');
   };
 
   const deleteNotice = (id) => {
     setNotices((prev) => prev.filter((notice) => notice.id !== id));
+    markLocalMutation(false);
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint('DELETE', `/api/local/notices/${encodeURIComponent(id)}`, undefined, { onOffline: markOffline });
+    }
     showToast('Notice deleted.');
   };
 
   const addOrUpdateScholarship = (sch) => {
     const value = { ...sch, id: sch.id || `sch-${Date.now()}` };
     setScholarships((prev) => [value, ...prev.filter((item) => item.id !== value.id)]);
+    markLocalMutation(false);
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint('POST', '/api/local/scholarships', value, { onOffline: markOffline });
+    }
     showToast('Scholarship saved.');
   };
 
   const deleteScholarship = (id) => {
+    markLocalMutation(true);
     setScholarships((prev) => prev.filter((item) => item.id !== id));
     showToast('Scholarship deleted.');
   };
@@ -1022,6 +1301,10 @@ export const AppProvider = ({ children }) => {
     if (role === 'student') {
       setAccountDataMap((prev) => ({ ...prev, [account.id]: DEFAULT_STUDENT_DATA(account.name, account.className) }));
     }
+    markLocalMutation(role === 'student');
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint('POST', '/api/local/profiles', account, { onOffline: markOffline });
+    }
     showToast(`${account.name} added to ${schoolSettings.schoolName}.`);
     return { success: true, message: 'School user created.', account };
   };
@@ -1031,12 +1314,14 @@ export const AppProvider = ({ children }) => {
       showToast('You cannot deactivate your own account.', 'error');
       return false;
     }
+    markLocalMutation(true);
     setAccounts((prev) => prev.map((a) => (a.id === accountId ? { ...a, active: a.active === false } : a)));
     showToast('Account status updated.');
     return true;
   };
 
   const updateUserClasses = (accountId, patch) => {
+    markLocalMutation(true);
     setAccounts((prev) => prev.map((a) => (a.id === accountId ? { ...a, ...patch } : a)));
     showToast('User classes updated.');
   };
@@ -1067,6 +1352,15 @@ export const AppProvider = ({ children }) => {
     merged.attendanceThreshold = threshold;
     setSchoolSettings(merged);
     setAttendanceThreshold(threshold);
+    markLocalMutation(false);
+    if (storageModeRef.current === 'local-sqlite') {
+      void syncLocalEndpoint(
+        'PATCH',
+        '/api/local/settings',
+        { schoolSettings: merged, attendanceThreshold: threshold },
+        { onOffline: markOffline }
+      );
+    }
     showToast('School settings saved.');
     return { success: true };
   };
@@ -1082,6 +1376,7 @@ export const AppProvider = ({ children }) => {
         loginInstantDemo,
         signOut,
         schoolSettings, homework, notices, syllabusUnits, teacherTab, setTeacherTab, adminTab, setAdminTab,
+        storageMode,
         parentTab, setParentTab, selectedStudentDetailId, setSelectedStudentDetailId,
         teacherRemarks, addTeacherRemark,
         isNotFound, isMobileMenuOpen, setIsMobileMenuOpen, infoModal, openInfoModal, closeInfoModal, clearNotFound,

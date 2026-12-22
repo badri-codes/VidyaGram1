@@ -43,6 +43,7 @@ export const AdminDashboard = () => {
     syllabusUnits = [],
     accountDataMap,
     schoolSettings,
+    storageMode,
     adminTab = 'overview',
     setAdminTab,
     createSchoolUser,
@@ -1016,8 +1017,16 @@ export const AdminDashboard = () => {
                   <span>{settingsDraft.supportEmail}</span>
                 </a>
               </div>
-              <div className="pt-2 flex items-center gap-1.5 text-[#064E3B] dark:text-emerald-300 font-semibold">
-                <CheckCircle2 className="w-4 h-4 shrink-0" /> Clickable on phones and desktop
+              <div className="pt-2 flex items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-1.5 text-[#064E3B] dark:text-emerald-300 font-semibold">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" /> Clickable on phones and desktop
+                </span>
+                <span
+                  className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700/70 text-[#475569] dark:text-slate-300 whitespace-nowrap"
+                  title="Active school data persistence mode"
+                >
+                  {storageMode === 'local-sqlite' ? 'Local SQLite' : 'Browser Storage'}
+                </span>
               </div>
             </div>
           </div>
