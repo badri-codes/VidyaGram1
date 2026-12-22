@@ -9,7 +9,7 @@ import { DoubtSupportView } from './DoubtSupportView';
 import { Bot, HelpCircle } from 'lucide-react';
 
 export const DoubtsAIHubView = ({ forcedTab }) => {
-  const { activeRole, doubtsTab, setDoubtsTab, doubts } = useApp();
+  const { activeRole, doubtsTab, setDoubtsTab, doubts, t } = useApp();
   const activeTab = forcedTab || doubtsTab || 'ai';
   const openCount = doubts.filter((d) => d.status === 'open').length;
 
@@ -20,29 +20,29 @@ export const DoubtsAIHubView = ({ forcedTab }) => {
         <button
           type="button"
           onClick={() => setDoubtsTab('ai')}
-          className={`flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
+          className={`flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'ai'
               ? 'bg-[var(--vg-surface)] text-[var(--vg-accent-ink)]'
               : 'text-[var(--vg-ink-secondary)] hover:text-[var(--vg-ink-primary)]'
           }`}
         >
           <Bot className="w-4 h-4 shrink-0" />
-          <span>{activeRole === 'teacher' ? 'Lesson Helper' : 'Study Tutor'}</span>
+          <span className="truncate">{activeRole === 'teacher' ? t('lesson_helper') : t('study_tutor')}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setDoubtsTab('doubts')}
-          className={`flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
+          className={`flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'doubts'
-              ? 'bg-white dark:bg-[#0B1120] text-[#1D4ED8] dark:text-blue-300'
-              : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+              ? 'bg-[var(--vg-surface)] text-[var(--vg-accent-ink)]'
+              : 'text-[var(--vg-ink-secondary)] hover:text-[var(--vg-ink-primary)]'
           }`}
         >
           <HelpCircle className="w-4 h-4 shrink-0" />
-          <span>Teacher Doubts</span>
+          <span className="truncate">{t('teacher_doubts')}</span>
           {openCount > 0 && (
-            <span className="font-mono-data px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+            <span className="font-mono-data tabular-nums px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
               {openCount}
             </span>
           )}

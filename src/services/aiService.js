@@ -9,6 +9,57 @@ export const STUDENT_QUICK_PROMPTS = [
   { label: "📐 Solve quadratic equation step-by-step", prompt: "How do I solve 2x² + 5x - 3 = 0 step by step? Explain the logic clearly." }
 ];
 
+export function getStudentQuickPrompts(grade = 8, language = 'en') {
+  const g = Number(grade) || 8;
+  if (g <= 6) {
+    if (language === 'hi') {
+      return [
+        { label: '🍰 भिन्न को सरल तरीके से समझाएं', prompt: 'रोटी बांटने के उदाहरण से भिन्न (Fractions) को सरल तरीके से समझाएं।' },
+        { label: '🌿 पौधे कैसे बढ़ते हैं? (EVS)', prompt: 'पौधे अपना भोजन कैसे बनाते हैं और कैसे बढ़ते हैं? कक्षा 5 के लिए सरल भाषा में बताएं।' },
+        { label: '✖️ गुणा याद रखने की आसान ट्रिक', prompt: 'पहाड़े और गुणा (Multiplication) को जल्दी करने की आसान तरकीब बताएं।' },
+        { label: '📖 अंग्रेज़ी पढ़ने में मदद करें', prompt: 'मुझे रोज़ाना अंग्रेज़ी के 5 आसान शब्द और छोटे वाक्य पढ़ना सिखाएं।' },
+      ];
+    }
+    if (language === 'kn') {
+      return [
+        { label: '🍰 ಭಿನ್ನರಾಶಿಗಳನ್ನು ಸುಲಭವಾಗಿ ವಿವರಿಸಿ', prompt: 'ರೊಟ್ಟಿ ಹಂಚುವ ಉದಾಹರಣೆಯೊಂದಿಗೆ ಭಿನ್ನರಾಶಿಗಳನ್ನು (Fractions) ಸುಲಭವಾಗಿ ವಿವರಿಸಿ.' },
+        { label: '🌿 ಸಸ್ಯಗಳು ಹೇಗೆ ಬೆಳೆಯುತ್ತವೆ? (EVS)', prompt: 'ಸಸ್ಯಗಳು ಆಹಾರ ತಯಾರಿಸುವುದು ಮತ್ತು ಬೆಳೆಯುವುದು ಹೇಗೆ? 5ನೇ ತರಗತಿಗೆ ಸರಳವಾಗಿ ತಿಳಿಸಿ.' },
+        { label: '✖️ ಗುಣಾಕಾರದ ಸುಲಭ ತಂತ್ರಗಳು', prompt: 'ಮಗ್ಗಿ ಮತ್ತು ಗುಣಾಕಾರವನ್ನು (Multiplication) ಸುಲಭವಾಗಿ ಕಲಿಯುವ ತಂತ್ರ ತಿಳಿಸಿ.' },
+        { label: '📖 ಓದುವ ಅಭ್ಯಾಸಕ್ಕೆ ಸಹಾಯ ಮಾಡಿ', prompt: 'ಇಂಗ್ಲಿಷ್‌ನ 5 ಸರಳ ಪದಗಳು ಮತ್ತು ಸಣ್ಣ ವಾಕ್ಯಗಳನ್ನು ಓದಲು ಸಹಾಯ ಮಾಡಿ.' },
+      ];
+    }
+    return [
+      { label: '🍰 Explain Fractions simply', prompt: 'Explain Fractions simply with an everyday example like sharing a roti.' },
+      { label: '🌿 EVS: How plants make food', prompt: 'Explain how green plants grow and make their food for Class 5 EVS.' },
+      { label: '✖️ Multiplication tips', prompt: 'Teach me simple tricks to remember multiplication tables and multiply fast.' },
+      { label: '📖 Reading help', prompt: 'Give me 5 easy English words and short sentences to practise reading today.' },
+    ];
+  }
+
+  if (language === 'hi') {
+    return [
+      { label: '💡 ओम का नियम समझाएं', prompt: "Can you explain Ohm's Law with a simple real-life analogy like water flowing in a pipe?" },
+      { label: '🔎 किरण प्रकाशिकी (Ray Optics)', prompt: 'अवतल और उत्तल दर्पण से बनने वाले प्रतिबिंबों को सरल उदाहरण से समझाएं।' },
+      { label: '🧪 अम्ल और क्षार (pH)', prompt: 'अम्ल, क्षार और उदासीन विलयन क्या होते हैं? pH स्केल से समझाएं।' },
+      { label: '🌱 प्रकाश संश्लेषण कैसे होता है?', prompt: 'Explain the process of photosynthesis step-by-step for school Biology.' },
+    ];
+  }
+  if (language === 'kn') {
+    return [
+      { label: '💡 ಓಮ್ ನಿಯಮ ವಿವರಿಸಿ', prompt: "Can you explain Ohm's Law with a simple real-life analogy like water flowing in a pipe?" },
+      { label: '🔎 ಬೆಳಕಿನ ಪ್ರತಿಫಲನ (Ray Optics)', prompt: 'ನಿಮ್ನ ಮತ್ತು ಪೀನ ದರ್ಪಣಗಳಲ್ಲಿ ಪ್ರತಿಬಿಂಬ ಹೇಗೆ ಉಂಟಾಗುತ್ತದೆ ಎಂದು ಸರಳವಾಗಿ ವಿವರಿಸಿ.' },
+      { label: '🧪 ಆಮ್ಲಗಳು ಮತ್ತು ಪ್ರತ್ಯಾಮ್ಲಗಳು', prompt: 'ಆಮ್ಲ, ಪ್ರತ್ಯಾಮ್ಲ ಮತ್ತು ತಟಸ್ಥ ದ್ರಾವಣಗಳನ್ನು pH ಮಾಪಕದ ಮೂಲಕ ವಿವರಿಸಿ.' },
+      { label: '🌱 ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ ಹೇಗೆ ನಡೆಯುತ್ತದೆ?', prompt: 'Explain the process of photosynthesis step-by-step for school Biology.' },
+    ];
+  }
+  return [
+    { label: "💡 Ohm's Law analogy", prompt: "Can you explain Ohm's Law with a simple real-life analogy like water flowing in a pipe?" },
+    { label: '🔎 Ray Optics basics', prompt: 'Explain image formation by concave mirrors and convex lenses simply.' },
+    { label: '🧪 Acids, Bases & pH', prompt: 'Explain acids, bases, and neutral solutions using the pH scale and everyday items.' },
+    { label: '🌱 Photosynthesis steps', prompt: 'Explain the process of photosynthesis step-by-step for school Biology.' },
+  ];
+}
+
 export const TEACHER_QUICK_PROMPTS = [
   { label: "📋 Draft 45-min Lesson Plan", type: "lesson_plan", prompt: "Draft a 45-minute lesson plan for Science on 'Structure of the Atom' with 5E model." },
   { label: "❓ Generate 5 MCQs", type: "mcq_gen", prompt: "Generate 5 multiple-choice questions on Light Reflection and Refraction with 4 options, correct answer, and explanation." },
@@ -202,6 +253,7 @@ export async function requestAITutorReply({ message, history = [], grade = 8, su
   const localReply = () => ({
     ...generateStudentAIResponse(message || '', { grade, language }),
     source: 'offline',
+    noticeKey: 'ai_offline_backup',
     notice: 'You are using the offline NCERT tutor.'
   });
 
@@ -218,8 +270,8 @@ export async function requestAITutorReply({ message, history = [], grade = 8, su
     if (data?.reply && !data.fallback) {
       return { text: data.reply, source: 'live', notice: data.notice || null, provider: data.provider };
     }
-    return { ...localReply(), source: 'fallback', notice: data?.notice || 'Live AI is unavailable; showing a local tutor response.' };
+    return { ...localReply(), source: 'fallback', noticeKey: 'ai_live_unavailable', notice: data?.notice || 'Live AI is unavailable; showing a local tutor response.' };
   } catch {
-    return { ...localReply(), source: 'fallback', notice: 'Live AI is unavailable; showing a local tutor response.' };
+    return { ...localReply(), source: 'fallback', noticeKey: 'ai_live_unavailable', notice: 'Live AI is unavailable; showing a local tutor response.' };
   }
 }

@@ -168,7 +168,7 @@ function LabWorkbench({ lab, onBack }) {
       <div className="clay-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Button variant="secondary" size="sm" leftIcon={ArrowLeft} onClick={() => { stopSpeech(); onBack(); }}>
-            Lab Hub
+            {t('lab_hub')}
           </Button>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -341,11 +341,11 @@ function LabWorkbench({ lab, onBack }) {
               {/* Prominent Experiment Toolbar with Full-Scale Launch */}
               <div className="clay-card px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
-                    Step 3 · {t('lab_step_bench', 'Lab Bench')}
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    {t('lab_step_bench')}
                   </div>
-                  <div className="text-xs text-[#475569] font-medium">
-                    Logged readings: <strong className="font-mono-data text-[#0F172A]">{shell.observations.length}</strong>
+                  <div className="text-xs text-[var(--vg-ink-secondary)] font-medium">
+                    {t('lab_logged_readings')}: <strong className="font-mono-data tabular-nums text-[var(--vg-ink-primary)]">{shell.observations.length}</strong>
                   </div>
                 </div>
                 <Button
@@ -469,10 +469,10 @@ function LabWorkbench({ lab, onBack }) {
               {shell.observations.length === 0 ? (
                 <div className="clay-amber p-5 text-center space-y-3">
                   <p className="text-sm font-semibold">
-                    No readings logged yet. Run a trial on the Lab Bench and click <strong>Log Reading</strong>.
+                    {t('lab_no_readings')}
                   </p>
                   <Button size="sm" onClick={() => shell.goToStep(2)}>
-                    Go to Lab Bench
+                    {t('lab_go_bench')}
                   </Button>
                 </div>
               ) : (
@@ -622,8 +622,8 @@ function LabWorkbench({ lab, onBack }) {
         <aside className={`${shell.currentStep === 2 ? 'lg:col-span-12' : 'lg:col-span-4'} clay-card p-5 space-y-4`}>
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
             <div className="flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-[#1D4ED8]" />
-              <h3 className="font-display font-bold text-base text-[#0F172A]">Lab Protocol</h3>
+              <ClipboardList className="w-4 h-4 text-[var(--vg-accent-ink)]" />
+              <h3 className="font-display font-bold text-base text-[var(--vg-ink-primary)]">{t('lab_protocol')}</h3>
             </div>
             <span className="font-mono-data text-xs font-bold text-[#475569]">
               Step {shell.currentStep + 1}/5
@@ -730,32 +730,42 @@ export const VirtualLabsView = () => {
   return (
     <div className="space-y-6 pb-8">
       {/* Compact Header — opens directly into filters and experiments */}
-      <header className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/10">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50">
-          {t('nav_virtual_labs', 'Virtual Labs')}
+      <header className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[var(--vg-border-hairline)]">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink-primary)]">
+          {t('nav_virtual_labs')}
         </h1>
-        <span className="font-mono-data text-xs sm:text-sm font-medium text-[#475569] dark:text-slate-400">
-          {completedLabs.length}/{NCERT_LABS.length} completed
+        <span className="font-mono-data tabular-nums text-xs sm:text-sm font-medium text-[var(--vg-ink-secondary)]">
+          {completedLabs.length}/{NCERT_LABS.length} {t('lab_completed_count')}
         </span>
       </header>
 
       {/* Compact Filter Pills */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          {SUBJECT_FILTERS.map((subj) => (
-            <button
-              key={subj}
-              type="button"
-              onClick={() => setSubjectFilter(subj)}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
-                subjectFilter === subj
-                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                  : 'bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              {subj}
-            </button>
-          ))}
+          {SUBJECT_FILTERS.map((subj) => {
+            const label =
+              subj === 'All'
+                ? t('all')
+                : subj === 'Physics'
+                  ? t('subj_physics')
+                  : subj === 'Chemistry'
+                    ? t('subj_chemistry')
+                    : t('subj_biology');
+            return (
+              <button
+                key={subj}
+                type="button"
+                onClick={() => setSubjectFilter(subj)}
+                className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
+                  subjectFilter === subj
+                    ? 'vg-bg-accent border-[var(--vg-accent)]'
+                    : 'bg-[var(--vg-surface)] text-[var(--vg-ink-secondary)] border-[var(--vg-border-hairline)] hover:bg-[var(--vg-surface-elevated)]'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -764,13 +774,13 @@ export const VirtualLabsView = () => {
               key={cls}
               type="button"
               onClick={() => setClassFilter(cls)}
-              className={`min-h-[38px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
+              className={`min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
                 classFilter === cls
-                  ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                  : 'bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-emerald-700 text-white border-emerald-700'
+                  : 'bg-[var(--vg-surface)] text-[var(--vg-ink-secondary)] border-[var(--vg-border-hairline)] hover:bg-[var(--vg-surface-elevated)]'
               }`}
             >
-              {cls}
+              {cls === 'All' ? t('all') : cls}
             </button>
           ))}
         </div>

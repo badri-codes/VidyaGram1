@@ -81,27 +81,27 @@ export const Sidebar = ({ onOpenAuthModal }) => {
 
   // STRICT Parent Monitoring-Only Navigation (4 tabs)
   const parentItems = [
-    { id: 'p-overview', label: 'Overview', icon: ShieldCheck, active: parentTab === 'overview', onClick: () => { setCurrentView('dashboard'); setParentTab('overview'); } },
-    { id: 'p-attendance', label: 'Attendance', icon: CalendarCheck, active: parentTab === 'attendance', onClick: () => { setCurrentView('dashboard'); setParentTab('attendance'); } },
-    { id: 'p-marks', label: 'Marks', icon: GraduationCap, active: parentTab === 'marks', onClick: () => { setCurrentView('dashboard'); setParentTab('marks'); } },
-    { id: 'p-notices', label: 'Notices', icon: BellRing, active: parentTab === 'notices', onClick: () => { setCurrentView('dashboard'); setParentTab('notices'); } },
+    { id: 'p-overview', label: t('parent_tab_overview'), icon: ShieldCheck, active: parentTab === 'overview', onClick: () => { setCurrentView('dashboard'); setParentTab('overview'); } },
+    { id: 'p-attendance', label: t('parent_tab_attendance'), icon: CalendarCheck, active: parentTab === 'attendance', onClick: () => { setCurrentView('dashboard'); setParentTab('attendance'); } },
+    { id: 'p-marks', label: t('parent_tab_marks'), icon: GraduationCap, active: parentTab === 'marks', onClick: () => { setCurrentView('dashboard'); setParentTab('marks'); } },
+    { id: 'p-notices', label: t('parent_tab_notices'), icon: BellRing, active: parentTab === 'notices', onClick: () => { setCurrentView('dashboard'); setParentTab('notices'); } },
   ];
 
   // Teacher Navigation (5 tabs including dedicated Students page)
   const teacherItems = [
-    { id: 't-overview', label: 'Overview', icon: Home, active: currentView === 'dashboard' && teacherTab === 'overview', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('overview'); } },
-    { id: 't-students', label: 'Students', icon: Users, active: currentView === 'dashboard' && teacherTab === 'students', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('students'); } },
-    { id: 't-attendance', label: 'Attendance', icon: CalendarCheck, active: currentView === 'dashboard' && teacherTab === 'attendance', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('attendance'); } },
-    { id: 't-doubts', label: 'Doubts', icon: MessageCircleQuestion, active: currentView === 'dashboard' && teacherTab === 'doubts', badge: openDoubts || undefined, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('doubts'); } },
-    { id: 't-more', label: 'More', icon: LayoutGrid, active: (currentView === 'dashboard' && teacherTab === 'more') || currentView !== 'dashboard', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('more'); } },
+    { id: 't-overview', label: t('teacher_tab_overview'), icon: Home, active: currentView === 'dashboard' && teacherTab === 'overview', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('overview'); } },
+    { id: 't-students', label: t('teacher_tab_students'), icon: Users, active: currentView === 'dashboard' && teacherTab === 'students', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('students'); } },
+    { id: 't-attendance', label: t('teacher_tab_attendance'), icon: CalendarCheck, active: currentView === 'dashboard' && teacherTab === 'attendance', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('attendance'); } },
+    { id: 't-doubts', label: t('teacher_tab_doubts'), icon: MessageCircleQuestion, active: currentView === 'dashboard' && teacherTab === 'doubts', badge: openDoubts || undefined, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('doubts'); } },
+    { id: 't-more', label: t('teacher_tab_more'), icon: LayoutGrid, active: (currentView === 'dashboard' && teacherTab === 'more') || currentView !== 'dashboard', onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('more'); } },
   ];
 
   const adminItems = [
-    { id: 'a-overview', label: 'Overview', icon: BarChart3, active: currentView === 'dashboard' && adminTab === 'overview', onClick: () => { setCurrentView('dashboard'); setAdminTab('overview'); } },
-    { id: 'a-users', label: 'Users', icon: Users, active: currentView === 'dashboard' && adminTab === 'users', onClick: () => { setCurrentView('dashboard'); setAdminTab('users'); } },
-    { id: 'a-academics', label: 'Academics', icon: BookOpen, active: currentView === 'dashboard' && adminTab === 'academics', onClick: () => { setCurrentView('dashboard'); setAdminTab('academics'); } },
-    { id: 'a-notices', label: 'Notices', icon: BellRing, active: currentView === 'dashboard' && adminTab === 'notices', onClick: () => { setCurrentView('dashboard'); setAdminTab('notices'); } },
-    { id: 'a-settings', label: 'Settings', icon: Settings, active: currentView === 'dashboard' && adminTab === 'settings', onClick: () => { setCurrentView('dashboard'); setAdminTab('settings'); } },
+    { id: 'a-overview', label: t('admin_tab_overview'), icon: BarChart3, active: currentView === 'dashboard' && adminTab === 'overview', onClick: () => { setCurrentView('dashboard'); setAdminTab('overview'); } },
+    { id: 'a-users', label: t('admin_tab_users'), icon: Users, active: currentView === 'dashboard' && adminTab === 'users', onClick: () => { setCurrentView('dashboard'); setAdminTab('users'); } },
+    { id: 'a-academics', label: t('admin_tab_academics'), icon: BookOpen, active: currentView === 'dashboard' && adminTab === 'academics', onClick: () => { setCurrentView('dashboard'); setAdminTab('academics'); } },
+    { id: 'a-notices', label: t('admin_tab_notices'), icon: BellRing, active: currentView === 'dashboard' && adminTab === 'notices', onClick: () => { setCurrentView('dashboard'); setAdminTab('notices'); } },
+    { id: 'a-settings', label: t('admin_tab_settings'), icon: Settings, active: currentView === 'dashboard' && adminTab === 'settings', onClick: () => { setCurrentView('dashboard'); setAdminTab('settings'); } },
   ];
 
   const navItems =
@@ -121,8 +121,8 @@ export const Sidebar = ({ onOpenAuthModal }) => {
           onClick={() => (goToRoleHome ? goToRoleHome() : setCurrentView('dashboard'))}
           className="w-full text-left px-2 py-1 hover:opacity-80 transition-opacity"
         >
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-slate-400">
-            {activeRole} Workspace
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--vg-ink-secondary)]">
+            {activeRole === 'student' ? t('role_student') : activeRole === 'teacher' ? t('role_teacher_short') : activeRole === 'parent' ? t('role_parent_short') : t('role_admin_short')} · {t('workspace_label')}
           </div>
           <div className="text-xs font-medium text-[#0F172A] dark:text-slate-200 truncate">
             {currentUser.school}

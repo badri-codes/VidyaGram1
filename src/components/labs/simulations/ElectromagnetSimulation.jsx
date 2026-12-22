@@ -99,7 +99,7 @@ export default function ElectromagnetSimulation({
       </div>
 
       {/* Interactive SVG Stage */}
-      <div className="bg-slate-50 dark:bg-black/40 px-2 py-2 sm:px-4 sm:py-3">
+      <div className="bg-[var(--vg-lab-bg)] px-2 py-2 sm:px-4 sm:py-3">
         <svg
           viewBox="0 0 540 285"
           role="img"
@@ -187,7 +187,7 @@ export default function ElectromagnetSimulation({
             className="cursor-pointer"
           >
             <circle cx="0" cy="0" r="28" fill="white" stroke="#334155" strokeWidth="3" />
-            <text x="0" y="-15" textAnchor="middle" fontSize="8" fontWeight="700" fill="#64748b">N</text>
+            <text x="0" y="-15" textAnchor="middle" fontSize="8" fontWeight="700" fill="#334155">N</text>
             <g
               style={{
                 transform: `rotate(${compassAngle}deg)`,

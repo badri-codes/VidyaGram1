@@ -57,6 +57,9 @@ export const StudentDashboard = () => {
   const [speechNotice, setSpeechNotice] = useState('');
   const [lessonOpen, setLessonOpen] = useState(false);
 
+  const gradeNum = parseInt(String(currentUser.className || '8').replace(/\D/g, ''), 10) || 8;
+  const isLowerGrade = gradeNum <= 7;
+
   const avgSyllabusPct = subjects.length
     ? Math.round(subjects.reduce((sum, s) => sum + (s.progress || 0), 0) / subjects.length)
     : currentUser.overallProgress || 0;
@@ -130,51 +133,55 @@ export const StudentDashboard = () => {
       )}
 
       {/* Clean Minimal 2-Column Metric Strip separated by a hairline */}
-      <section className="grid grid-cols-2 border-y border-slate-200/80 dark:border-white/10 py-4 divide-x divide-slate-200/80 dark:divide-white/10">
+      <section className="grid grid-cols-2 border-y border-[var(--vg-border-hairline)] py-4 divide-x divide-[var(--vg-border-hairline)]">
         <button
           type="button"
           onClick={() => setCurrentView('attendance')}
-          className="pr-4 text-left hover:opacity-80 transition-opacity"
+          className="pr-4 text-left hover:opacity-80 transition-opacity min-w-0"
         >
-          <span className="text-xs font-medium text-[#475569] dark:text-slate-400 block">
-            {t('attendance_rate', 'Attendance')}
+          <span className="text-xs font-medium text-[var(--vg-ink-secondary)] block break-words">
+            {t('attendance_rate')}
           </span>
-          <span className="font-mono-data text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5 block">
+          <span className="font-mono-data tabular-nums text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink-primary)] mt-0.5 block">
             {attendanceStats.rate}%
           </span>
-          <span className="text-[11px] text-[#0F766E] dark:text-emerald-400 font-medium">
-            {attendanceStats.present}/{attendanceStats.total} days present
+          <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium break-words">
+            <span className="font-mono-data tabular-nums">{attendanceStats.present}/{attendanceStats.total}</span> {t('days_present_label')}
           </span>
         </button>
 
         <button
           type="button"
           onClick={() => setCurrentView('marks')}
-          className="pl-5 text-left hover:opacity-80 transition-opacity"
+          className="pl-5 text-left hover:opacity-80 transition-opacity min-w-0"
         >
-          <span className="text-xs font-medium text-[#475569] dark:text-slate-400 block">
-            {t('learning_progress', 'Syllabus Progress')}
+          <span className="text-xs font-medium text-[var(--vg-ink-secondary)] block break-words">
+            {t('learning_progress')}
           </span>
-          <span className="font-mono-data text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5 block">
+          <span className="font-mono-data tabular-nums text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink-primary)] mt-0.5 block">
             {avgSyllabusPct}%
           </span>
-          <span className="text-[11px] text-[#1D4ED8] dark:text-blue-400 font-medium">
-            {completedLabs.length}/8 labs completed
+          <span className="text-[11px] text-[var(--vg-accent-ink)] font-medium break-words">
+            {isLowerGrade ? (
+              <>{t('labs_completed_high_school')} (8) · {t('labs_optional_hint')}</>
+            ) : (
+              <><span className="font-mono-data tabular-nums">{completedLabs.length}/8</span> {t('labs_completed_short')}</>
+            )}
           </span>
         </button>
       </section>
 
       {/* Flat Continue Offline Lesson Row */}
-      <section className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="p-4 rounded-2xl bg-[var(--vg-accent-soft)] border border-[var(--vg-border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#1D4ED8] dark:text-blue-300">
-            {t('continue_offline', 'Continue Offline Lesson')} · {continueLesson.subject}
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--vg-accent-ink)] break-words">
+            {t('continue_offline')} · {continueLesson.subject}
           </div>
-          <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-slate-50 truncate">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[var(--vg-ink-primary)] break-words">
             {continueLesson.title}
           </h2>
-          <p className="text-xs text-[#475569] dark:text-slate-300 font-mono-data">
-            {continueLesson.duration} · {continueLesson.progress}% complete
+          <p className="text-xs text-[var(--vg-ink-secondary)] font-mono-data tabular-nums">
+            {continueLesson.duration} · {continueLesson.progress}% {t('complete_pct')}
           </p>
         </div>
 
@@ -184,9 +191,9 @@ export const StudentDashboard = () => {
             variant="primary"
             leftIcon={Play}
             onClick={() => setLessonOpen(true)}
-            className="min-h-[42px]"
+            className="min-h-[44px]"
           >
-            Resume
+            {t('resume_btn')}
           </Button>
           <button
             type="button"
@@ -196,8 +203,8 @@ export const StudentDashboard = () => {
                 `${continueLesson.subject}. ${continueLesson.title}. ${continueLesson.summary || ''}`
               )
             }
-            aria-label="Listen to lesson summary"
-            className="w-10 h-10 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-white/15 text-[#0F172A] dark:text-slate-100 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700"
+            aria-label={t('listen_audio')}
+            className="w-11 h-11 rounded-xl bg-[var(--vg-surface)] border border-[var(--vg-border-hairline)] text-[var(--vg-ink-primary)] flex items-center justify-center hover:bg-[var(--vg-surface-elevated)]"
           >
             {speakingId === 'continue' ? (
               <Square className="w-3.5 h-3.5 fill-current" />
@@ -208,24 +215,24 @@ export const StudentDashboard = () => {
         </div>
       </section>
 
-      {/* Clean Vertical My Syllabus List (heading strip + generous separation) */}
+      {/* Clean Vertical My Syllabus List */}
       <section className="mt-8 space-y-3">
         <SectionHeadingStrip
-          title={t('my_syllabus', 'My Syllabus')}
+          title={t('my_syllabus')}
           icon={BookOpen}
           tone="blue"
           right={
             <button
               type="button"
               onClick={() => setCurrentView('learn')}
-              className="text-xs sm:text-sm font-semibold text-[#1D4ED8] dark:text-blue-300 hover:underline min-h-[32px]"
+              className="text-xs sm:text-sm font-semibold text-[var(--vg-accent-ink)] hover:underline min-h-[36px]"
             >
-              All Materials →
+              {t('all_materials')} →
             </button>
           }
         />
 
-        <div className="divide-y divide-slate-200/80 dark:divide-white/10">
+        <div className="divide-y divide-[var(--vg-border-hairline)]">
           {subjects.map((subj) => {
             const syllabus = getSyllabusForSubject(subj.id, subj.name);
             const totalChapters = syllabus?.chapters?.length || subj.totalLessons || 10;
@@ -241,32 +248,32 @@ export const StudentDashboard = () => {
                 key={subj.id}
                 type="button"
                 onClick={() => openSubject(subj.id)}
-                className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors rounded-lg px-1"
+                className="w-full py-3.5 min-h-[56px] flex items-center justify-between gap-3 text-left hover:bg-[var(--vg-surface-elevated)] transition-colors rounded-lg px-1"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <span className={`w-10 h-10 rounded-xl text-lg flex items-center justify-center shrink-0 ${iconBg}`}>
                     {subj.icon || '📘'}
                   </span>
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-semibold text-sm text-[#0F172A] dark:text-slate-50 truncate">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <span className="font-semibold text-sm text-[var(--vg-ink-primary)] break-words min-w-0">
                         {subj.name}
                       </span>
-                      <span className="font-mono-data text-[11px] font-medium text-[#475569] dark:text-slate-400 shrink-0">
-                        {chaptersDone}/{totalChapters} Chapters
+                      <span className="font-mono-data tabular-nums text-[11px] font-medium text-[var(--vg-ink-secondary)] shrink-0">
+                        {chaptersDone}/{totalChapters} {t('chapters_label')}
                       </span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                      <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div className="flex-1 h-1.5 rounded-full bg-[var(--vg-surface-elevated)] overflow-hidden">
                         <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
                       </div>
-                      <span className="text-[11px] text-[#475569] dark:text-slate-400 truncate hidden sm:inline max-w-[140px]">
-                        {subj.teacher || 'School Faculty'}
+                      <span className="text-[11px] text-[var(--vg-ink-secondary)] truncate hidden sm:inline max-w-[140px]">
+                        {subj.teacher || t('school_faculty')}
                       </span>
                     </div>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+                <ChevronRight className="w-4 h-4 text-[var(--vg-ink-secondary)] shrink-0" />
               </button>
             );
           })}
@@ -277,41 +284,41 @@ export const StudentDashboard = () => {
       {classHomework.length > 0 && (
         <section className="mt-8 space-y-3">
           <SectionHeadingStrip
-            title="Homework"
+            title={t('homework_title')}
             icon={ClipboardList}
             tone="emerald"
             right={
-              <span className="text-xs font-mono-data font-bold text-[#064E3B] dark:text-emerald-300">
-                {classHomework.length} assigned
+              <span className="text-xs font-mono-data tabular-nums font-bold text-emerald-800 dark:text-emerald-300">
+                {classHomework.length} {t('assigned_label')}
               </span>
             }
           />
 
-          <div className="divide-y divide-slate-200/80 dark:divide-white/10">
+          <div className="divide-y divide-[var(--vg-border-hairline)]">
             {classHomework.map((hw) => {
               const isDone = Boolean(hw.submissions?.[currentUser.id]);
               return (
                 <div key={hw.id} className="py-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0F172A] dark:text-slate-50 truncate">
+                    <div className="text-sm font-semibold text-[var(--vg-ink-primary)] break-words">
                       {hw.title}
                     </div>
-                    <div className="text-xs text-[#475569] dark:text-slate-400 font-mono-data">
-                      {hw.subject} · Due {hw.dueDate}
+                    <div className="text-xs text-[var(--vg-ink-secondary)] font-mono-data tabular-nums">
+                      {hw.subject} · {t('due_label')} {hw.dueDate}
                     </div>
                   </div>
                   {isDone ? (
                     <span className="shrink-0 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                      Done ✓
+                      {t('done_check')}
                     </span>
                   ) : (
                     <Button
                       size="sm"
                       variant="secondary"
                       onClick={() => submitHomework?.(hw.id, currentUser.id, 90)}
-                      className="shrink-0"
+                      className="shrink-0 min-h-[44px]"
                     >
-                      Mark Done
+                      {t('mark_done')}
                     </Button>
                   )}
                 </div>
@@ -325,30 +332,30 @@ export const StudentDashboard = () => {
       {studentNotices.length > 0 && (
         <section className="mt-8 space-y-3">
           <SectionHeadingStrip
-            title="School Notices"
+            title={t('school_notices')}
             icon={BellRing}
             tone="amber"
             right={
               <button
                 type="button"
                 onClick={() => setCurrentView('scholarships')}
-                className="text-xs sm:text-sm font-semibold text-[#C2410C] dark:text-amber-300 hover:underline min-h-[32px]"
+                className="text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-300 hover:underline min-h-[36px]"
               >
-                Scholarships →
+                {t('scholarships_link')} →
               </button>
             }
           />
 
-          <div className="divide-y divide-slate-200/80 dark:divide-white/10">
+          <div className="divide-y divide-[var(--vg-border-hairline)]">
             {studentNotices.map((n) => (
               <div key={n.id} className="py-3.5 space-y-0.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#0F172A] dark:text-slate-50">{n.title}</span>
-                  <span className="text-[11px] font-mono-data text-[#475569] dark:text-slate-400 shrink-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold text-[var(--vg-ink-primary)] break-words">{n.title}</span>
+                  <span className="text-[11px] font-mono-data tabular-nums text-[var(--vg-ink-secondary)] shrink-0">
                     {n.date}
                   </span>
                 </div>
-                <p className="text-xs text-[#475569] dark:text-slate-400 leading-relaxed">{n.body}</p>
+                <p className="text-xs text-[var(--vg-ink-secondary)] leading-relaxed break-words">{n.body}</p>
               </div>
             ))}
           </div>
@@ -368,12 +375,12 @@ export const StudentDashboard = () => {
             className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 max-w-lg w-full rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto vg-sheet-enter"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 dark:border-white/10 pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--vg-border-hairline)] pb-3">
               <div>
-                <span className="font-mono-data text-[11px] font-semibold uppercase tracking-wide text-[#1D4ED8] dark:text-blue-400">
-                  Offline Lesson · {continueLesson.size}
+                <span className="font-mono-data text-[11px] font-semibold uppercase tracking-wide text-[var(--vg-accent-ink)]">
+                  {t('offline_lesson_tag')} · {continueLesson.size}
                 </span>
-                <h3 className="font-display text-lg font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5">
+                <h3 className="font-display text-lg font-extrabold text-[var(--vg-ink-primary)] mt-0.5">
                   {continueLesson.subject}: {continueLesson.title}
                 </h3>
               </div>
@@ -383,27 +390,27 @@ export const StudentDashboard = () => {
                   stopSpeech();
                   setLessonOpen(false);
                 }}
-                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-[#0F172A] dark:text-white flex items-center justify-center shrink-0"
-                aria-label="Close lesson"
+                className="w-11 h-11 rounded-full bg-[var(--vg-surface-elevated)] text-[var(--vg-ink-primary)] flex items-center justify-center shrink-0"
+                aria-label={t('close')}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-1.5 text-sm">
-              <div className="font-semibold text-[#0F172A] dark:text-slate-100 flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" />
-                <span>Quick Notes</span>
+              <div className="font-semibold text-[var(--vg-ink-primary)] flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4 text-[var(--vg-accent-ink)]" />
+                <span>{t('quick_notes')}</span>
               </div>
-              <p className="font-reading text-[#475569] dark:text-slate-300 leading-relaxed">
+              <p className="font-reading text-[var(--vg-ink-secondary)] leading-relaxed">
                 {continueLesson.summary}
               </p>
             </div>
 
-            <div className="divide-y divide-slate-200/70 dark:divide-white/10 border-t border-slate-200/70 dark:border-white/10">
+            <div className="divide-y divide-[var(--vg-border-hairline)] border-t border-[var(--vg-border-hairline)]">
               {(continueLesson.keyPoints || []).map((pt, idx) => (
-                <div key={idx} className="py-2.5 text-sm text-[#0F172A] dark:text-slate-200 flex gap-2.5">
-                  <span className="font-mono-data text-xs font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0 mt-0.5">
+                <div key={idx} className="py-2.5 text-sm text-[var(--vg-ink-primary)] flex gap-2.5">
+                  <span className="font-mono-data text-xs font-bold text-[var(--vg-accent-ink)] shrink-0 mt-0.5">
                     0{idx + 1}
                   </span>
                   <span className="font-reading">{pt}</span>
@@ -423,7 +430,7 @@ export const StudentDashboard = () => {
                   )
                 }
               >
-                {speakingId === 'modal-lesson' ? t('stop_audio', 'Stop Audio') : t('listen_audio', 'Listen')}
+                {speakingId === 'modal-lesson' ? t('stop_audio') : t('listen_audio')}
               </Button>
               <Button
                 className="flex-1"
@@ -433,7 +440,7 @@ export const StudentDashboard = () => {
                   setLessonOpen(false);
                 }}
               >
-                Mark Complete
+                {t('mark_complete')}
               </Button>
             </div>
           </div>

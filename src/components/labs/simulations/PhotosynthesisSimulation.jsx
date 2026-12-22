@@ -105,7 +105,7 @@ export default function PhotosynthesisSimulation({
         </div>
 
         {/* Interactive SVG Stage */}
-        <div className="bg-slate-50 dark:bg-black/40 px-2 py-2 sm:px-4 sm:py-3">
+        <div className="bg-[var(--vg-lab-bg)] px-2 py-2 sm:px-4 sm:py-3">
           <svg
             viewBox="0 0 500 290"
             preserveAspectRatio="xMidYMid meet"
@@ -128,7 +128,7 @@ export default function PhotosynthesisSimulation({
               <circle cx="430" cy="64" r="22" fill={light > 10 ? '#facc15' : '#cbd5e1'} opacity={0.4 + lightRate * 0.6} />
               <circle cx="430" cy="64" r="11" fill={light > 10 ? '#fef08a' : '#e2e8f0'} />
               <text x="430" y="104" textAnchor="middle" fontSize="11" fontWeight="700" fill="#854d0e">{light}%</text>
-              <text x="430" y="118" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#64748b">Tap</text>
+              <text x="430" y="118" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#334155">Tap</text>
             </g>
 
             {/* Water beaker */}

@@ -30,6 +30,7 @@ export const ParentDashboard = () => {
     parentTab = 'overview',
     setParentTab,
     showToast,
+    t,
   } = useApp();
 
   const linkedIds = currentUser.linkedChildIds;
@@ -78,32 +79,32 @@ export const ParentDashboard = () => {
   );
 
   const tabs = [
-    { id: 'overview', label: 'Overview', icon: ShieldCheck },
-    { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
-    { id: 'marks', label: 'Marks', icon: GraduationCap },
-    { id: 'notices', label: 'Notices', icon: BellRing },
+    { id: 'overview', label: t('parent_tab_overview'), icon: ShieldCheck },
+    { id: 'attendance', label: t('parent_tab_attendance'), icon: CalendarCheck },
+    { id: 'marks', label: t('parent_tab_marks'), icon: GraduationCap },
+    { id: 'notices', label: t('parent_tab_notices'), icon: BellRing },
   ];
 
   return (
     <div className="space-y-6">
       {/* Compact Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-white/10">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--vg-border-hairline)]">
         <div>
-          <p className="text-xs font-medium text-[#475569] dark:text-slate-400">
-            Parent Portal · {schoolSettings?.schoolName || currentUser.school}
+          <p className="text-xs font-medium text-[var(--vg-ink-secondary)]">
+            {t('parent_portal')} · {schoolSettings?.schoolName || currentUser.school}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5">
-            Namaste, {currentUser.name.split(' ')[0]}
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink-primary)] mt-0.5">
+            {t('welcome_back')}, {currentUser.name.split(' ')[0]}
           </h1>
         </div>
 
         <a
           href={`tel:${teacherPhone}`}
-          onClick={() => showToast?.(`Calling class teacher (${teacherPhoneDisplay})`, 'info')}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors shrink-0 self-start sm:self-auto"
+          onClick={() => showToast?.(`${t('call_teacher')} (${teacherPhoneDisplay})`, 'info')}
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl vg-bg-accent text-sm font-semibold hover:opacity-90 transition-opacity shrink-0 self-start sm:self-auto"
         >
           <Phone className="w-4 h-4 shrink-0" />
-          <span>Call Teacher</span>
+          <span>{t('call_teacher')}</span>
         </a>
       </header>
 
@@ -160,32 +161,32 @@ export const ParentDashboard = () => {
       {parentTab === 'overview' && selectedChild && (
         <div className="space-y-6">
           {/* Flat 2-column Summary Strip */}
-          <section className="grid grid-cols-2 border-y border-slate-200/80 dark:border-white/10 py-4 divide-x divide-slate-200/80 dark:divide-white/10">
+          <section className="grid grid-cols-2 border-y border-[var(--vg-border-hairline)] py-4 divide-x divide-[var(--vg-border-hairline)]">
             <button
               type="button"
               onClick={() => setParentTab('attendance')}
-              className="pr-4 text-left hover:opacity-80 transition-opacity"
+              className="pr-4 text-left hover:opacity-80 transition-opacity min-w-0"
             >
-              <span className="text-xs font-medium text-[#475569] dark:text-slate-400 block">Attendance</span>
-              <span className="font-mono-data text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5 block">
+              <span className="text-xs font-medium text-[var(--vg-ink-secondary)] block">{t('attendance_rate')}</span>
+              <span className="font-mono-data tabular-nums text-3xl font-extrabold text-[var(--vg-ink-primary)] mt-0.5 block">
                 {attRate}%
               </span>
-              <span className="text-xs font-medium text-[#0F766E] dark:text-emerald-400">
-                {presentCount}/{records.length} days present
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                <span className="font-mono-data tabular-nums">{presentCount}/{records.length}</span> {t('days_present_label')}
               </span>
             </button>
 
             <button
               type="button"
               onClick={() => setParentTab('marks')}
-              className="pl-5 text-left hover:opacity-80 transition-opacity"
+              className="pl-5 text-left hover:opacity-80 transition-opacity min-w-0"
             >
-              <span className="text-xs font-medium text-[#475569] dark:text-slate-400 block">Overall Marks</span>
-              <span className="font-mono-data text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5 block">
+              <span className="text-xs font-medium text-[var(--vg-ink-secondary)] block">{t('overall_marks')}</span>
+              <span className="font-mono-data tabular-nums text-3xl font-extrabold text-[var(--vg-ink-primary)] mt-0.5 block">
                 {avgMarksPct}%
               </span>
-              <span className="text-xs font-medium text-[#1D4ED8] dark:text-blue-400">
-                Grade {overallGrade} · {marks.length} subjects
+              <span className="text-xs font-medium text-[var(--vg-accent-ink)]">
+                {t('grade_label')} {overallGrade} · {marks.length} {t('subjects_count')}
               </span>
             </button>
           </section>
@@ -193,14 +194,14 @@ export const ParentDashboard = () => {
           {/* Recent Teacher Remarks */}
           <section className="mt-8 space-y-3">
             <SectionHeadingStrip
-              title={`Teacher Remarks for ${selectedChild.name.split(' ')[0]}`}
+              title={`${t('teacher_remarks')} · ${selectedChild.name.split(' ')[0]}`}
               icon={MessageSquare}
               tone="blue"
             />
 
             {childRemarks.length === 0 ? (
-              <p className="text-sm text-[#475569] dark:text-slate-400 py-4">
-                No remarks posted yet for {selectedChild.name.split(' ')[0]}.
+              <p className="text-sm text-[var(--vg-ink-secondary)] py-4">
+                {t('no_remarks')}
               </p>
             ) : (
               <div className="divide-y divide-slate-200/80 dark:divide-white/10">
@@ -222,13 +223,13 @@ export const ParentDashboard = () => {
           </section>
 
           {/* Quick Contact Row */}
-          <section className="pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs sm:text-sm text-[#475569] dark:text-slate-400">
-              Class Teacher: <strong className="text-[#0F172A] dark:text-slate-100">{teacherAccount?.name || 'Meera Iyer'}</strong> · {teacherPhoneDisplay}
+          <section className="pt-4 border-t border-[var(--vg-border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs sm:text-sm text-[var(--vg-ink-secondary)]">
+              {t('class_teacher')}: <strong className="text-[var(--vg-ink-primary)]">{teacherAccount?.name || 'Meera Iyer'}</strong> · {teacherPhoneDisplay}
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => setParentTab('notices')}>
-                View School Notices
+                {t('view_school_notices')}
               </Button>
             </div>
           </section>
@@ -238,34 +239,34 @@ export const ParentDashboard = () => {
       {/* ATTENDANCE TAB */}
       {parentTab === 'attendance' && selectedChild && (
         <div className="space-y-5">
-          <div className="grid grid-cols-3 border-y border-slate-200/80 dark:border-white/10 py-4 divide-x divide-slate-200/80 dark:divide-white/10 text-center">
+          <div className="grid grid-cols-3 border-y border-[var(--vg-border-hairline)] py-4 divide-x divide-[var(--vg-border-hairline)] text-center">
             <div>
-              <div className="font-mono-data text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+              <div className="font-mono-data tabular-nums text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
                 {presentCount}
               </div>
-              <div className="text-xs text-[#475569] dark:text-slate-400">Present</div>
+              <div className="text-xs text-[var(--vg-ink-secondary)]">{t('present_label')}</div>
             </div>
             <div>
-              <div className="font-mono-data text-2xl font-extrabold text-rose-700 dark:text-rose-400">
+              <div className="font-mono-data tabular-nums text-2xl font-extrabold text-rose-700 dark:text-rose-400">
                 {absentCount}
               </div>
-              <div className="text-xs text-[#475569] dark:text-slate-400">Absent</div>
+              <div className="text-xs text-[var(--vg-ink-secondary)]">{t('absent_label')}</div>
             </div>
             <div>
-              <div className="font-mono-data text-2xl font-extrabold text-amber-700 dark:text-amber-400">
+              <div className="font-mono-data tabular-nums text-2xl font-extrabold text-amber-700 dark:text-amber-400">
                 {lateCount}
               </div>
-              <div className="text-xs text-[#475569] dark:text-slate-400">Late</div>
+              <div className="text-xs text-[var(--vg-ink-secondary)]">{t('late_label')}</div>
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-[#475569] dark:text-slate-400">
-            Attendance rate for <strong>{selectedChild.name}</strong>: <strong className="font-mono-data text-[#0F172A] dark:text-white">{attRate}%</strong> (school requirement: {attendanceThreshold}%).
+          <p className="text-xs sm:text-sm text-[var(--vg-ink-secondary)]">
+            {t('attendance_rate')} · <strong>{selectedChild.name}</strong>: <strong className="font-mono-data tabular-nums text-[var(--vg-ink-primary)]">{attRate}%</strong> ({t('school_requirement')}: {attendanceThreshold}%).
           </p>
 
-          <div className="divide-y divide-slate-200/80 dark:divide-white/10 border-t border-slate-200/80 dark:border-white/10">
+          <div className="divide-y divide-[var(--vg-border-hairline)] border-t border-[var(--vg-border-hairline)]">
             {records.length === 0 ? (
-              <p className="py-6 text-sm text-[#475569] dark:text-slate-400">No attendance entries yet.</p>
+              <p className="py-6 text-sm text-[var(--vg-ink-secondary)]">{t('no_attendance_entries')}</p>
             ) : (
               records.map((rec, idx) => (
                 <div key={`${rec.date}-${idx}`} className="py-3 flex items-center justify-between gap-3 text-sm">
@@ -346,7 +347,7 @@ export const ParentDashboard = () => {
         <div className="space-y-8">
           <section className="space-y-3">
             <SectionHeadingStrip
-              title="School Notices & PTM Alerts"
+              title={t('school_notices_ptm')}
               icon={BellRing}
               tone="amber"
             />

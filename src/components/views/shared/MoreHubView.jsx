@@ -28,50 +28,50 @@ export const MoreHubView = ({ onOpenAuthModal }) => {
   const items = [
     {
       id: 'learn',
-      title: 'Learn Hub & Library',
-      desc: 'Study notes, quizzes & storybooks',
+      title: t('learn_hub_library'),
+      desc: t('learn_hub_desc'),
       icon: BookOpen,
     },
     {
       id: 'doubts_ai',
-      title: t('nav_doubts_ai', 'Doubts & AI'),
-      desc: `VidyaMitra AI & Teacher Desk (${openDoubtsCount} open)`,
+      title: t('nav_doubts_ai'),
+      desc: `${t('doubts_ai_desc')} (${openDoubtsCount} ${t('open')})`,
       icon: MessageCircleQuestion,
     },
     {
       id: 'attendance',
-      title: t('nav_attendance', 'Attendance'),
-      desc: `${attendanceStats.rate}% recorded attendance`,
+      title: t('nav_attendance'),
+      desc: `${attendanceStats.rate}% ${t('attendance_desc')}`,
       icon: CalendarCheck,
     },
     {
       id: 'marks',
-      title: t('nav_marks', 'Marks & Progress'),
-      desc: 'Term grades & progress bars',
+      title: t('nav_marks'),
+      desc: t('marks_desc'),
       icon: GraduationCap,
     },
     {
       id: 'scholarships',
-      title: t('nav_scholarships', 'Scholarships'),
-      desc: `${scholarships.length} verified govt schemes`,
+      title: t('nav_scholarships'),
+      desc: `${scholarships.length} ${t('scholarships_desc')}`,
       icon: Award,
     },
     {
       id: 'leaderboard',
-      title: t('nav_leaderboard', 'Badges & Ranks'),
-      desc: `${badges.length} badges earned`,
+      title: t('nav_leaderboard'),
+      desc: `${badges.length} ${t('badges_desc')}`,
       icon: Trophy,
     },
     {
       id: 'profile',
-      title: t('profile', 'Profile & Settings'),
-      desc: 'Language, theme & offline toggle',
+      title: t('profile'),
+      desc: t('profile_desc'),
       icon: User,
     },
     {
       id: 'feedback',
-      title: t('nav_feedback', 'Feedback'),
-      desc: 'Share suggestions with school',
+      title: t('nav_feedback'),
+      desc: t('feedback_desc'),
       icon: MessageSquareHeart,
     },
   ];
@@ -95,10 +95,10 @@ export const MoreHubView = ({ onOpenAuthModal }) => {
 
         <div className="flex flex-wrap gap-2">
           <Button size="sm" leftIcon={ArrowLeftRight} onClick={onOpenAuthModal}>
-            Switch Account
+            {t('switch_account')}
           </Button>
           <Button variant="secondary" size="sm" leftIcon={LogOut} onClick={signOut}>
-            {t('sign_out', 'Sign Out')}
+            {t('sign_out')}
           </Button>
         </div>
       </header>
@@ -127,12 +127,12 @@ export const MoreHubView = ({ onOpenAuthModal }) => {
       </div>
 
       <section className="pt-4 border-t border-slate-200/80 dark:border-white/10 space-y-2 text-xs text-[#475569] dark:text-slate-400">
-        <div className="flex items-center gap-2 font-semibold text-[#0F172A] dark:text-slate-100">
-          <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-emerald-400 shrink-0" />
-          <span>Privacy & Shared-Phone Safety</span>
+        <div className="flex items-center gap-2 font-semibold text-[var(--vg-ink-primary)]">
+          <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+          <span>{t('privacy_shared_title')}</span>
         </div>
         <p className="font-reading text-sm leading-relaxed">
-          All profiles, downloaded lessons, lab badges, and quiz attempts stay locally on this smartphone. Personal exam marks are never shown publicly.
+          {t('privacy_shared_desc')}
         </p>
         <div className="pt-1 flex flex-wrap items-center gap-4 font-semibold">
           <a

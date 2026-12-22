@@ -209,7 +209,12 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   // Sync persistent state
-  useEffect(() => { setItem(StorageKeys.CURRENT_LANG, language); }, [language]);
+  useEffect(() => {
+    setItem(StorageKeys.CURRENT_LANG, language);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = ['en', 'hi', 'kn'].includes(language) ? language : 'en';
+    }
+  }, [language]);
   useEffect(() => { setItem(StorageKeys.THEME, theme); }, [theme]);
   useEffect(() => { setItem(StorageKeys.COLOR_THEME, colorTheme); }, [colorTheme]);
   useEffect(() => {

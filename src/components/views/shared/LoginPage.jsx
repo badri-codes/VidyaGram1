@@ -44,6 +44,7 @@ export const LoginPage = () => {
     lowDataMode,
     schoolSettings,
     showToast,
+    t,
   } = useApp();
 
   const [tab, setTab] = useState('quick'); // 'quick' | 'school'
@@ -65,49 +66,20 @@ export const LoginPage = () => {
   const [rollOrPhone, setRollOrPhone] = useState('');
   const [schoolError, setSchoolError] = useState('');
 
-  const langLabels = {
-    en: {
-      title: 'Who is learning today?',
-      subtitle: 'Shared family phone ready · Offline progress saved locally',
-      quickTab: 'Quick Profile',
-      schoolTab: 'School ID Login',
-      enterPin: 'Enter 4-Digit PIN',
-      demoHint: 'Demo PIN: 1234 for all profiles',
-      addStudent: 'Add Student Profile',
-      instantDemo: 'Instant Demo',
-      schoolCodeLabel: 'School Code',
-      rollLabel: 'Student Roll No. or Guardian Phone',
-      signInBtn: 'Sign In',
-    },
-    hi: {
-      title: 'आज कौन पढ़ाई कर रहा है?',
-      subtitle: 'साझा फ़ोन के लिए तैयार · ऑफलाइन प्रगति सुरक्षित',
-      quickTab: 'त्वरित प्रोफ़ाइल',
-      schoolTab: 'स्कूल आईडी लॉगिन',
-      enterPin: '4-अंकीय पिन दर्ज करें',
-      demoHint: 'डेमो पिन: 1234',
-      addStudent: 'छात्र प्रोफ़ाइल जोड़ें',
-      instantDemo: 'तुरंत डेमो',
-      schoolCodeLabel: 'स्कूल कोड',
-      rollLabel: 'रोल नंबर या फ़ोन नंबर',
-      signInBtn: 'प्रवेश करें',
-    },
-    kn: {
-      title: 'ಇಂದು ಯಾರು ಕಲಿಯುತ್ತಿದ್ದಾರೆ?',
-      subtitle: 'ಹಂಚಿದ ಫೋನ್‌ಗೆ ಸಿದ್ಧ · ಆಫ್‌ಲೈನ್ ಪ್ರಗತಿ ಉಳಿಸಲಾಗಿದೆ',
-      quickTab: 'ತ್ವರಿತ ಪ್ರೊಫೈಲ್',
-      schoolTab: 'ಶಾಲಾ ಐಡಿ ಲಾಗಿನ್',
-      enterPin: '4-ಅಂಕಿಯ ಪಿನ್ ನಮೂದಿಸಿ',
-      demoHint: 'ಡೆಮೊ ಪಿನ್: 1234',
-      addStudent: 'ವಿದ್ಯಾರ್ಥಿ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ',
-      instantDemo: 'ತಕ್ಷಣ ಡೆಮೊ',
-      schoolCodeLabel: 'ಶಾಲೆಯ ಕೋಡ್',
-      rollLabel: 'ರೋಲ್ ನಂ. ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ',
-      signInBtn: 'ಪ್ರವೇಶಿಸಿ',
-    },
+  const copy = {
+    title: t('who_is_learning'),
+    subtitle: t('login_shared_phone_hint'),
+    quickTab: t('login_quick_tab'),
+    schoolTab: t('login_school_tab'),
+    enterPin: t('login_enter_pin'),
+    demoHint: t('login_demo_pin_hint'),
+    addStudent: t('login_add_student'),
+    addStudentSub: t('login_add_student_sub'),
+    instantDemo: t('login_instant_demo'),
+    schoolCodeLabel: t('login_school_code'),
+    rollLabel: t('login_roll_or_phone'),
+    signInBtn: t('login_sign_in'),
   };
-
-  const copy = langLabels[language] || langLabels.en;
 
   const triggerShake = (msg) => {
     setPinError(msg);
@@ -141,7 +113,7 @@ export const LoginPage = () => {
         const res = verifyProfilePin(selectedProfile.id, next);
         setIsSubmitting(false);
         if (!res?.success) {
-          triggerShake(res?.message || 'Incorrect 4-digit PIN. Try 1234.');
+          triggerShake(res?.message || t('login_wrong_pin'));
         }
       }, 180);
     }
@@ -186,15 +158,15 @@ export const LoginPage = () => {
   };
 
   const roleBadge = (acc) => {
-    if (acc.role === 'admin') return 'School Admin';
-    if (acc.role === 'teacher') return 'Teacher';
-    if (acc.role === 'parent') return 'Parent';
+    if (acc.role === 'admin') return t('role_admin');
+    if (acc.role === 'teacher') return t('role_teacher_short');
+    if (acc.role === 'parent') return t('role_parent_short');
     return `${acc.className}${acc.section ? `-${acc.section}` : ''}`;
   };
 
   return (
     <div
-      className={`min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] flex flex-col justify-between px-4 sm:px-6 py-4 sm:py-6 ${
+      className={`min-h-screen bg-[var(--vg-canvas)] text-[var(--vg-ink-primary)] flex flex-col justify-between px-4 sm:px-6 py-4 sm:py-6 ${
         lowDataMode ? 'low-data-mode' : ''
       }`}
     >
@@ -212,21 +184,21 @@ export const LoginPage = () => {
           className="flex items-center gap-2.5 text-left cursor-pointer hover:opacity-85 active:scale-[0.98] transition-all min-h-[44px]"
           aria-label="VidyaGram sign in home"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl vg-bg-accent flex items-center justify-center shrink-0">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
-            <span className="font-display font-extrabold text-base text-[#0F172A] dark:text-slate-50 block leading-tight">
-              VidyaGram
+            <span className="font-display font-extrabold text-base text-[var(--vg-ink-primary)] block leading-tight">
+              {t('app_title')}
             </span>
-            <span className="text-[11px] font-medium text-[#475569] dark:text-slate-400">
-              {schoolSettings?.schoolName || 'GHS Rampur 01'}
+            <span className="text-[11px] font-medium text-[var(--vg-ink-secondary)]">
+              {schoolSettings?.schoolName || t('govt_school')}
             </span>
           </div>
         </button>
 
-        <div className="ios-segmented flex items-center gap-0.5" role="group" aria-label="Select Language">
-          <Globe className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-300 ml-2 mr-1 shrink-0" />
+        <div className="ios-segmented flex items-center gap-0.5" role="group" aria-label={t('language_label')}>
+          <Globe className="w-3.5 h-3.5 text-[var(--vg-accent-ink)] ml-2 mr-1 shrink-0" />
           {[
             { code: 'en', label: 'EN' },
             { code: 'hi', label: 'हिन्दी' },
@@ -236,10 +208,10 @@ export const LoginPage = () => {
               key={lang.code}
               type="button"
               onClick={() => setLanguage(lang.code)}
-              className={`px-2.5 py-1.5 rounded-[11px] text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-[10px] text-xs font-semibold transition-colors ${
                 language === lang.code
-                  ? 'bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-white'
-                  : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+                  ? 'bg-[var(--vg-surface)] text-[var(--vg-ink-primary)]'
+                  : 'text-[var(--vg-ink-secondary)] hover:text-[var(--vg-ink-primary)]'
               }`}
             >
               {lang.label}
@@ -248,13 +220,13 @@ export const LoginPage = () => {
         </div>
       </header>
 
-      {/* Main Flat Centered Auth Column (zero heavy card-in-card borders) */}
-      <main className="my-auto py-8 max-w-xl w-full mx-auto space-y-6 vg-sheet-enter">
+      {/* Main Flat Centered Auth Column */}
+      <main className="my-auto py-8 max-w-xl w-full mx-auto space-y-6 vg-sheet-enter min-w-0">
         <div className="space-y-1">
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 tracking-tight">
-            {selectedProfile ? `Namaste, ${selectedProfile.name.split(' ')[0]}` : copy.title}
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink-primary)] tracking-tight break-words">
+            {selectedProfile ? `${t('welcome_back')}, ${selectedProfile.name.split(' ')[0]}` : copy.title}
           </h1>
-          <p className="text-sm text-[#475569] dark:text-slate-400">{copy.subtitle}</p>
+          <p className="text-sm text-[var(--vg-ink-secondary)] break-words">{copy.subtitle}</p>
         </div>
 
         {/* Segmented Control */}
@@ -263,10 +235,10 @@ export const LoginPage = () => {
             <button
               type="button"
               onClick={() => setTab('quick')}
-              className={`py-2.5 px-3 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
+              className={`min-h-[44px] py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-semibold transition-colors ${
                 tab === 'quick'
-                  ? 'bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-white'
-                  : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+                  ? 'bg-[var(--vg-surface)] text-[var(--vg-ink-primary)]'
+                  : 'text-[var(--vg-ink-secondary)] hover:text-[var(--vg-ink-primary)]'
               }`}
             >
               {copy.quickTab}
@@ -274,10 +246,10 @@ export const LoginPage = () => {
             <button
               type="button"
               onClick={() => setTab('school')}
-              className={`py-2.5 px-3 rounded-[11px] text-xs sm:text-sm font-semibold transition-colors ${
+              className={`min-h-[44px] py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-semibold transition-colors ${
                 tab === 'school'
-                  ? 'bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-white'
-                  : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+                  ? 'bg-[var(--vg-surface)] text-[var(--vg-ink-primary)]'
+                  : 'text-[var(--vg-ink-secondary)] hover:text-[var(--vg-ink-primary)]'
               }`}
             >
               {copy.schoolTab}
@@ -295,33 +267,33 @@ export const LoginPage = () => {
                 setPinDigits('');
                 setPinError('');
               }}
-              className="text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 inline-flex items-center gap-1.5 hover:underline min-h-[40px]"
+              className="text-sm font-semibold text-[var(--vg-accent-ink)] inline-flex items-center gap-1.5 hover:underline min-h-[44px]"
             >
-              <ArrowLeft className="w-4 h-4" /> Choose another profile
+              <ArrowLeft className="w-4 h-4 shrink-0" /> {t('login_choose_other')}
             </button>
 
-            <div className="flex items-center justify-between gap-3 py-4 border-y border-slate-200/80 dark:border-white/10">
+            <div className="flex items-center justify-between gap-3 py-4 border-y border-[var(--vg-border-hairline)]">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-2xl flex items-center justify-center shrink-0">
+                <span className="w-12 h-12 rounded-full bg-[var(--vg-surface-elevated)] text-2xl flex items-center justify-center shrink-0">
                   {selectedProfile.avatar}
                 </span>
                 <div className="min-w-0">
-                  <div className="font-display font-bold text-base text-[#0F172A] dark:text-slate-50 truncate">
+                  <div className="font-display font-bold text-base text-[var(--vg-ink-primary)] truncate">
                     {selectedProfile.name}
                   </div>
-                  <div className="text-xs text-[#475569] dark:text-slate-400">
+                  <div className="text-xs text-[var(--vg-ink-secondary)] truncate">
                     {roleBadge(selectedProfile)} · {selectedProfile.school}
                   </div>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 dark:bg-blue-500/20 dark:text-blue-200 text-[11px] font-mono-data font-bold shrink-0">
+              <span className="px-2.5 py-1 rounded-full bg-[var(--vg-accent-soft)] text-[var(--vg-accent-ink)] text-[11px] font-mono-data font-bold shrink-0">
                 PIN {selectedProfile.pinCode || '1234'}
               </span>
             </div>
 
             <div className="text-center space-y-3">
-              <div className="text-xs font-semibold text-[#475569] dark:text-slate-300 flex items-center justify-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400" />
+              <div className="text-xs font-semibold text-[var(--vg-ink-secondary)] flex items-center justify-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[var(--vg-accent-ink)] shrink-0" />
                 <span>{copy.enterPin}</span>
               </div>
 
@@ -335,8 +307,8 @@ export const LoginPage = () => {
                         pinError
                           ? 'border-rose-600 bg-rose-600'
                           : filled
-                            ? 'border-[#1D4ED8] bg-[#1D4ED8] dark:border-blue-400 dark:bg-blue-400'
-                            : 'border-slate-300 dark:border-slate-600 bg-transparent'
+                            ? 'border-[var(--vg-accent)] bg-[var(--vg-accent)]'
+                            : 'border-[var(--vg-border-hairline)] bg-transparent'
                       }`}
                     />
                   );
@@ -349,7 +321,7 @@ export const LoginPage = () => {
                   <span>{pinError}</span>
                 </p>
               ) : (
-                <p className="text-xs text-[#475569] dark:text-slate-400 font-mono-data">{copy.demoHint}</p>
+                <p className="text-xs text-[var(--vg-ink-secondary)] font-mono-data">{copy.demoHint}</p>
               )}
             </div>
 
@@ -361,10 +333,10 @@ export const LoginPage = () => {
                   disabled={isSubmitting}
                   onClick={() => handlePinKey(k)}
                   aria-label={k === 'del' ? 'Backspace' : k === 'C' ? 'Clear PIN' : `Digit ${k}`}
-                  className={`h-16 w-16 mx-auto rounded-full flex items-center justify-center font-display text-xl font-bold transition-colors active:scale-95 ${
+                  className={`h-16 w-16 mx-auto rounded-full flex items-center justify-center font-display text-xl font-bold transition-colors active:scale-95 tabular-nums ${
                     k === 'C' || k === 'del'
-                      ? 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[#475569] dark:text-slate-200 text-sm font-ui'
-                      : 'bg-white dark:bg-[#111827] hover:bg-slate-100 dark:hover:bg-slate-800 text-[#0F172A] dark:text-white border border-slate-200 dark:border-white/10'
+                      ? 'bg-[var(--vg-surface-elevated)] hover:opacity-85 text-[var(--vg-ink-secondary)] text-sm font-ui border border-[var(--vg-border-hairline)]'
+                      : 'bg-[var(--vg-surface)] hover:bg-[var(--vg-surface-elevated)] text-[var(--vg-ink-primary)] border border-[var(--vg-border-hairline)]'
                   }`}
                 >
                   {k === 'del' ? <Delete className="w-5 h-5" /> : k}
@@ -378,9 +350,9 @@ export const LoginPage = () => {
             <button
               type="button"
               onClick={() => setShowAddStudent(false)}
-              className="text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 inline-flex items-center gap-1.5 hover:underline min-h-[40px]"
+              className="text-sm font-semibold text-[var(--vg-accent-ink)] inline-flex items-center gap-1.5 hover:underline min-h-[44px]"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to profiles
+              <ArrowLeft className="w-4 h-4 shrink-0" /> {t('login_back_profiles')}
             </button>
 
             <div className="flex flex-wrap gap-2">
@@ -391,8 +363,8 @@ export const LoginPage = () => {
                   onClick={() => setNewAvatar(av)}
                   className={`w-11 h-11 rounded-full text-2xl flex items-center justify-center border-2 transition-colors ${
                     newAvatar === av
-                      ? 'border-[#1D4ED8] bg-blue-50 dark:bg-blue-500/20'
-                      : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#111827]'
+                      ? 'border-[var(--vg-accent)] bg-[var(--vg-accent-soft)]'
+                      : 'border-[var(--vg-border-hairline)] bg-[var(--vg-surface)]'
                   }`}
                 >
                   {av}
@@ -402,22 +374,22 @@ export const LoginPage = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-[#0F172A] dark:text-slate-100 block mb-1">Student Name *</label>
+                <label className="font-semibold text-[var(--vg-ink-primary)] block mb-1">{t('login_student_name')}</label>
                 <input
                   type="text"
                   required
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g. Kavya Sharma"
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] text-[var(--vg-ink-primary)] focus:outline-none focus:border-[var(--vg-accent)]"
                 />
               </div>
               <div>
-                <label className="font-semibold text-[#0F172A] dark:text-slate-100 block mb-1">Class</label>
+                <label className="font-semibold text-[var(--vg-ink-primary)] block mb-1">{t('login_class_label')}</label>
                 <select
                   value={newClass}
                   onChange={(e) => setNewClass(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] text-[var(--vg-ink-primary)]"
                 >
                   {CLASS_OPTIONS.map((cls) => (
                     <option key={cls} value={cls}>{cls}</option>
@@ -427,25 +399,25 @@ export const LoginPage = () => {
             </div>
 
             <div>
-              <label className="font-semibold text-[#0F172A] dark:text-slate-100 block mb-1">4-Digit PIN</label>
+              <label className="font-semibold text-[var(--vg-ink-primary)] block mb-1">{t('login_pin_4digit')}</label>
               <input
                 type="text"
                 inputMode="numeric"
                 maxLength={4}
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                className="w-36 min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-white/15 font-mono-data text-center font-bold bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white"
+                className="w-36 min-h-[44px] px-3 rounded-xl border border-[var(--vg-border-hairline)] font-mono-data text-center font-bold bg-[var(--vg-surface)] text-[var(--vg-ink-primary)]"
               />
             </div>
 
             <Button type="submit" fullWidth size="lg" rightIcon={CheckCircle2}>
-              Create Profile & Start
+              {t('login_create_start')}
             </Button>
           </form>
         ) : tab === 'quick' ? (
           /* TAB 1: Minimalist Flat Horizontal Profile List */
           <div className="space-y-4">
-            <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-white/10 rounded-2xl divide-y divide-slate-200/70 dark:divide-white/10 overflow-hidden">
+            <div className="bg-[var(--vg-surface)] border border-[var(--vg-border-hairline)] rounded-2xl divide-y divide-[var(--vg-border-hairline)] overflow-hidden">
               {accounts.map((acc) => (
                 <button
                   key={acc.id}
@@ -455,15 +427,15 @@ export const LoginPage = () => {
                     setPinDigits('');
                     setPinError('');
                   }}
-                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] active:bg-slate-100 dark:active:bg-white/[0.08] transition-colors min-h-[68px]"
+                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--vg-surface-elevated)] transition-colors min-h-[68px]"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-xl flex items-center justify-center shrink-0">
+                    <span className="w-11 h-11 rounded-full bg-[var(--vg-surface-elevated)] text-xl flex items-center justify-center shrink-0">
                       {acc.avatar}
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display font-bold text-sm sm:text-base text-[#0F172A] dark:text-slate-50 truncate">
+                        <span className="font-display font-bold text-sm sm:text-base text-[var(--vg-ink-primary)] truncate">
                           {acc.name}
                         </span>
                         <span
@@ -474,39 +446,41 @@ export const LoginPage = () => {
                           {roleBadge(acc)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#475569] dark:text-slate-400 truncate mt-0.5">
+                      <p className="text-xs text-[var(--vg-ink-secondary)] truncate mt-0.5">
                         {acc.focusArea || acc.school}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[var(--vg-ink-secondary)] shrink-0" />
                 </button>
               ))}
 
               <button
                 type="button"
                 onClick={() => setShowAddStudent(true)}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors min-h-[60px]"
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--vg-surface-elevated)] transition-colors min-h-[60px]"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-500/15 text-[#1D4ED8] dark:text-blue-300 flex items-center justify-center shrink-0">
+                  <span className="w-11 h-11 rounded-full bg-[var(--vg-accent-soft)] text-[var(--vg-accent-ink)] flex items-center justify-center shrink-0">
                     <UserPlus className="w-5 h-5" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-semibold text-sm text-[#1D4ED8] dark:text-blue-300">
+                    <div className="font-semibold text-sm text-[var(--vg-accent-ink)] break-words">
                       {copy.addStudent}
                     </div>
-                    <p className="text-xs text-[#475569] dark:text-slate-400">Create a sibling profile in 15 seconds</p>
+                    <p className="text-xs text-[var(--vg-ink-secondary)] break-words">{copy.addStudentSub}</p>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+                <ChevronRight className="w-4 h-4 text-[var(--vg-ink-secondary)] shrink-0" />
               </button>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <span className="text-xs text-[#475569] dark:text-slate-400 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-emerald-400 shrink-0" />
-                Demo PIN is <strong className="font-mono-data text-[#0F172A] dark:text-white">1234</strong> for all profiles
+              <span className="text-xs text-[var(--vg-ink-secondary)] flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <span>
+                  {t('login_demo_pin_prefix')} <strong className="font-mono-data text-[var(--vg-ink-primary)]">1234</strong> {t('login_demo_pin_suffix')}
+                </span>
               </span>
               <Button variant="secondary" size="sm" leftIcon={Play} onClick={loginInstantDemo}>
                 {copy.instantDemo}
@@ -524,29 +498,29 @@ export const LoginPage = () => {
             )}
 
             <div>
-              <label className="font-semibold text-[#0F172A] dark:text-slate-100 block mb-1.5">{copy.schoolCodeLabel}</label>
+              <label className="font-semibold text-[var(--vg-ink-primary)] block mb-1.5">{copy.schoolCodeLabel}</label>
               <div className="relative">
-                <School className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                <School className="w-4 h-4 text-[var(--vg-ink-secondary)] absolute left-3.5 top-3.5" />
                 <input
                   type="text"
                   required
                   value={schoolCode}
                   onChange={(e) => setSchoolCode(e.target.value)}
                   placeholder="GHS-RAMPUR-01"
-                  className="w-full min-h-[44px] pl-10 pr-3 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white font-mono-data text-sm focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full min-h-[44px] pl-10 pr-3 rounded-xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] text-[var(--vg-ink-primary)] font-mono-data text-sm focus:outline-none focus:border-[var(--vg-accent)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="font-semibold text-[#0F172A] dark:text-slate-100 block mb-1.5">{copy.rollLabel}</label>
+              <label className="font-semibold text-[var(--vg-ink-primary)] block mb-1.5">{copy.rollLabel}</label>
               <input
                 type="text"
                 required
                 value={rollOrPhone}
                 onChange={(e) => setRollOrPhone(e.target.value)}
                 placeholder="e.g. 08A-12 or +91 98450 43210"
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white text-sm focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--vg-border-hairline)] bg-[var(--vg-surface)] text-[var(--vg-ink-primary)] text-sm focus:outline-none focus:border-[var(--vg-accent)]"
               />
             </div>
 

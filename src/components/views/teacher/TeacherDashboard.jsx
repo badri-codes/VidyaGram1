@@ -57,6 +57,7 @@ export const TeacherDashboard = () => {
     replyToDoubt,
     setCurrentView,
     showToast,
+    t,
   } = useApp();
 
   // Attendance state
@@ -204,23 +205,23 @@ export const TeacherDashboard = () => {
   );
 
   const tabs = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'students', label: 'Students' },
-    { id: 'attendance', label: 'Attendance' },
-    { id: 'doubts', label: 'Doubts', badge: unresolvedDoubts.length || undefined },
-    { id: 'more', label: 'More' },
+    { id: 'overview', label: t('teacher_tab_overview') },
+    { id: 'students', label: t('teacher_tab_students') },
+    { id: 'attendance', label: t('teacher_tab_attendance') },
+    { id: 'doubts', label: t('teacher_tab_doubts'), badge: unresolvedDoubts.length || undefined },
+    { id: 'more', label: t('teacher_tab_more') },
   ];
 
   return (
     <div className="space-y-6">
       {/* Flat Minimal Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-white/10">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--vg-border-hairline)]">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-[#475569] dark:text-slate-400">
-            Teacher Workspace · {schoolSettings?.schoolName || currentUser.school}
+          <p className="text-xs font-medium text-[var(--vg-ink-secondary)]">
+            {t('teacher_workspace')} · {schoolSettings?.schoolName || currentUser.school}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-slate-50 mt-0.5 truncate">
-            Namaste, {currentUser.name.split(' ')[0]}
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink-primary)] mt-0.5 truncate">
+            {t('welcome_back')}, {currentUser.name.split(' ')[0]}
           </h1>
         </div>
 
@@ -229,9 +230,9 @@ export const TeacherDashboard = () => {
           size="sm"
           leftIcon={MessageSquare}
           onClick={() => setCurrentView('teacher_ai')}
-          className="self-start sm:self-auto shrink-0"
+          className="self-start sm:self-auto shrink-0 min-h-[44px]"
         >
-          Lesson Helper
+          {t('lesson_helper')}
         </Button>
       </header>
 

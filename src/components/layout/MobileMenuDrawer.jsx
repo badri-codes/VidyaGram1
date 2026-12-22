@@ -69,36 +69,36 @@ export const MobileMenuDrawer = ({ onOpenAuthModal }) => {
   const quickLinks =
     activeRole === 'parent'
       ? [
-          { label: 'Overview', icon: ShieldCheck, onClick: () => { setCurrentView('dashboard'); setParentTab('overview'); } },
-          { label: 'Attendance', icon: CalendarCheck, onClick: () => { setCurrentView('dashboard'); setParentTab('attendance'); } },
-          { label: 'Marks', icon: GraduationCap, onClick: () => { setCurrentView('dashboard'); setParentTab('marks'); } },
-          { label: 'Notices', icon: BellRing, onClick: () => { setCurrentView('dashboard'); setParentTab('notices'); } },
+          { label: t('parent_tab_overview'), icon: ShieldCheck, onClick: () => { setCurrentView('dashboard'); setParentTab('overview'); } },
+          { label: t('parent_tab_attendance'), icon: CalendarCheck, onClick: () => { setCurrentView('dashboard'); setParentTab('attendance'); } },
+          { label: t('parent_tab_marks'), icon: GraduationCap, onClick: () => { setCurrentView('dashboard'); setParentTab('marks'); } },
+          { label: t('parent_tab_notices'), icon: BellRing, onClick: () => { setCurrentView('dashboard'); setParentTab('notices'); } },
         ]
       : activeRole === 'teacher'
         ? [
-            { label: 'Overview', icon: BookOpen, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('overview'); } },
-            { label: 'Students Directory', icon: Users, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('students'); } },
-            { label: 'Attendance', icon: CalendarCheck, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('attendance'); } },
-            { label: 'Student Doubts', icon: MessageCircleQuestion, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('doubts'); } },
-            { label: 'Lesson Helper', icon: MessageSquare, onClick: () => setCurrentView('teacher_ai') },
-            { label: 'Profile & Settings', icon: User, onClick: () => setCurrentView('profile') },
+            { label: t('teacher_tab_overview'), icon: BookOpen, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('overview'); } },
+            { label: t('teacher_tab_students'), icon: Users, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('students'); } },
+            { label: t('teacher_tab_attendance'), icon: CalendarCheck, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('attendance'); } },
+            { label: t('teacher_tab_doubts'), icon: MessageCircleQuestion, onClick: () => { setCurrentView('dashboard'); setSelectedStudentDetailId?.(null); setTeacherTab('doubts'); } },
+            { label: t('lesson_helper'), icon: MessageSquare, onClick: () => setCurrentView('teacher_ai') },
+            { label: t('profile'), icon: User, onClick: () => setCurrentView('profile') },
           ]
         : activeRole === 'admin'
           ? [
-              { label: 'Overview', icon: GraduationCap, onClick: () => { setCurrentView('dashboard'); setAdminTab('overview'); } },
-              { label: 'Users & Classes', icon: Users, onClick: () => { setCurrentView('dashboard'); setAdminTab('users'); } },
-              { label: 'Academics', icon: BookOpen, onClick: () => { setCurrentView('dashboard'); setAdminTab('academics'); } },
-              { label: 'Notices & Scholarships', icon: BellRing, onClick: () => { setCurrentView('dashboard'); setAdminTab('notices'); } },
-              { label: 'School Settings', icon: Settings, onClick: () => { setCurrentView('dashboard'); setAdminTab('settings'); } },
-              { label: 'Feedback Desk', icon: MessageSquareHeart, onClick: () => setCurrentView('feedback') },
+              { label: t('admin_tab_overview'), icon: GraduationCap, onClick: () => { setCurrentView('dashboard'); setAdminTab('overview'); } },
+              { label: t('admin_tab_users'), icon: Users, onClick: () => { setCurrentView('dashboard'); setAdminTab('users'); } },
+              { label: t('admin_tab_academics'), icon: BookOpen, onClick: () => { setCurrentView('dashboard'); setAdminTab('academics'); } },
+              { label: t('admin_tab_notices'), icon: BellRing, onClick: () => { setCurrentView('dashboard'); setAdminTab('notices'); } },
+              { label: t('admin_tab_settings'), icon: Settings, onClick: () => { setCurrentView('dashboard'); setAdminTab('settings'); } },
+              { label: t('nav_feedback'), icon: MessageSquareHeart, onClick: () => setCurrentView('feedback') },
             ]
           : [
-              { label: t('nav_learn', 'Learn Hub'), icon: BookOpen, onClick: () => setCurrentView('learn') },
-              { label: t('nav_attendance', 'Attendance'), icon: CalendarCheck, onClick: () => setCurrentView('attendance') },
-              { label: t('nav_marks', 'Marks & Progress'), icon: GraduationCap, onClick: () => setCurrentView('marks') },
-              { label: t('nav_scholarships', 'Scholarships'), icon: Award, onClick: () => setCurrentView('scholarships') },
-              { label: t('profile', 'Profile & Settings'), icon: User, onClick: () => setCurrentView('profile') },
-              { label: t('nav_feedback', 'Feedback'), icon: MessageSquareHeart, onClick: () => setCurrentView('feedback') },
+              { label: t('nav_learn'), icon: BookOpen, onClick: () => setCurrentView('learn') },
+              { label: t('nav_attendance'), icon: CalendarCheck, onClick: () => setCurrentView('attendance') },
+              { label: t('nav_marks'), icon: GraduationCap, onClick: () => setCurrentView('marks') },
+              { label: t('nav_scholarships'), icon: Award, onClick: () => setCurrentView('scholarships') },
+              { label: t('profile'), icon: User, onClick: () => setCurrentView('profile') },
+              { label: t('nav_feedback'), icon: MessageSquareHeart, onClick: () => setCurrentView('feedback') },
             ];
 
   return (
@@ -110,7 +110,7 @@ export const MobileMenuDrawer = ({ onOpenAuthModal }) => {
       onClick={close}
     >
       <div
-        className="w-[86vw] max-w-sm h-full bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] border-l border-slate-200 dark:border-white/10 flex flex-col justify-between overflow-y-auto vg-sheet-enter"
+        className="w-[86vw] max-w-sm h-full bg-[var(--vg-surface)] text-[var(--vg-ink-primary)] border-l border-[var(--vg-border-hairline)] flex flex-col justify-between overflow-y-auto vg-sheet-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 space-y-5">
@@ -141,13 +141,13 @@ export const MobileMenuDrawer = ({ onOpenAuthModal }) => {
           <button
             type="button"
             onClick={() => navigateItem(() => onOpenAuthModal?.())}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#1D4ED8] text-white text-xs font-semibold flex items-center justify-between"
+            className="w-full min-h-[44px] px-4 rounded-xl vg-bg-accent text-xs font-semibold flex items-center justify-between"
           >
             <span className="flex items-center gap-2">
               <ArrowLeftRight className="w-4 h-4 shrink-0" />
-              <span>Switch Account / Role</span>
+              <span>{t('switch_account_role')}</span>
             </span>
-            <span className="uppercase text-[10px] opacity-85">{activeRole}</span>
+            <span className="uppercase text-[10px] opacity-90">{activeRole}</span>
           </button>
 
           {/* Navigation */}
@@ -179,12 +179,12 @@ export const MobileMenuDrawer = ({ onOpenAuthModal }) => {
                 {theme === 'dark' ? (
                   <>
                     <Sun className="w-4 h-4 text-amber-400" />
-                    <span>Light</span>
+                    <span>{t('theme_light')}</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 text-[#1E3A8A]" />
-                    <span>Dark</span>
+                    <Moon className="w-4 h-4 text-[var(--vg-accent-ink)]" />
+                    <span>{t('theme_dark')}</span>
                   </>
                 )}
               </button>
@@ -226,34 +226,34 @@ export const MobileMenuDrawer = ({ onOpenAuthModal }) => {
           </div>
 
           {/* Info Links */}
-          <div className="space-y-1 pt-2 border-t border-slate-200/80 dark:border-white/10 text-xs">
-            <button type="button" onClick={() => navigateItem(() => openInfoModal?.('about'))} className="w-full min-h-[38px] flex items-center gap-2 text-[#475569] dark:text-slate-300 font-medium">
-              <Info className="w-4 h-4" /> About VidyaGram
+          <div className="space-y-1 pt-2 border-t border-[var(--vg-border-hairline)] text-xs">
+            <button type="button" onClick={() => navigateItem(() => openInfoModal?.('about'))} className="w-full min-h-[40px] flex items-center gap-2 text-[var(--vg-ink-secondary)] font-medium">
+              <Info className="w-4 h-4" /> {t('footer_about')}
             </button>
-            <button type="button" onClick={() => navigateItem(() => openInfoModal?.('offline'))} className="w-full min-h-[38px] flex items-center gap-2 text-[#475569] dark:text-slate-300 font-medium">
-              <WifiOff className="w-4 h-4" /> Offline Guide
+            <button type="button" onClick={() => navigateItem(() => openInfoModal?.('offline'))} className="w-full min-h-[40px] flex items-center gap-2 text-[var(--vg-ink-secondary)] font-medium">
+              <WifiOff className="w-4 h-4" /> {t('footer_offline_guide')}
             </button>
-            <button type="button" onClick={() => navigateItem(() => openInfoModal?.('privacy'))} className="w-full min-h-[38px] flex items-center gap-2 text-[#475569] dark:text-slate-300 font-medium">
-              <ShieldCheck className="w-4 h-4" /> Privacy & Safety
+            <button type="button" onClick={() => navigateItem(() => openInfoModal?.('privacy'))} className="w-full min-h-[40px] flex items-center gap-2 text-[var(--vg-ink-secondary)] font-medium">
+              <ShieldCheck className="w-4 h-4" /> {t('footer_privacy')}
             </button>
             <div className="pt-2 space-y-1.5 font-semibold">
-              <a href={`tel:${helplinePhone}`} className="flex items-center gap-2 text-[#1D4ED8] dark:text-blue-400">
+              <a href={`tel:${helplinePhone}`} className="flex items-center gap-2 text-[var(--vg-accent-ink)]">
                 <Phone className="w-3.5 h-3.5" /> {helplineDisplay}
               </a>
-              <a href={`mailto:${supportEmail}`} className="flex items-center gap-2 text-[#1D4ED8] dark:text-blue-400 break-all">
+              <a href={`mailto:${supportEmail}`} className="flex items-center gap-2 text-[var(--vg-accent-ink)] break-all">
                 <Mail className="w-3.5 h-3.5" /> {supportEmail}
               </a>
             </div>
           </div>
         </div>
 
-        <div className="p-4 border-t border-slate-200/80 dark:border-white/10 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="p-4 border-t border-[var(--vg-border-hairline)] pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={() => navigateItem(signOut)}
             className="w-full min-h-[44px] rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-500/30 text-sm font-semibold flex items-center justify-center gap-2"
           >
-            <LogOut className="w-4 h-4" /> Sign Out
+            <LogOut className="w-4 h-4" /> {t('sign_out')}
           </button>
         </div>
       </div>

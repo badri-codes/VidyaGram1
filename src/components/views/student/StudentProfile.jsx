@@ -19,8 +19,8 @@ import {
 const THEME_OPTIONS = [
   {
     id: 'true-black',
-    name: 'True Black',
-    desc: 'OLED dark · Crisp iOS Blue',
+    nameKey: 'theme_true_black',
+    descKey: 'theme_true_black_desc',
     canvas: '#000000',
     surface: '#1C1C1E',
     accent: '#0A84FF',
@@ -28,26 +28,26 @@ const THEME_OPTIONS = [
   },
   {
     id: 'clean-light',
-    name: 'Clean Light',
-    desc: 'iOS neutral · Bright clarity',
-    canvas: '#F2F2F7',
+    nameKey: 'theme_clean_light',
+    descKey: 'theme_clean_light_desc',
+    canvas: '#F4F6F9',
     surface: '#FFFFFF',
-    accent: '#007AFF',
-    text: '#000000',
+    accent: '#0066CC',
+    text: '#0F172A',
   },
   {
     id: 'warm-chalk',
-    name: 'Warm Chalk',
-    desc: 'Soft paper · Outdoor daylight',
-    canvas: '#FAF8F5',
-    surface: '#FFFFFF',
-    accent: '#15803D',
+    nameKey: 'theme_warm_chalk',
+    descKey: 'theme_warm_chalk_desc',
+    canvas: '#F5F1E8',
+    surface: '#FFFDF8',
+    accent: '#0F52BA',
     text: '#1C1917',
   },
   {
     id: 'deep-forest',
-    name: 'Deep Forest',
-    desc: 'Dark charcoal · Calm sage',
+    nameKey: 'theme_deep_forest',
+    descKey: 'theme_deep_forest_desc',
     canvas: '#0D1110',
     surface: '#151C1A',
     accent: '#10B981',
@@ -98,6 +98,7 @@ export const StudentProfile = () => {
     setColorTheme,
     showToast,
     schoolSettings,
+    t,
   } = useApp();
 
   const [draftLang, setDraftLang] = useState(null);
@@ -133,26 +134,28 @@ export const StudentProfile = () => {
           </div>
         </div>
         <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200 text-xs font-semibold shrink-0">
-          <ShieldCheck className="w-3.5 h-3.5" /> Saved Locally
+          <ShieldCheck className="w-3.5 h-3.5" /> {t('saved_locally')}
         </span>
       </header>
 
       {/* APPEARANCE / 4-THEME SELECTOR */}
       <section className="space-y-3">
         <SectionHeadingStrip
-          title="Appearance"
+          title={t('appearance')}
           icon={Palette}
           tone="blue"
           right={
-            <span className="text-xs font-semibold text-[var(--vg-ink-secondary)] capitalize">
-              {THEME_OPTIONS.find((opt) => opt.id === colorTheme)?.name || 'True Black'}
+            <span className="text-xs font-semibold text-[var(--vg-ink-secondary)]">
+              {t(THEME_OPTIONS.find((opt) => opt.id === colorTheme)?.nameKey || 'theme_true_black')}
             </span>
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Color theme">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label={t('appearance')}>
           {THEME_OPTIONS.map((opt) => {
             const active = colorTheme === opt.id;
+            const optName = t(opt.nameKey);
+            const optDesc = t(opt.descKey);
             return (
               <button
                 key={opt.id}
@@ -161,7 +164,7 @@ export const StudentProfile = () => {
                 aria-checked={active}
                 onClick={() => {
                   setColorTheme?.(opt.id);
-                  showToast?.(`Theme switched to ${opt.name}.`);
+                  showToast?.(`${t('appearance')}: ${optName}`);
                 }}
                 className={`p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all active:scale-[0.98] ${
                   active
@@ -194,9 +197,9 @@ export const StudentProfile = () => {
 
                   <div className="min-w-0">
                     <div className="font-display font-bold text-sm text-[var(--vg-ink-primary)] truncate">
-                      {opt.name}
+                      {optName}
                     </div>
-                    <div className="text-xs text-[var(--vg-ink-secondary)] truncate">{opt.desc}</div>
+                    <div className="text-xs text-[var(--vg-ink-secondary)] truncate">{optDesc}</div>
                   </div>
                 </div>
 
@@ -216,13 +219,13 @@ export const StudentProfile = () => {
 
       {/* LANGUAGE & CONNECTIVITY */}
       <section className="space-y-3">
-        <SectionHeadingStrip title="Language & Data" icon={Globe} tone="emerald" />
+        <SectionHeadingStrip title={t('language_and_data')} icon={Globe} tone="emerald" />
 
         <form onSubmit={handleSaveProfile} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div>
               <label className="font-semibold text-[var(--vg-ink-primary)] block mb-1.5">
-                App Language
+                {t('app_language')}
               </label>
               <select
                 value={preferredLang}
@@ -237,7 +240,7 @@ export const StudentProfile = () => {
 
             <div>
               <label className="font-semibold text-[var(--vg-ink-primary)] block mb-1.5">
-                Contact Email
+                {t('contact_email')}
               </label>
               <input
                 type="email"
@@ -254,28 +257,28 @@ export const StudentProfile = () => {
             <IOSSwitch
               checked={lowDataMode}
               onChange={setLowDataMode}
-              label="Low-Data Mode"
-              description="Simplifies animations and saves bandwidth on 2G/3G networks."
+              label={t('low_data_mode')}
+              description={t('low_data_desc')}
             />
             <IOSSwitch
               checked={simulateOffline}
               onChange={setSimulateOffline}
-              label="Offline Mode Preview"
-              description="Use saved local lessons and offline fallbacks."
+              label={t('offline_preview')}
+              description={t('offline_preview_desc')}
             />
           </div>
 
           <Button type="submit" size="md" leftIcon={Save}>
-            Save Settings
+            {t('save_settings')}
           </Button>
         </form>
       </section>
 
       {/* PRIVACY & HELP */}
       <section className="space-y-3">
-        <SectionHeadingStrip title="Privacy & School Help" icon={Lock} tone="slate" />
+        <SectionHeadingStrip title={t('privacy_help_heading')} icon={Lock} tone="slate" />
         <p className="font-reading text-sm text-[var(--vg-ink-secondary)] leading-relaxed">
-          Each family member stores lessons, quiz progress, attendance logs, and offline files locally on this device. Private exam marks are never shown publicly.
+          {t('privacy_shared_desc')}
         </p>
         <div className="pt-1 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-semibold">
           <a

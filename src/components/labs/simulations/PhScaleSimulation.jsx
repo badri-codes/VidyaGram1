@@ -103,7 +103,7 @@ export default function PhScaleSimulation({
         </div>
 
         {/* SVG Stage */}
-        <div className="bg-slate-50 dark:bg-black/40 px-2 py-2 sm:px-4 sm:py-3">
+        <div className="bg-[var(--vg-lab-bg)] px-2 py-2 sm:px-4 sm:py-3">
           <svg
             viewBox="0 0 380 205"
             role="img"
@@ -134,7 +134,7 @@ export default function PhScaleSimulation({
                 </g>
               );
             })}
-            <text x="58" y="186" textAnchor="middle" fontSize="10" fill="#64748b">Tap tubes</text>
+            <text x="58" y="186" textAnchor="middle" fontSize="10" fill="var(--vg-lab-muted)">Tap tubes</text>
 
             {/* Universal indicator strip */}
             <rect x="114" y="144" width="176" height="30" rx="8" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.5" />
@@ -142,7 +142,7 @@ export default function PhScaleSimulation({
             <g clipPath="url(#paper-clip)">
               <circle cx="202" cy="159" r={dispensed ? 96 : 0} fill="url(#ph-spread)" style={{ transition: shouldReduceMotion ? 'none' : 'r 900ms cubic-bezier(0.22, 1, 0.36, 1)' }} />
             </g>
-            <text x="202" y="192" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#475569">Indicator paper strip</text>
+            <text x="202" y="192" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--vg-lab-muted)">Indicator paper strip</text>
 
             {/* Direct-tap dropper */}
             <g role="button" tabIndex={0} aria-label="Dispense drop" onClick={dispense} transform="translate(188 12)" className="cursor-pointer">
@@ -219,7 +219,7 @@ export default function PhScaleSimulation({
             <circle cx="0" cy="22" r="5.5" fill="white" stroke="#0f172a" strokeWidth="2.5" />
           </g>
           {Array.from({ length: 15 }, (_, value) => (
-            <text key={value} x={26 + (value / 14) * 308} y="52" textAnchor="middle" fontSize="9" fill="#94a3b8">{value}</text>
+            <text key={value} x={26 + (value / 14) * 308} y="52" textAnchor="middle" fontSize="9" fill="var(--vg-lab-muted)">{value}</text>
           ))}
         </svg>
       </div>

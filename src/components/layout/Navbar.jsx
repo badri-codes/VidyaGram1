@@ -98,29 +98,29 @@ export const Navbar = ({ onOpenAuthModal }) => {
             <button
               type="button"
               onClick={() => setCurrentView(activeRole === 'teacher' ? 'teacher_ai' : 'doubts_ai')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold vg-bg-accent hover:opacity-90 shrink-0 min-h-[38px] transition-opacity"
-              title="Open Study Tutor or Teacher Helper"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold vg-bg-accent hover:opacity-90 shrink-0 min-h-[40px] transition-opacity"
+              title={t('ask_tutor_pill')}
             >
               <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-              <span>{activeRole === 'teacher' ? 'Lesson Helper' : 'Ask Tutor'}</span>
+              <span>{activeRole === 'teacher' ? t('lesson_helper') : t('ask_tutor_pill')}</span>
             </button>
           )}
 
           {/* Theme Switch */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="clay-pill min-w-[40px] min-h-[40px] flex items-center justify-center bg-white dark:bg-slate-800 text-[#0F172A] dark:text-slate-100 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0"
-            title={theme === 'dark' ? t('theme_light', 'Switch to Light Mode') : t('theme_dark', 'Switch to Dark Mode')}
-            aria-label={t('toggle_theme', 'Toggle Light or Dark Theme')}
-            aria-pressed={theme === 'dark'}
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-300" />
-            ) : (
-              <Moon className="w-4 h-4 text-[#1E3A8A]" />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="clay-pill min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center bg-[var(--vg-surface-elevated)] text-[var(--vg-ink-primary)] border border-[var(--vg-border-hairline)] shrink-0"
+              title={theme === 'dark' ? t('theme_light') : t('theme_dark')}
+              aria-label={t('toggle_theme')}
+              aria-pressed={theme === 'dark'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-[var(--vg-accent-ink)]" />
+              )}
+            </button>
 
           {/* Low-Data / Online Pill */}
           <button
@@ -169,8 +169,8 @@ export const Navbar = ({ onOpenAuthModal }) => {
 
             {showLangDropdown && (
               <div className="clay-card ios-glass-strong absolute right-0 mt-2 w-48 p-2 z-50 text-xs vg-sheet-enter">
-                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-slate-300">
-                  Language
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--vg-ink-secondary)]">
+                  {t('language_label')}
                 </div>
                 {LANGUAGES.slice(0, 3).map((lang) => (
                   <button
@@ -180,10 +180,10 @@ export const Navbar = ({ onOpenAuthModal }) => {
                       setLanguage(lang.code);
                       setShowLangDropdown(false);
                     }}
-                    className={`w-full min-h-[40px] text-left px-3 py-2 rounded-xl flex items-center justify-between transition-colors ${
+                    className={`w-full min-h-[44px] text-left px-3 py-2 rounded-xl flex items-center justify-between transition-colors ${
                       language === lang.code
-                        ? 'bg-[#1D4ED8] text-white font-semibold'
-                        : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-[#0F172A] dark:text-slate-100 font-medium'
+                        ? 'vg-bg-accent font-semibold'
+                        : 'hover:bg-[var(--vg-surface-elevated)] text-[var(--vg-ink-primary)] font-medium'
                     }`}
                   >
                     <span>
@@ -214,36 +214,36 @@ export const Navbar = ({ onOpenAuthModal }) => {
 
             {showNotifDropdown && (
               <div className="clay-card ios-glass-strong fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-16 sm:top-auto sm:mt-2 sm:w-80 p-4 z-50 text-xs space-y-3 vg-sheet-enter">
-                <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 pb-2">
-                  <span className="font-display font-bold text-[#0F172A] dark:text-slate-50">
-                    {t('notifications', 'Notifications')}
+                <div className="flex items-center justify-between border-b border-[var(--vg-border-hairline)] pb-2">
+                  <span className="font-display font-bold text-[var(--vg-ink-primary)]">
+                    {t('notifications')}
                   </span>
                   {unreadCount > 0 && (
                     <button
                       type="button"
                       onClick={markAllRead}
-                      className="text-[11px] text-[#1D4ED8] dark:text-blue-300 font-semibold flex items-center gap-1 hover:underline"
+                      className="text-[11px] text-[var(--vg-accent-ink)] font-semibold flex items-center gap-1 hover:underline"
                     >
-                      <CheckCheck className="w-3.5 h-3.5" /> Mark read
+                      <CheckCheck className="w-3.5 h-3.5" /> {t('mark_read')}
                     </button>
                   )}
                 </div>
                 <div className="max-h-64 overflow-y-auto space-y-2">
                   {notifications.length === 0 ? (
-                    <p className="text-[#475569] dark:text-slate-300 text-center py-4">No notifications yet.</p>
+                    <p className="text-[var(--vg-ink-secondary)] text-center py-4">{t('no_notifications')}</p>
                   ) : (
                     notifications.map((n) => (
                       <div
                         key={n.id}
                         className={`p-2.5 rounded-2xl border text-xs space-y-0.5 ${
                           n.read
-                            ? 'bg-[#F4F6F9] dark:bg-slate-800/70 border-slate-200/70 dark:border-white/10'
-                            : 'bg-blue-50/90 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/60'
+                            ? 'bg-[var(--vg-surface-elevated)] border-[var(--vg-border-hairline)]'
+                            : 'bg-[var(--vg-accent-soft)] border-[var(--vg-border-hairline)]'
                         }`}
                       >
-                        <div className="font-bold text-[#0F172A] dark:text-slate-50">{n.title}</div>
-                        <p className="text-[#475569] dark:text-slate-300 text-[11px] leading-relaxed">{n.body}</p>
-                        <span className="text-[10px] text-slate-400">{n.timestamp}</span>
+                        <div className="font-bold text-[var(--vg-ink-primary)]">{n.title}</div>
+                        <p className="text-[var(--vg-ink-secondary)] text-[11px] leading-relaxed">{n.body}</p>
+                        <span className="text-[10px] text-[var(--vg-ink-secondary)]">{n.timestamp}</span>
                       </div>
                     ))
                   )}

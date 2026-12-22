@@ -123,7 +123,7 @@ export function RayOpticsSimulation({
       </div>
 
       {/* Optical Bench SVG */}
-      <div className="bg-slate-50 dark:bg-black/40 px-2 py-2 sm:px-4 sm:py-3">
+      <div className="bg-[var(--vg-lab-bg)] px-2 py-2 sm:px-4 sm:py-3">
         <svg
           viewBox="0 0 700 250"
           role="img"
@@ -143,7 +143,7 @@ export function RayOpticsSimulation({
           ].map((p) => (
             <g key={`${p.a}-${p.x}`}>
               <path d={`M${p.x} 126v12`} stroke="#334155" />
-              <text x={p.x} y="151" textAnchor="middle" fontSize="11" fontWeight="700" fill="#475569">{p.a}</text>
+              <text x={p.x} y="151" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--vg-lab-muted)">{p.a}</text>
             </g>
           ))}
           {mirror ? (
@@ -184,7 +184,7 @@ export function RayOpticsSimulation({
             <rect x={objectX - 18} y="64" width="36" height="80" fill="transparent" />
             <path d={`M${objectX} 132v-44`} stroke="#D97706" strokeWidth="7" filter="url(#ray-candle-glow)" />
             <path d={`M${objectX - 7} 88q7 -19 14 0`} fill="#FBBF24" className={!shouldReduceMotion ? 'vg-flame-flicker' : ''} />
-            <text x={objectX} y="226" textAnchor="middle" fontSize="11" fontWeight="700" fill="#334155">Candle</text>
+            <text x={objectX} y="226" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--vg-lab-text)">Candle</text>
           </g>
           {image.real && (
             <g>

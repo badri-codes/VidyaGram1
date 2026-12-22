@@ -121,7 +121,7 @@ export default function MetalDisplacementSimulation({
       </div>
 
       {/* Interactive SVG Stage */}
-      <div className="bg-slate-50 dark:bg-black/40 px-2 py-2 sm:px-4 sm:py-3">
+      <div className="bg-[var(--vg-lab-bg)] px-2 py-2 sm:px-4 sm:py-3">
         <svg
           viewBox="0 0 520 295"
           role="img"
